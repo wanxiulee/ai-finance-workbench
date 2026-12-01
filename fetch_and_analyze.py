@@ -18,6 +18,7 @@ AI硬科技财经情报工作台 · 方案 C 云端 4 班车采集与多空辩�
 import json
 import os
 import re
+import time
 import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
@@ -31,7 +32,7 @@ except ImportError:
     ak = None
 
 # =============================================================================
-# 1. 全局配置与 44 只核心标的清单（与前端 v4.5 1:1 严格对齐）
+# 1. 全局配置与 44 只核心标的清单
 # =============================================================================
 BJT = timezone(timedelta(hours=8))
 HTTP_HEADERS = {
@@ -41,56 +42,55 @@ HTTP_HEADERS = {
     )
 }
 
-# 44只全量跟踪标的（不含个人持仓金额/份额，完全公开安全）
 TRACKED_TICKERS: List[Dict[str, Any]] = [
     # Tier 1: 实战关注焦点 (3)
     {"tier": 1, "code": "SH515880", "qt": "sh515880", "name": "通信ETF国泰", "sector": "OPTICS", "can_trade": True, "role": "核心关注ETF(通信/光模块)"},
     {"tier": 1, "code": "SH588170", "qt": "sh588170", "name": "科创半导体ETF", "sector": "OSAT", "can_trade": True, "role": "核心关注ETF(国产半导体)"},
     {"tier": 1, "code": "SZ301165", "qt": "sz301165", "name": "锐捷网络", "sector": "OPTICS", "can_trade": True, "role": "重点狙击股(AI交换机)"},
     # Tier 2: 6大赛道可交易观察股 (21)
-    {"tier": 2, "code": "SZ300308", "qt": "sz300308", "name": "中际旭创", "sector": "OPTICS", "can_trade": True},
-    {"tier": 2, "code": "SZ300502", "qt": "sz300502", "name": "新易盛", "sector": "OPTICS", "can_trade": True},
-    {"tier": 2, "code": "SZ300394", "qt": "sz300394", "name": "天孚通信", "sector": "OPTICS", "can_trade": True},
-    {"tier": 2, "code": "SH601869", "qt": "sh601869", "name": "长飞光纤", "sector": "OPTICS", "can_trade": True},
-    {"tier": 2, "code": "SH600487", "qt": "sh600487", "name": "亨通光电", "sector": "OPTICS", "can_trade": True},
-    {"tier": 2, "code": "SZ002396", "qt": "sz002396", "name": "星网锐捷", "sector": "OPTICS", "can_trade": True},
-    {"tier": 2, "code": "SZ301308", "qt": "sz301308", "name": "江波龙", "sector": "MEMORY", "can_trade": True},
-    {"tier": 2, "code": "SZ301666", "qt": "sz301666", "name": "大普微-UW", "sector": "MEMORY", "can_trade": True},
-    {"tier": 2, "code": "SZ300475", "qt": "sz300475", "name": "香农芯创", "sector": "MEMORY", "can_trade": True},
-    {"tier": 2, "code": "SH600584", "qt": "sh600584", "name": "长电科技", "sector": "OSAT", "can_trade": True},
-    {"tier": 2, "code": "SZ002156", "qt": "sz002156", "name": "通富微电", "sector": "OSAT", "can_trade": True},
-    {"tier": 2, "code": "SZ301660", "qt": "sz301660", "name": "粤芯半导体-U", "sector": "OSAT", "can_trade": True},
-    {"tier": 2, "code": "SZ159516", "qt": "sz159516", "name": "半导体设备ETF", "sector": "OSAT", "can_trade": True},
-    {"tier": 2, "code": "SZ002837", "qt": "sz002837", "name": "英维克", "sector": "POWER", "can_trade": True},
-    {"tier": 2, "code": "SZ300870", "qt": "sz300870", "name": "欧陆通", "sector": "POWER", "can_trade": True},
-    {"tier": 2, "code": "SZ300442", "qt": "sz300442", "name": "润泽科技", "sector": "POWER", "can_trade": True},
-    {"tier": 2, "code": "SH601138", "qt": "sh601138", "name": "工业富联", "sector": "PCB", "can_trade": True},
-    {"tier": 2, "code": "SZ002916", "qt": "sz002916", "name": "深南电路", "sector": "PCB", "can_trade": True},
-    {"tier": 2, "code": "SH562500", "qt": "sh562500", "name": "机器人ETF", "sector": "ROBOT", "can_trade": True},
-    {"tier": 2, "code": "SZ300115", "qt": "sz300115", "name": "长盈精密", "sector": "ROBOT", "can_trade": True},
-    {"tier": 2, "code": "SZ002230", "qt": "sz002230", "name": "科大讯飞", "sector": "ROBOT", "can_trade": True},
+    {"tier: 2, "code": "SZ300308", "qt": "sz300308", "name": "中际旭创", "sector": "OPTICS", "can_trade": True},
+    {"tier: 2, "code": "SZ300502", "qt": "sz300502", "name": "新易盛", "sector": "OPTICS", "can_trade": True},
+    {"tier: 2, "code": "SZ300394", "qt": "sz300394", "name": "天孚通信", "sector": "OPTICS", "can_trade": True},
+    {"tier: 2, "code": "SH601869", "qt": "sh601869", "name": "长飞光纤", "sector": "OPTICS", "can_trade": True},
+    {"tier: 2, "code": "SH600487", "qt": "sh600487", "name": "亨通光电", "sector": "OPTICS", "can_trade": True},
+    {"tier: 2, "code": "SZ002396", "qt": "sz002396", "name": "星网锐捷", "sector": "OPTICS", "can_trade": True},
+    {"tier: 2, "code": "SZ301308", "qt": "sz301308", "name": "江波龙", "sector": "MEMORY", "can_trade": True},
+    {"tier: 2, "code": "SZ301666", "qt": "sz301666", "name": "大普微-UW", "sector": "MEMORY", "can_trade": True},
+    {"tier: 2, "code": "SZ300475", "qt": "sz300475", "name": "香农芯创", "sector": "MEMORY", "can_trade": True},
+    {"tier: 2, "code": "SH600584", "qt": "sh600584", "name": "长电科技", "sector": "OSAT", "can_trade": True},
+    {"tier: 2, "code": "SZ002156", "qt": "sz002156", "name": "通富微电", "sector": "OSAT", "can_trade": True},
+    {"tier: 2, "code": "SZ301660", "qt": "sz301660", "name": "粤芯半导体-U", "sector": "OSAT", "can_trade": True},
+    {"tier: 2, "code": "SZ159516", "qt": "sz159516", "name": "半导体设备ETF", "sector": "OSAT", "can_trade": True},
+    {"tier: 2, "code": "SZ002837", "qt": "sz002837", "name": "英维克", "sector": "POWER", "can_trade": True},
+    {"tier: 2, "code": "SZ300870", "qt": "sz300870", "name": "欧陆通", "sector": "POWER", "can_trade": True},
+    {"tier: 2, "code": "SZ300442", "qt": "sz300442", "name": "润泽科技", "sector": "POWER", "can_trade": True},
+    {"tier: 2, "code": "SH601138", "qt": "sh601138", "name": "工业富联", "sector": "PCB", "can_trade": True},
+    {"tier: 2, "code": "SZ002916", "qt": "sz002916", "name": "深南电路", "sector": "PCB", "can_trade": True},
+    {"tier: 2, "code": "SH562500", "qt": "sh562500", "name": "机器人ETF", "sector": "ROBOT", "can_trade": True},
+    {"tier: 2, "code": "SZ300115", "qt": "sz300115", "name": "长盈精密", "sector": "ROBOT", "can_trade": True},
+    {"tier: 2, "code": "SZ002230", "qt": "sz002230", "name": "科大讯飞", "sector": "ROBOT", "can_trade": True},
     # Tier 3: 7只A股产业风向标（688仅作风向标，不输出直接买入建议）
-    {"tier": 3, "code": "SH688981", "qt": "sh688981", "name": "中芯国际", "sector": "CN_WIND", "can_trade": False},
-    {"tier": 3, "code": "SH688256", "qt": "sh688256", "name": "寒武纪", "sector": "CN_WIND", "can_trade": False},
-    {"tier": 3, "code": "SH688041", "qt": "sh688041", "name": "海光信息", "sector": "CN_WIND", "can_trade": False},
-    {"tier": 3, "code": "SH688629", "qt": "sh688629", "name": "华丰科技", "sector": "CN_WIND", "can_trade": False},
-    {"tier": 3, "code": "SZ002261", "qt": "sz002261", "name": "拓维信息", "sector": "CN_WIND", "can_trade": True},
-    {"tier": 3, "code": "SH688825", "qt": "sh688825", "name": "长鑫科技", "sector": "CN_WIND", "can_trade": False},
-    {"tier": 3, "code": "SH688836", "qt": "sh688836", "name": "宇树科技-W", "sector": "CN_WIND", "can_trade": False},
+    {"tier: 3, "code": "SH688981", "qt": "sh688981", "name": "中芯国际", "sector": "CN_WIND", "can_trade": False},
+    {"tier: 3, "code": "SH688256", "qt": "sh688256", "name": "寒武纪", "sector": "CN_WIND", "can_trade": False},
+    {"tier: 3, "code": "SH688041", "qt": "sh688041", "name": "海光信息", "sector": "CN_WIND", "can_trade": False},
+    {"tier: 3, "code": "SH688629", "qt": "sh688629", "name": "华丰科技", "sector": "CN_WIND", "can_trade": False},
+    {"tier: 3, "code": "SZ002261", "qt": "sz002261", "name": "拓维信息", "sector": "CN_WIND", "can_trade": True},
+    {"tier: 3, "code": "SH688825", "qt": "sh688825", "name": "长鑫科技", "sector": "CN_WIND", "can_trade": False},
+    {"tier: 3, "code": "SH688836", "qt": "sh688836", "name": "宇树科技-W", "sector": "CN_WIND", "can_trade": False},
     # Tier 3: 13只海外美股4链锚点
-    {"tier": 3, "code": "NVDA", "qt": "usNVDA", "name": "英伟达", "sector": "US_C1", "can_trade": False},
-    {"tier": 3, "code": "AVGO", "qt": "usAVGO", "name": "博通", "sector": "US_C1", "can_trade": False},
-    {"tier": 3, "code": "AMD", "qt": "usAMD", "name": "AMD", "sector": "US_C1", "can_trade": False},
-    {"tier": 3, "code": "TSM", "qt": "usTSM", "name": "台积电", "sector": "US_C1", "can_trade": False},
-    {"tier": 3, "code": "ASML", "qt": "usASML", "name": "阿斯麦", "sector": "US_C1", "can_trade": False},
-    {"tier": 3, "code": "LITE", "qt": "usLITE", "name": "Lumentum(老馒头)", "sector": "US_C2", "can_trade": False},
-    {"tier": 3, "code": "COHR", "qt": "usCOHR", "name": "Coherent", "sector": "US_C2", "can_trade": False},
-    {"tier": 3, "code": "ANET", "qt": "usANET", "name": "Arista", "sector": "US_C2", "can_trade": False},
-    {"tier": 3, "code": "GOOGL", "qt": "usGOOGL", "name": "Google", "sector": "US_C3", "can_trade": False},
-    {"tier": 3, "code": "MSFT", "qt": "usMSFT", "name": "微软", "sector": "US_C3", "can_trade": False},
-    {"tier": 3, "code": "CRWV", "qt": "usCRWV", "name": "CoreWeave", "sector": "US_C3", "can_trade": False},
-    {"tier": 3, "code": "VRT", "qt": "usVRT", "name": "维谛技术", "sector": "US_C4", "can_trade": False},
-    {"tier": 3, "code": "MU", "qt": "usMU", "name": "美光科技", "sector": "US_C4", "can_trade": False},
+    {"tier: 3, "code": "NVDA", "qt": "usNVDA", "name": "英伟达", "sector": "US_C1", "can_trade": False},
+    {"tier: 3, "code": "AVGO", "qt": "usAVGO", "name": "博通", "sector": "US_C1", "can_trade": False},
+    {"tier: 3, "code": "AMD", "qt": "usAMD", "name": "AMD", "sector": "US_C1", "can_trade": False},
+    {"tier: 3, "code": "TSM", "qt": "usTSM", "name": "台积电", "sector": "US_C1", "can_trade": False},
+    {"tier: 3, "code": "ASML", "qt": "usASML", "name": "阿斯麦", "sector": "US_C1", "can_trade": False},
+    {"tier: 3, "code": "LITE", "qt": "usLITE", "name": "Lumentum(老馒头)", "sector": "US_C2", "can_trade": False},
+    {"tier: 3, "code": "COHR", "qt": "usCOHR", "name": "Coherent", "sector": "US_C2", "can_trade": False},
+    {"tier: 3, "code": "ANET", "qt": "usANET", "name": "Arista", "sector": "US_C2", "can_trade": False},
+    {"tier: 3, "code": "GOOGL", "qt": "usGOOGL", "name": "Google", "sector": "US_C3", "can_trade": False},
+    {"tier: 3, "code": "MSFT", "qt": "usMSFT", "name": "微软", "sector": "US_C3", "can_trade": False},
+    {"tier: 3, "code": "CRWV", "qt": "usCRWV", "name": "CoreWeave", "sector": "US_C3", "can_trade": False},
+    {"tier: 3, "code": "VRT", "qt": "usVRT", "name": "维谛技术", "sector": "US_C4", "can_trade": False},
+    {"tier: 3, "code": "MU", "qt": "usMU", "name": "美光科技", "sector": "US_C4", "can_trade": False},
 ]
 
 SECTOR_CN_NAMES = {
@@ -211,8 +211,14 @@ def fetch_market_water_temp() -> Dict[str, Any]:
 
     if ak is not None:
         try:
-            sh_df = ak.macro_china_market_margin_sh()
-            sz_df = ak.macro_china_market_margin_sz()
+            sh_df = None
+            sz_df = None
+            if hasattr(ak, "stock_margin_sse_js"):
+                sh_df = ak.stock_margin_sse_js()
+            elif hasattr(ak, "macro_china_market_margin_sh"):
+                sh_df = ak.macro_china_market_margin_sh()
+            if hasattr(ak, "macro_china_market_margin_sz"):
+                sz_df = ak.macro_china_market_margin_sz()
             parts = []
             if sh_df is not None and not sh_df.empty:
                 last_sh = sh_df.iloc[-1]
@@ -247,7 +253,11 @@ def fetch_cls_telegraphs(limit: int = 80) -> List[Dict[str, Any]]:
     items: List[Dict[str, Any]] = []
     if ak is not None:
         try:
-            df = ak.stock_info_global_cls(symbol="全部")
+            df = None
+            if hasattr(ak, "stock_news_global_cls"):
+                df = ak.stock_news_global_cls(symbol="全部")
+            elif hasattr(ak, "stock_info_global_cls"):
+                df = ak.stock_info_global_cls(symbol="全部")
             if df is not None and not df.empty:
                 for _, row in df.head(limit).iterrows():
                     title = str(row.get("标题", "") or "").strip()
@@ -478,9 +488,9 @@ def call_gemini_pure_text(system_prompt: str, user_prompt: str) -> Optional[Dict
     if not api_key:
         return None
 
-    preferred_model = os.getenv("GEMINI_MODEL", "gemini-4-hydrogen").strip() or "gemini-4-hydrogen"
+    preferred_model = os.getenv("GEMINI_MODEL", "gemini-3.8-flash").strip() or "gemini-3.8-flash"
     candidate_models = [preferred_model]
-    for fallback_m in ("gemini-2.5-flash", "gemini-2.5-flash-lite"):
+    for fallback_m in ("gemini-3.8-flash", "gemini-4-hydrogen", "gemini-2.5-flash-lite"):
         if fallback_m not in candidate_models:
             candidate_models.append(fallback_m)
 
@@ -497,25 +507,32 @@ def call_gemini_pure_text(system_prompt: str, user_prompt: str) -> Optional[Dict
             "contents": [{"parts": [{"text": user_prompt}]}],
             "generationConfig": gen_cfg,
         }
-        try:
-            print(f"[INFO] Calling Gemini model: {model} (pure synthesis, zero search quota cost)...")
-            resp = requests.post(
-                url,
-                headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
-                json=payload,
-                timeout=90,
-            )
-            if resp.status_code != 200:
-                print(f"[WARN] Gemini {model} returned HTTP {resp.status_code}: {resp.text[:260]}")
-                continue
-            data = resp.json()
-            parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
-            text = "\n".join(p.get("text", "") for p in parts if not p.get("thought"))
-            parsed = extract_json_from_text(text)
-            parsed["engineModel"] = model
-            return parsed
-        except Exception as exc:
-            print(f"[WARN] Gemini {model} failed: {exc}")
+        max_attempts = 3 if model in ("gemini-3.8-flash", "gemini-4-hydrogen") else 2
+        for attempt in range(1, max_attempts + 1):
+            try:
+                print(f"[INFO] Calling Gemini model: {model} (attempt {attempt}/{max_attempts}, pure synthesis)...")
+                resp = requests.post(
+                    url,
+                    headers={"Content-Type": "application/json", "x-goog-api-key": api_key},
+                    json=payload,
+                    timeout=90,
+                )
+                if resp.status_code != 200:
+                    print(f"[WARN] Gemini {model} returned HTTP {resp.status_code}: {resp.text[:260]}")
+                    if resp.status_code in (429, 503) and attempt < max_attempts:
+                        time.sleep(2 * attempt)
+                        continue
+                    break
+                data = resp.json()
+                parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+                text = "\n".join(p.get("text", "") for p in parts if not p.get("thought"))
+                parsed = extract_json_from_text(text)
+                parsed["engineModel"] = model
+                return parsed
+            except Exception as exc:
+                print(f"[WARN] Gemini {model} attempt {attempt} failed: {exc}")
+                if attempt < max_attempts:
+                    time.sleep(2 * attempt)
     return None
 
 
