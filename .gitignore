@@ -1,0 +1,23 @@
+# ===== AI 硬科技财经情报工作台 · .gitignore =====
+# 临时采集产物与运行缓存，不纳入版本库
+
+# 采集原始快照（每日三班车覆盖更新，属临时中间产物）
+raw_digest.txt
+
+# 原子写入产生的临时文件
+*.tmp
+
+# Python 字节码缓存
+__pycache__/
+*.pyc
+*.pyo
+
+# 本地备份文件
+*.bak_*
+
+# WorkBuddy 本地项目数据（.workbuddy 目录含本地记忆，勿上传）
+.workbuddy/
+
+# 系统与编辑器临时文件
+.DS_Store
+Thumbs.db

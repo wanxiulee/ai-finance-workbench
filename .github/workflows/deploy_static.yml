@@ -1,0 +1,54 @@
+name: Deploy static site to GitHub Pages
+
+on:
+  # 仅当 index.html 或 latest_intel.js 更新时触发（纯静态秒级发布）
+  push:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'latest_intel.js'
+  # 允许手动触发
+  workflow_dispatch:
+
+# 授予 GITHUB_TOKEN 部署 GitHub Pages 所需权限
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# 仅允许一个并发部署，跳过排队的运行，并取消进行中的运行
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Build static artifact
+        run: |
+          mkdir -p _site
+          cp index.html _site/index.html
+          cp latest_intel.js _site/latest_intel.js
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
