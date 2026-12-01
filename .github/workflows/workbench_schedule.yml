@@ -17,12 +17,12 @@ schedule:
 workflow_dispatch:
 inputs:
 slot:
-description: "可选：强制指定班次（留空则按当前北京时间自动识别）"
+description: "选择运行班次（auto 表示按当前北京时间自动识别）"
 required: false
 type: choice
-default: ""
+default: "auto"
 options:
-- ""
+- "auto"
 - "premarket"
 - "midday"
 - "tail_alert"
@@ -61,7 +61,7 @@ uses: actions/checkout@v4
       OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
       OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
       OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
-      RUN_SLOT: ${{ github.event.inputs.slot || '' }}
+      RUN_SLOT: ${{ github.event.inputs.slot || 'auto' }}
     run: python fetch_and_analyze.py
 
   - name: 5. 回写最新情报文件到仓库
