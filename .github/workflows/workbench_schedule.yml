@@ -1,108 +1,88 @@
 name: AI硬科技财经工作台 · 云端4班车自动更新
 
 on:
-schedule:
-# 全部为 UTC 时间（北京时间 = UTC + 8），仅周一至周五交易日触发
-# 1. 08:50 BJT 盘前定调（避开 9:00 整点队列拥堵，赶在 9:15 集合竞价前就绪）
-- cron: "50 0 * * 1-5"
-# 2. 11:50 BJT 午休复盘（上午收盘数据落定后）
-- cron: "50 3 * * 1-5"
-# 3. 14:25 BJT 尾盘主力预警（紧盯 14:30 主力动作与祖训三尾盘偷袭）
-- cron: "25 6 * * 1-5"
-# 4. 15:30 BJT 盘后深度复盘（全天收盘与资金流/公告汇总）
-- cron: "30 7 * * 1-5"
-
-支持随时在 GitHub Actions 页面手动一键触发补跑
-
-workflow_dispatch:
-inputs:
-slot:
-description: "选择运行班次（auto 表示按当前北京时间自动识别）"
-required: false
-type: choice
-default: "auto"
-options:
-- "auto"
-- "premarket"
-- "midday"
-- "tail_alert"
-- "postmarket"
+  schedule:
+    - cron: "50 0 * * 1-5"
+    - cron: "50 3 * * 1-5"
+    - cron: "25 6 * * 1-5"
+    - cron: "30 7 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      slot:
+        description: "选择运行班次（auto 表示按北京时间自动识别）"
+        required: false
+        type: choice
+        default: "auto"
+        options:
+          - "auto"
+          - "premarket"
+          - "midday"
+          - "tail_alert"
+          - "postmarket"
 
 permissions:
-contents: write
-pages: write
-id-token: write
+  contents: write
+  pages: write
+  id-token: write
 
 concurrency:
-group: "ai-workbench-pages"
-cancel-in-progress: false
+  group: "ai-workbench-pages"
+  cancel-in-progress: false
 
 jobs:
-fetch-and-build:
-runs-on: ubuntu-latest
-steps:
-- name: 1. 拉取仓库代码
-uses: actions/checkout@v4
+  fetch-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-  - name: 2. 配置 Python 3.11 环境
-    uses: actions/setup-python@v5
-    with:
-      python-version: "3.11"
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
 
-  - name: 3. 安装采集依赖（AkShare + Requests）
-    run: |
-      python -m pip install --upgrade pip
-      pip install akshare requests
+      - name: Install dependencies
+        run: pip install --upgrade pip && pip install akshare requests
 
-  - name: 4. 运行采集与多空辩论审计引擎
-    env:
-      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-      GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
-      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
-      OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
-      OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
-      RUN_SLOT: ${{ github.event.inputs.slot || 'auto' }}
-    run: python fetch_and_analyze.py
+      - name: Fetch and analyze intel
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ secrets.GEMINI_MODEL }}
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_BASE_URL: ${{ secrets.OPENAI_BASE_URL }}
+          OPENAI_MODEL: ${{ secrets.OPENAI_MODEL }}
+          RUN_SLOT: ${{ github.event.inputs.slot || 'auto' }}
+        run: python fetch_and_analyze.py
 
-  - name: 5. 回写最新情报文件到仓库
-    run: |
-      git config user.name "github-actions[bot]"
-      git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      git add latest_intel.js latest_intel.json
-      if ! git diff --cached --quiet; then
-        git commit -m "chore(intel): 自动更新云端财经情报 $(date -u +'%Y-%m-%d %H:%M UTC')"
-        git push
-      else
-        echo "情报内容无变化，跳过 commit"
-      fi
+      - name: Commit latest intel
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add latest_intel.js latest_intel.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore(intel): update daily intel"
+            git push
+          fi
 
-  - name: 6. 打包纯前端静态站点目录（隔离后端脚本与配置文件）
-    run: |
-      mkdir -p _site
-      if [ -f "index.html" ]; then
-        cp index.html _site/index.html
-      elif [ -f "ai_workbench_v4.html" ]; then
-        cp ai_workbench_v4.html _site/index.html
-      else
-        echo "ERROR: 仓库根目录未找到 index.html 或 ai_workbench_v4.html"
-        exit 1
-      fi
-      cp latest_intel.js _site/latest_intel.js
-      cp latest_intel.json _site/latest_intel.json
+      - name: Prepare Pages artifact
+        run: |
+          mkdir -p _site
+          cp index.html _site/index.html
+          cp latest_intel.js _site/latest_intel.js
+          cp latest_intel.json _site/latest_intel.json
 
-  - name: 7. 上传 GitHub Pages 站点产物
-    uses: actions/upload-pages-artifact@v3
-    with:
-      path: "_site"
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
 
-
-deploy-pages:
-needs: fetch-and-build
-runs-on: ubuntu-latest
-environment:
-name: github-pages
-url: ${{ steps.deployment.outputs.page_url }}
-steps:
-- name: 部署最新工作台至 GitHub Pages
-id: deployment
-uses: actions/deploy-pages@v4
+  deploy-pages:
+    needs: fetch-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
