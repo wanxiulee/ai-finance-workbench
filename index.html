@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI硬科技财经情报工作台 · v4.6 全动态持仓版</title>
+  <title>AI硬科技财经情报工作台 · v4.8 区间精算与交易契约版</title>
   <style>
     /* =========================================================================
        设计令牌：白底浅色极简科技风（零外部CDN、零外部字体、移动端自适应）
@@ -788,6 +788,654 @@
     @media (max-width: 480px) {
       .obs-grid, .wind-grid { grid-template-columns: 1fr; }
     }
+
+    /* =========================================================================
+       11. 机构级量化点位与回测引擎样式扩展 (v4.7)
+       ========================================================================= */
+    .quant-period-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border-card);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .qp-left {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .qp-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .qp-tabs {
+      display: inline-flex;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+      flex-wrap: wrap;
+    }
+
+    .qp-tab {
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .qp-tab:hover {
+      color: var(--accent);
+      background: rgba(9, 105, 218, 0.06);
+    }
+
+    .qp-tab.active {
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(9, 105, 218, 0.25);
+    }
+
+    .qp-right {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .qp-status {
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-card);
+      color: var(--text-secondary);
+    }
+
+    .qp-status.real {
+      background: var(--down-bg);
+      border-color: var(--down-border);
+      color: #13733c;
+    }
+
+    .qp-status.fallback {
+      background: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: #92400e;
+    }
+
+    /* 四档量化定制买/卖价格区 */
+    .quant-tiers-wrap {
+      border: 1px solid var(--border-light);
+      border-radius: 8px;
+      background: #fcfdff;
+      padding: 8px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .quant-tiers-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.2px;
+      color: var(--text-secondary);
+    }
+
+    .quant-tiers-head strong {
+      color: var(--text-primary);
+      font-weight: 700;
+    }
+
+    .quant-tiers-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .qt-tier-btn {
+      text-align: left;
+      font-family: inherit;
+      border-radius: 6px;
+      padding: 6px 8px;
+      border: 1px solid var(--border-light);
+      background: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      transition: all 0.14s ease;
+    }
+
+    .qt-tier-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+    }
+
+    .qt-tier-btn.t-normal {
+      background: #f4f9ff;
+      border-color: #cfe3ff;
+    }
+    .qt-tier-btn.t-golden {
+      background: #f1fcf6;
+      border-color: #bfead1;
+    }
+    .qt-tier-btn.t-diamond {
+      background: #f6f4ff;
+      border-color: #d9d0ff;
+    }
+    .qt-tier-btn.t-sell {
+      background: #fff6f5;
+      border-color: #fad1cd;
+    }
+
+    .qt-tier-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      font-size: 10.8px;
+      font-weight: 700;
+    }
+
+    .qt-tier-btn.t-normal .qt-tier-top { color: var(--accent-dark); }
+    .qt-tier-btn.t-golden .qt-tier-top { color: #13733c; }
+    .qt-tier-btn.t-diamond .qt-tier-top { color: #5b21b6; }
+    .qt-tier-btn.t-sell .qt-tier-top { color: var(--up-red-dark); }
+
+    .qt-tier-fill-tag {
+      font-size: 9.8px;
+      font-weight: 600;
+      padding: 0 4px;
+      border-radius: 3px;
+      background: rgba(255, 255, 255, 0.85);
+      color: var(--text-secondary);
+      border: 1px solid rgba(0, 0, 0, 0.06);
+    }
+
+    .qt-tier-val-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .qt-tier-price {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .qt-tier-pct {
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    /* 量化参数透明明细 & 历史回测推演折叠区 */
+    details.quant-sub-box {
+      border: 1px solid var(--border-light);
+      border-radius: 7px;
+      background: #f9fbfd;
+      overflow: hidden;
+    }
+
+    details.quant-sub-box summary {
+      padding: 6px 10px;
+      font-size: 11.8px;
+      font-weight: 700;
+      color: var(--text-body);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      user-select: none;
+      gap: 6px;
+    }
+
+    details.quant-sub-box summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.quant-sub-box[open] summary {
+      border-bottom: 1px solid var(--border-light);
+      background: #f2f6fb;
+    }
+
+    .q-detail-body {
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 11.5px;
+      color: var(--text-body);
+    }
+
+    .q-kv-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 5px 8px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      padding: 7px 8px;
+    }
+
+    .q-kv-item {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+
+    .q-kv-k {
+      font-size: 10.5px;
+      color: var(--text-secondary);
+    }
+
+    .q-kv-v {
+      font-size: 11.6px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .q-formula-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #ffffff;
+      border: 1px dashed var(--border-card);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font-size: 11px;
+      line-height: 1.48;
+      color: var(--text-secondary);
+    }
+
+    .q-formula-list strong {
+      color: var(--text-primary);
+    }
+
+    .q-bt-item {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .q-bt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 11.5px;
+      color: var(--text-primary);
+    }
+
+    .q-bt-badge {
+      font-size: 10.2px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      border: 1px solid var(--accent-border);
+    }
+
+    .q-bt-badge.low {
+      background: var(--warn-bg);
+      color: #92400e;
+      border-color: var(--warn-border);
+    }
+
+    .q-bt-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 11.3px;
+    }
+
+    .q-bt-note {
+      font-size: 10.6px;
+      color: var(--text-secondary);
+    }
+
+    .calc-quick-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .calc-conc-warn {
+      padding: 6px 8px;
+      border-radius: 5px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: #92400e;
+      font-size: 11.2px;
+      font-weight: 600;
+      line-height: 1.45;
+    }
+
+
+    /* 640日波峰波谷独立波段表与铁底共振样式 (v4.7) */
+    .qp-dual-pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #f5f3ff;
+      color: #5b21b6;
+      border: 1px solid #ddd6fe;
+      white-space: nowrap;
+    }
+
+    .qt-tier-subtag {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      margin-top: 2px;
+      display: inline-block;
+      width: fit-content;
+    }
+
+    .qt-tier-subtag.iron {
+      background: #ede9fe;
+      color: #5b21b6;
+      border: 1px solid #c4b5fd;
+    }
+
+    .qt-tier-subtag.wave {
+      background: #f3f4f6;
+      color: #4b5563;
+      border: 1px solid #e5e7eb;
+    }
+
+    .qt-tier-subtag.near-sup {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #bbf7d0;
+    }
+
+    .q-swing-box {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      padding: 7px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .q-swing-title {
+      font-size: 11.3px;
+      font-weight: 700;
+      color: #5b21b6;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .q-swing-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.6px;
+      line-height: 1.38;
+    }
+
+    .q-swing-table th {
+      text-align: left;
+      padding: 4px 4px;
+      color: var(--text-secondary);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border-card);
+      background: var(--bg-subtle);
+      white-space: nowrap;
+    }
+
+    .q-swing-table td {
+      padding: 4px 4px;
+      border-bottom: 1px dashed var(--border-light);
+      color: var(--text-body);
+      vertical-align: middle;
+    }
+
+    .q-swing-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .q-iron-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .q-iron-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px 6px;
+      border-radius: 5px;
+      background: #f8fafc;
+      border: 1px solid var(--border-light);
+      font-size: 10.8px;
+    }
+
+    .q-iron-row.resonant {
+      background: #f5f3ff;
+      border-color: #c4b5fd;
+    }
+
+    .q-iron-row.far-ref {
+      background: #fffbeb;
+      border-color: #fde68a;
+    }
+
+
+    /* =========================================================================
+       12. v4.8 多因子区间、反T/正T、退出契约与卖出归因拦截样式
+       ========================================================================= */
+    .qp-dual-toggle {
+      font-family: inherit;
+      font-size: 11.2px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #f5f3ff;
+      color: #5b21b6;
+      border: 1px solid #c4b5fd;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.14s ease;
+    }
+    .qp-dual-toggle:hover {
+      background: #ede9fe;
+      border-color: #7c3aed;
+    }
+    .qp-dual-toggle.linked {
+      background: #eef5ff;
+      color: var(--accent-dark);
+      border-color: var(--accent);
+    }
+
+    .qt-tier-range {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.2px;
+    }
+
+    .qt-tier-submeta {
+      font-size: 9.8px;
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    /* 反T / 正T 精算区间条 */
+    .t-strat-box {
+      border: 1px solid var(--border-light);
+      border-radius: 7px;
+      background: #ffffff;
+      padding: 7px 9px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 11.2px;
+    }
+    .t-strat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px 6px;
+      border-radius: 5px;
+    }
+    .t-strat-row.rev-t {
+      background: #fff5f5;
+      border: 1px solid #fad1cd;
+    }
+    .t-strat-row.fwd-t {
+      background: #f0fff5;
+      border: 1px solid #b7ebcb;
+    }
+    .t-strat-row.fwd-t.gated {
+      background: #fffbeb;
+      border: 1px dashed #f59e0b;
+    }
+
+    /* 区间上/中/下沿快捷切换条 */
+    .edge-switch-bar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 4px;
+      font-size: 10.8px;
+      color: var(--text-secondary);
+    }
+
+    /* 买入前退出契约盒子 */
+    .exit-contract-box {
+      margin-top: 6px;
+      padding: 7px 9px;
+      border-radius: 6px;
+      background: #f8fafc;
+      border: 1px solid var(--border-card);
+      font-size: 11.3px;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .rr-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }
+    .rr-pill.good { background: var(--down-bg); color: #13733c; border: 1px solid var(--down-border); }
+    .rr-pill.bad  { background: var(--up-bg); color: var(--up-red-dark); border: 1px solid var(--up-border); }
+
+    /* 卖出非情绪化归因按钮组 */
+    .sell-reason-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 7px 8px;
+      border-radius: 6px;
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+    }
+    .sell-reason-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .reason-chip {
+      font-family: inherit;
+      font-size: 10.6px;
+      font-weight: 600;
+      padding: 3px 7px;
+      border-radius: 5px;
+      border: 1px solid var(--border-card);
+      background: var(--bg-subtle);
+      color: var(--text-body);
+      cursor: pointer;
+      transition: all 0.12s ease;
+    }
+    .reason-chip:hover { border-color: var(--accent); color: var(--accent); }
+    .reason-chip.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    .reason-chip.panic { border-color: var(--up-border); color: var(--up-red-dark); background: #fff8f8; }
+    .reason-chip.panic.active { background: var(--up-red); border-color: var(--up-red); color: #ffffff; }
+
+    .panic-intercept-alert {
+      padding: 7px 9px;
+      border-radius: 6px;
+      background: #fef2f2;
+      border: 1px solid #ef4444;
+      color: #991b1b;
+      font-size: 11.4px;
+      font-weight: 700;
+      line-height: 1.48;
+    }
+
+    /* 交易契约本机备忘列表 */
+    .contract-memo-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .contract-memo-item {
+      background: #ffffff;
+      border: 1px solid var(--border-light);
+      border-left: 3px solid var(--accent);
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-size: 11px;
+      line-height: 1.45;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .contract-memo-item.sell-type { border-left-color: var(--up-red); }
+    .contract-memo-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
   </style>
 </head>
 <body>
@@ -797,7 +1445,7 @@
       <div class="nav-row-top">
         <div class="brand-area">
           <h1>
-            AI硬科技财经情报工作台 · v4.6 全动态持仓版
+            AI硬科技财经情报工作台 · v4.8 区间精算与交易契约版
             <span class="brand-version" id="tracked-count-badge">44+标的直连</span>
             <span class="intel-source-badge" id="intel-source-badge">2026-11-27 午后实测</span>
           </h1>
@@ -861,6 +1509,7 @@
       <button type="button" class="btn btn-primary" id="btn-open-manage-modal">✏️ 管理持仓与狙击池</button>
     </div>
 
+    <div class="quant-period-bar" id="quant-period-bar"></div>
     <div class="cockpit-summary" id="cockpit-summary"></div>
     <section class="tier1-grid" id="tier1-grid"></section>
 
@@ -978,7 +1627,7 @@
 
     <footer class="footer-bar">
       <span id="footer-engine-log">行情引擎：腾讯财经 qt.gtimg.cn 双批次直连（3.5s 超时回退核验快照，绝不编造价格）</span>
-      <span>AI硬科技财经情报工作台 v4.6 · 零外部依赖 · 仅作事实审计与交易纪律提醒</span>
+      <span>AI硬科技财经情报工作台 v4.8 · 多因子区间精算 + 反T/正T风控 + 交易退出契约 · 零外部依赖</span>
     </footer>
   </div>
 
@@ -1635,8 +2284,1886 @@
       autoQuoteTimer: null,
       calcInputs: {},
       manageTab: "HOLDINGS",
-      convertFromSniperCode: null
+      convertFromSniperCode: null,
+      quantPeriod: loadJSON("ai_wb_v46_quant_period", "2024-09-24"),
+      diamondTrackMode: loadJSON("ai_wb_v48_diamond_track", "FIXED_640"),
+      tradeContracts: loadJSON("ai_wb_v48_trade_contracts", {}),
+      quantLoading: false,
+      quantLastComputeMs: 0,
+      quantReportMap: {}
     };
+
+    // =========================================================================
+    // 4.5 机构级双轨量化引擎：前复权日 K 拉取 + 5 大量化指标 + 640日波峰波谷铁底聚类 + 回测
+    // =========================================================================
+    const AStockQuantEngine = (function () {
+      const KLINE_MEMORY_CACHE = new Map();
+      const DEFAULT_TIMEOUT_MS = 4000;
+      const DEFAULT_SWING_K = 3.5; // 默认平衡档：3.5 × ATR14%
+
+      function safeDiv(numerator, denominator, fallback) {
+        const fb = typeof fallback === "number" ? fallback : 0;
+        if (!Number.isFinite(numerator) || !Number.isFinite(denominator) || denominator === 0) {
+          return fb;
+        }
+        const res = numerator / denominator;
+        return Number.isFinite(res) ? res : fb;
+      }
+
+      function clamp(value, minVal, maxVal) {
+        if (!Number.isFinite(value)) return minVal;
+        return Math.min(Math.max(value, minVal), maxVal);
+      }
+
+      function mean(arr) {
+        if (!Array.isArray(arr) || arr.length === 0) return 0;
+        let sum = 0;
+        let count = 0;
+        for (let i = 0; i < arr.length; i++) {
+          if (Number.isFinite(arr[i])) {
+            sum += arr[i];
+            count++;
+          }
+        }
+        return count > 0 ? sum / count : 0;
+      }
+
+      function stdDev(arr, isSample) {
+        if (!Array.isArray(arr) || arr.length < 2) return 0;
+        const avg = mean(arr);
+        let sqSum = 0;
+        let count = 0;
+        for (let i = 0; i < arr.length; i++) {
+          if (Number.isFinite(arr[i])) {
+            const diff = arr[i] - avg;
+            sqSum += diff * diff;
+            count++;
+          }
+        }
+        const denom = isSample ? count - 1 : count;
+        if (denom <= 0) return 0;
+        const variance = sqSum / denom;
+        return variance > 0 ? Math.sqrt(variance) : 0;
+      }
+
+      function quantileSorted(sortedAsc, p) {
+        if (!Array.isArray(sortedAsc) || sortedAsc.length === 0) {
+          return { value: 0, exactIndex: 0, lowerIndex: 0, upperIndex: 0 };
+        }
+        const n = sortedAsc.length;
+        const prob = clamp(p, 0, 1);
+        const exactIndex = prob * (n - 1);
+        const lowerIndex = Math.floor(exactIndex);
+        const upperIndex = Math.ceil(exactIndex);
+        const weight = exactIndex - lowerIndex;
+        const value = sortedAsc[lowerIndex] * (1 - weight) + sortedAsc[upperIndex] * weight;
+        return {
+          value: Number.isFinite(value) ? value : 0,
+          exactIndex: Number(exactIndex.toFixed(4)),
+          lowerIndex,
+          upperIndex
+        };
+      }
+
+      function formatPct(decimalVal, digits = 2) {
+        const v = Number.isFinite(decimalVal) ? decimalVal * 100 : 0;
+        return (v >= 0 ? "+" : "") + v.toFixed(digits) + "%";
+      }
+
+      function roundNum(val, digits = 4) {
+        if (!Number.isFinite(val)) return 0;
+        const factor = Math.pow(10, digits);
+        return Math.round(val * factor) / factor;
+      }
+
+      // 识别标的制度特征（精准区分 10cm / 20cm ETF / 20cm 个股 / 30cm）
+      function detectBoardProfile(qtCode, bars, explicitIsEtf) {
+        const code = String(qtCode || "").trim().toLowerCase();
+        let maxAbsRet = 0;
+        if (Array.isArray(bars)) {
+          for (let i = 0; i < bars.length; i++) {
+            const absR = Math.abs(bars[i].pctChange || 0);
+            if (absR > maxAbsRet) maxAbsRet = absR;
+          }
+        }
+        const isEtfByCode =
+          code.startsWith("sh51") ||
+          code.startsWith("sh56") ||
+          code.startsWith("sh58") ||
+          code.startsWith("sz15") ||
+          code.startsWith("sz16") ||
+          code.startsWith("sz18");
+        const isEtf = typeof explicitIsEtf === "boolean" ? explicitIsEtf : isEtfByCode;
+
+        const is30cm = code.indexOf("bj") === 0 || code.indexOf("nq") === 0 || maxAbsRet > 0.215;
+        const is20cmByCode =
+          code.indexOf("sz30") === 0 ||
+          code.indexOf("sh688") === 0 ||
+          code.indexOf("sh689") === 0 ||
+          code.indexOf("sh588") === 0 ||
+          code.indexOf("sz159915") === 0 ||
+          code.indexOf("sz159949") === 0 ||
+          code.indexOf("sz1597") === 0 ||
+          code.indexOf("sz1598") === 0;
+        const is20cm = !is30cm && (is20cmByCode || maxAbsRet > 0.115);
+
+        const regime = is30cm ? "30cm" : is20cm ? "20cm" : "10cm";
+        const limitPct = is30cm ? 0.30 : is20cm ? 0.20 : 0.10;
+        const latestClose = Array.isArray(bars) && bars.length > 0 ? bars[bars.length - 1].close : 10;
+        const priceDecimals = isEtf || latestClose < 10 ? 3 : 2;
+
+        // 结合 10cm ETF / 20cm 科创ETF / 20cm 创业板个股三类基准实测校准的波段反转门槛上下界
+        let deltaMin = 0.06;
+        let deltaMax = 0.12;
+        let regimeLabel = "10cm主板/ETF";
+        if (is30cm) {
+          deltaMin = 0.14;
+          deltaMax = 0.28;
+          regimeLabel = "30cm北交所";
+        } else if (is20cm && isEtf) {
+          deltaMin = 0.09;
+          deltaMax = 0.18;
+          regimeLabel = "20cm双创ETF";
+        } else if (is20cm) {
+          deltaMin = 0.11;
+          deltaMax = 0.22;
+          regimeLabel = "20cm创业/科创个股";
+        }
+
+        return {
+          qtCode: code,
+          isEtf,
+          regime,
+          regimeLabel,
+          limitPct,
+          limitPctStr: (limitPct * 100).toFixed(0) + "%",
+          deltaMin,
+          deltaMax,
+          empiricalMaxAbsReturn: roundNum(maxAbsRet, 6),
+          empiricalMaxAbsReturnStr: formatPct(maxAbsRet, 2),
+          priceDecimals
+        };
+      }
+
+      function normalizePeriodKey(period) {
+        const p = String(period || "2024-09-24").trim();
+        if (p === "2024-09-24" || p === "2024-09-24 至今" || p === "924") {
+          return { key: "2024-09-24", label: "2024-09-24 至今" };
+        }
+        if (p === "2026-01-01" || p === "2026-01-01 至今" || p === "ytd2026") {
+          return { key: "2026-01-01", label: "2026-01-01 至今" };
+        }
+        if (p === "60d" || p === "近 60 交易日" || p === "近60交易日" || p === "last60") {
+          return { key: "60d", label: "近 60 交易日" };
+        }
+        return { key: "all", label: "全量640交易日" };
+      }
+
+      function parseTencentKlineRows(rawRows) {
+        if (!Array.isArray(rawRows) || rawRows.length === 0) return [];
+        const parsed = [];
+        for (let i = 0; i < rawRows.length; i++) {
+          const row = rawRows[i];
+          if (!Array.isArray(row) || row.length < 5) continue;
+          const dateStr = String(row[0]).trim();
+          const open = parseFloat(row[1]);
+          const close = parseFloat(row[2]);
+          let high = parseFloat(row[3]);
+          let low = parseFloat(row[4]);
+          let volume = row.length > 5 ? parseFloat(row[5]) : 0;
+
+          if (!dateStr || !Number.isFinite(open) || !Number.isFinite(close) || close <= 0) continue;
+          if (!Number.isFinite(high) || high <= 0) high = Math.max(open, close);
+          if (!Number.isFinite(low) || low <= 0) low = Math.min(open, close);
+          if (!Number.isFinite(volume) || volume < 0) volume = 0;
+
+          const prevClose = parsed.length > 0 ? parsed[parsed.length - 1].close : open;
+          const pctChange = safeDiv(close - prevClose, prevClose, 0);
+          const amplitude = safeDiv(high - low, prevClose, 0);
+
+          parsed.push({
+            date: dateStr,
+            open,
+            close,
+            high,
+            low,
+            volume,
+            prevClose,
+            pctChange,
+            amplitude
+          });
+        }
+        return parsed;
+      }
+
+      function sliceKlineByPeriod(fullBars, period) {
+        const norm = normalizePeriodKey(period);
+        if (!Array.isArray(fullBars) || fullBars.length === 0) {
+          return {
+            periodKey: norm.key,
+            periodLabel: norm.label,
+            startDate: null,
+            endDate: null,
+            sampleCount: 0,
+            bars: []
+          };
+        }
+
+        let startIndex = 0;
+        if (norm.key === "2024-09-24" || norm.key === "2026-01-01") {
+          startIndex = fullBars.length;
+          for (let i = 0; i < fullBars.length; i++) {
+            if (fullBars[i].date >= norm.key) {
+              startIndex = i;
+              break;
+            }
+          }
+          if (fullBars.length - startIndex < 2) {
+            startIndex = 0;
+          }
+        } else if (norm.key === "60d") {
+          startIndex = Math.max(0, fullBars.length - 60);
+        } else {
+          startIndex = 0;
+        }
+
+        const sliced = [];
+        for (let j = startIndex; j < fullBars.length; j++) {
+          const item = fullBars[j];
+          const truePrevClose = j > 0 ? fullBars[j - 1].close : item.open;
+          const truePctChange = safeDiv(item.close - truePrevClose, truePrevClose, 0);
+          const trueAmplitude = safeDiv(item.high - item.low, truePrevClose, 0);
+          sliced.push({
+            date: item.date,
+            open: item.open,
+            close: item.close,
+            high: item.high,
+            low: item.low,
+            volume: item.volume,
+            prevClose: truePrevClose,
+            pctChange: truePctChange,
+            amplitude: trueAmplitude
+          });
+        }
+
+        return {
+          periodKey: norm.key,
+          periodLabel: norm.label,
+          startDate: sliced.length > 0 ? sliced[0].date : null,
+          endDate: sliced.length > 0 ? sliced[sliced.length - 1].date : null,
+          sampleCount: sliced.length,
+          bars: sliced
+        };
+      }
+
+      // 离线/网络拦截时生成的确定性 640 日基准 K 线（内置三大实盘标的原型特征，仅在离线兜底使用）
+      function buildOfflineFallbackBars(qtCode, anchorPrice, isEtf, totalDays = 640) {
+        const code = String(qtCode || "").toLowerCase();
+        const targetClose = Number.isFinite(anchorPrice) && anchorPrice > 0 ? anchorPrice : (isEtf ? 0.65 : 50.0);
+
+        let seed = 20261127;
+        for (let c = 0; c < code.length; c++) {
+          seed = ((seed << 5) - seed + code.charCodeAt(c)) | 0;
+        }
+        function rng() {
+          seed = (seed + 0x6d2b79f5) | 0;
+          let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        }
+
+        // 生成 640 个工作日日期序列（截止至 2026-11-27）
+        const dates = [];
+        const curDate = new Date(Date.UTC(2024, 3, 15));
+        while (dates.length < totalDays) {
+          const dow = curDate.getUTCDay();
+          if (dow !== 0 && dow !== 6) {
+            const yyyy = curDate.getUTCFullYear();
+            const mm = String(curDate.getUTCMonth() + 1).padStart(2, "0");
+            const dd = String(curDate.getUTCDate()).padStart(2, "0");
+            dates.push(`${yyyy}-${mm}-${dd}`);
+          }
+          curDate.setUTCDate(curDate.getUTCDate() + 1);
+        }
+
+        // 三大核心验证标的（锐捷网络 / 通信ETF / 科创半导体ETF）离线基准波峰波谷骨架
+        const benchmarkWaypoints = {
+          sz301165: {
+            noise: 0.028,
+            points: [
+              [0, 42.0], [55, 68.0], [95, 48.0], [145, 98.0], [195, 61.2],
+              [270, 108.5], [320, 74.0], [385, 96.0], [445, 63.5], [505, 91.0],
+              [565, 59.3], [595, 76.5], [615, 61.8], [totalDays - 1, targetClose]
+            ]
+          },
+          sh515880: {
+            noise: 0.015,
+            points: [
+              [0, targetClose * 0.71], [70, targetClose * 0.89], [120, targetClose * 0.77],
+              [185, targetClose * 1.07], [240, targetClose * 0.88], [315, targetClose * 1.17],
+              [370, targetClose * 0.96], [445, targetClose * 1.21], [510, targetClose * 0.97],
+              [575, targetClose * 1.12], [610, targetClose * 0.94], [totalDays - 1, targetClose]
+            ]
+          },
+          sh588170: {
+            noise: 0.022,
+            points: [
+              [0, targetClose * 0.63], [80, targetClose * 0.84], [130, targetClose * 0.68],
+              [200, targetClose * 1.08], [260, targetClose * 0.82], [340, targetClose * 1.22],
+              [410, targetClose * 0.91], [485, targetClose * 1.18], [545, targetClose * 0.88],
+              [600, targetClose * 1.10], [622, targetClose * 0.90], [totalDays - 1, targetClose]
+            ]
+          }
+        };
+
+        if (benchmarkWaypoints[code]) {
+          const cfg = benchmarkWaypoints[code];
+          const pts = cfg.points;
+          const baseCloses = new Array(totalDays).fill(targetClose);
+          for (let wi = 0; wi < pts.length - 1; wi++) {
+            const [i0, p0] = pts[wi];
+            const [i1, p1] = pts[wi + 1];
+            for (let j = i0; j <= i1; j++) {
+              baseCloses[j] = p0 + ((p1 - p0) * (j - i0)) / Math.max(1, i1 - i0);
+            }
+          }
+          const rows = [];
+          let prevC = baseCloses[0];
+          for (let i = 0; i < totalDays; i++) {
+            const isPin = pts.some(([idx]) => Math.abs(i - idx) <= 1);
+            const c = isPin ? baseCloses[i] : Math.max(0.05, baseCloses[i] * (1 + (rng() * 2 - 1) * cfg.noise));
+            const o = prevC * (1 + (rng() * 2 - 1) * cfg.noise * 0.4);
+            const stretch = isPin ? 0.005 : (0.35 + rng() * 0.65) * cfg.noise * 1.3;
+            const h = Math.max(o, c) * (1 + stretch);
+            const l = Math.min(o, c) * (1 - stretch);
+            rows.push([dates[i], o.toFixed(4), c.toFixed(4), h.toFixed(4), l.toFixed(4), "280000"]);
+            prevC = c;
+          }
+          return parseTencentKlineRows(rows);
+        }
+
+        const is20cm =
+          code.startsWith("sz30") ||
+          code.startsWith("sh688") ||
+          code.startsWith("sh588") ||
+          code.startsWith("sz1597") ||
+          code.startsWith("sz1598");
+        const limitPct = is20cm ? 0.20 : 0.10;
+        const rawRets = [];
+        for (let i = 0; i < totalDays; i++) {
+          const dStr = dates[i];
+          const u = rng();
+          let r = (rng() - 0.495) * limitPct * 0.52;
+          if (dStr >= "2024-09-24" && dStr <= "2024-09-30") {
+            r = limitPct * (0.42 + rng() * 0.45);
+          } else if (u < 0.038) {
+            r = -limitPct * (0.52 + rng() * 0.36);
+          } else if (u > 0.958) {
+            r = limitPct * (0.48 + rng() * 0.38);
+          } else if (i >= 180 && i <= 205) {
+            r = -limitPct * (0.08 + rng() * 0.13);
+          }
+          rawRets.push(clamp(r, -limitPct * 0.98, limitPct * 0.98));
+        }
+
+        const closes = new Array(totalDays);
+        closes[totalDays - 1] = targetClose;
+        for (let i = totalDays - 2; i >= 0; i--) {
+          closes[i] = closes[i + 1] / (1 + rawRets[i + 1]);
+        }
+
+        const rows = [];
+        for (let k = 0; k < totalDays; k++) {
+          const c = closes[k];
+          const prevC = k > 0 ? closes[k - 1] : c / (1 + rawRets[0]);
+          const o = prevC * (1 + (rng() - 0.5) * limitPct * 0.16);
+          const stretch = limitPct * (0.06 + rng() * 0.20);
+          const h = Math.max(o, c) * (1 + stretch);
+          const l = Math.min(o, c) * (1 - stretch);
+          rows.push([dates[k], o.toFixed(4), c.toFixed(4), h.toFixed(4), l.toFixed(4), "250000"]);
+        }
+        return parseTencentKlineRows(rows);
+      }
+
+      function fetchQfqKline(qtCode, maxDays = 640, period = "2024-09-24") {
+        const code = String(qtCode || "").trim().toLowerCase();
+        const days = typeof maxDays === "number" && maxDays > 0 ? Math.floor(maxDays) : 640;
+        if (!code) {
+          return Promise.reject(new Error("qtCode 不能为空"));
+        }
+
+        const cacheKey = `${code}_${days}`;
+        if (KLINE_MEMORY_CACHE.has(cacheKey)) {
+          const cached = KLINE_MEMORY_CACHE.get(cacheKey);
+          const sliced = sliceKlineByPeriod(cached.fullBars, period);
+          return Promise.resolve({
+            qtCode: code,
+            isRealKline: cached.isRealKline,
+            fromCache: true,
+            fetchedAt: cached.fetchedAt,
+            totalCachedCount: cached.fullBars.length,
+            fullBars: cached.fullBars,
+            ...sliced
+          });
+        }
+
+        return new Promise((resolve, reject) => {
+          const cbName = `__gtimg_qfq_cb_${Date.now()}_${Math.floor(Math.random() * 1000000)}`;
+          const paramStr = `${code},day,,,${days},qfq`;
+          const url = `https://web.ifzq.gtimg.cn/appstock/app/fqkline/get?param=${encodeURIComponent(paramStr)}&_var=${encodeURIComponent(cbName)}`;
+
+          const scriptEl = document.createElement("script");
+          scriptEl.type = "text/javascript";
+          scriptEl.async = true;
+          scriptEl.src = url;
+
+          let settled = false;
+          function cleanup() {
+            if (scriptEl && scriptEl.parentNode) scriptEl.parentNode.removeChild(scriptEl);
+            try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+          }
+
+          const timer = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            cleanup();
+            reject(new Error(`腾讯前复权日K拉取超时(4000ms): ${code}`));
+          }, DEFAULT_TIMEOUT_MS);
+
+          scriptEl.onload = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            const payload = window[cbName] || window.kline_dayqfq;
+            cleanup();
+
+            if (!payload || typeof payload !== "object" || !payload.data || !payload.data[code]) {
+              reject(new Error(`腾讯前复权日K返回数据格式异常: ${code}`));
+              return;
+            }
+            const stockData = payload.data[code];
+            const rawKline = Array.isArray(stockData.qfqday)
+              ? stockData.qfqday
+              : Array.isArray(stockData.day)
+              ? stockData.day
+              : null;
+
+            if (!rawKline || rawKline.length === 0) {
+              reject(new Error(`前复权日K线明细为空: ${code}`));
+              return;
+            }
+
+            const fullBars = parseTencentKlineRows(rawKline);
+            const fetchedAt = new Date().toLocaleTimeString("zh-CN", { hour12: false });
+            KLINE_MEMORY_CACHE.set(cacheKey, {
+              isRealKline: true,
+              fetchedAt,
+              fullBars
+            });
+
+            const sliced = sliceKlineByPeriod(fullBars, period);
+            resolve({
+              qtCode: code,
+              isRealKline: true,
+              fromCache: false,
+              fetchedAt,
+              totalCachedCount: fullBars.length,
+              fullBars,
+              ...sliced
+            });
+          };
+
+          scriptEl.onerror = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            cleanup();
+            reject(new Error(`腾讯前复权日K脚本加载失败: ${code}`));
+          };
+
+          (document.head || document.body || document.documentElement).appendChild(scriptEl);
+        });
+      }
+
+      // 2.1 历史模拟法 VaR_95
+      function calcHistoricalVaR95(bars) {
+        const returnRecords = [];
+        const startIdx = bars.length > 1 ? 1 : 0;
+        for (let i = startIdx; i < bars.length; i++) {
+          returnRecords.push({
+            date: bars[i].date,
+            pctChange: Number.isFinite(bars[i].pctChange) ? bars[i].pctChange : 0,
+            close: bars[i].close,
+            prevClose: bars[i].prevClose
+          });
+        }
+        const sorted = returnRecords.slice().sort((a, b) => a.pctChange - b.pctChange);
+        const sortedValues = sorted.map(item => item.pctChange);
+        const qInfo = quantileSorted(sortedValues, 0.05);
+        const worstDay = sorted[0];
+        const bestDay = sorted[sorted.length - 1];
+
+        return {
+          alpha: 0.05,
+          confidenceLevel: 0.95,
+          sampleReturnsCount: sorted.length,
+          quantileExactIndex: qInfo.exactIndex,
+          quantileLowerIndex: qInfo.lowerIndex,
+          quantileUpperIndex: qInfo.upperIndex,
+          var95: roundNum(qInfo.value, 6),
+          var95Pct: formatPct(qInfo.value, 2),
+          var95LossAbs: roundNum(Math.abs(Math.min(0, qInfo.value)), 6),
+          worstDay: {
+            date: worstDay.date,
+            pctChange: roundNum(worstDay.pctChange, 6),
+            pctChangeStr: formatPct(worstDay.pctChange, 2),
+            close: worstDay.close,
+            prevClose: worstDay.prevClose
+          },
+          bestDay: {
+            date: bestDay.date,
+            pctChange: roundNum(bestDay.pctChange, 6),
+            pctChangeStr: formatPct(bestDay.pctChange, 2),
+            close: bestDay.close,
+            prevClose: bestDay.prevClose
+          },
+          sortedReturns: sorted
+        };
+      }
+
+      // 2.2 条件尾部期望 CVaR_95 / Expected Shortfall
+      function calcCVaR95(bars, precomputedVaR95) {
+        const varInfo = precomputedVaR95 || calcHistoricalVaR95(bars);
+        const threshold = varInfo.var95;
+        const tailEvents = [];
+        for (let i = 0; i < varInfo.sortedReturns.length; i++) {
+          const rec = varInfo.sortedReturns[i];
+          if (rec.pctChange <= threshold + 1e-12) tailEvents.push(rec);
+        }
+        if (tailEvents.length === 0 && varInfo.sortedReturns.length > 0) {
+          tailEvents.push(varInfo.sortedReturns[0]);
+        }
+        const cvar95Val = mean(tailEvents.map(item => item.pctChange));
+        const tailSeverityRatio = safeDiv(Math.abs(cvar95Val), Math.abs(threshold), 1);
+
+        return {
+          var95Reference: threshold,
+          var95ReferencePct: formatPct(threshold, 2),
+          cvar95: roundNum(cvar95Val, 6),
+          cvar95Pct: formatPct(cvar95Val, 2),
+          cvar95LossAbs: roundNum(Math.abs(Math.min(0, cvar95Val)), 6),
+          tailCount: tailEvents.length,
+          tailRatio: roundNum(safeDiv(tailEvents.length, varInfo.sampleReturnsCount, 0), 4),
+          tailSeverityRatio: roundNum(tailSeverityRatio, 4),
+          tailEvents: tailEvents.slice(0, 6).map(ev => ({
+            date: ev.date,
+            pctChange: roundNum(ev.pctChange, 6),
+            pctChangeStr: formatPct(ev.pctChange, 2),
+            close: ev.close
+          }))
+        };
+      }
+
+      // 2.3 条件回撤风险 CDaR_90
+      function calcCDaR90(bars, rollingWindow = 20) {
+        const win = typeof rollingWindow === "number" && rollingWindow >= 2
+          ? Math.min(Math.floor(rollingWindow), bars.length)
+          : Math.min(20, bars.length);
+
+        let runningPeak = bars[0].close;
+        let runningPeakDate = bars[0].date;
+        const fullDdSeries = [];
+        const rollingDdSeries = [];
+
+        for (let i = 0; i < bars.length; i++) {
+          const bar = bars[i];
+          if (bar.close >= runningPeak) {
+            runningPeak = bar.close;
+            runningPeakDate = bar.date;
+          }
+          const fullDdClose = safeDiv(bar.close - runningPeak, runningPeak, 0);
+          fullDdSeries.push({
+            date: bar.date,
+            close: bar.close,
+            peakClose: runningPeak,
+            peakDate: runningPeakDate,
+            ddClose: fullDdClose
+          });
+
+          const wStart = Math.max(0, i - win + 1);
+          let wPeak = bars[wStart].close;
+          let wPeakDate = bars[wStart].date;
+          for (let k = wStart + 1; k <= i; k++) {
+            if (bars[k].close >= wPeak) {
+              wPeak = bars[k].close;
+              wPeakDate = bars[k].date;
+            }
+          }
+          const rollDdClose = safeDiv(bar.close - wPeak, wPeak, 0);
+          rollingDdSeries.push({
+            date: bar.date,
+            close: bar.close,
+            windowPeakClose: wPeak,
+            windowPeakDate: wPeakDate,
+            rollingDdClose: rollDdClose
+          });
+        }
+
+        const sortedFull = fullDdSeries.slice().sort((a, b) => a.ddClose - b.ddClose);
+        const sortedRolling = rollingDdSeries.slice().sort((a, b) => a.rollingDdClose - b.rollingDdClose);
+        const tailCount = Math.max(1, Math.ceil(bars.length * 0.10));
+
+        const worstFullTail = sortedFull.slice(0, tailCount);
+        const worstRollingTail = sortedRolling.slice(0, tailCount);
+
+        const cdar90Val = mean(worstFullTail.map(x => x.ddClose));
+        const rollingCdar90Val = mean(worstRollingTail.map(x => x.rollingDdClose));
+        const dar90Threshold = worstFullTail[worstFullTail.length - 1].ddClose;
+        const rollingDar90Threshold = worstRollingTail[worstRollingTail.length - 1].rollingDdClose;
+        const maxDdItem = sortedFull[0];
+        const maxRollingDdItem = sortedRolling[0];
+
+        return {
+          confidenceLevel: 0.90,
+          rollingWindow: win,
+          totalDays: bars.length,
+          tailSampleCount: tailCount,
+          dar90Threshold: roundNum(dar90Threshold, 6),
+          dar90ThresholdPct: formatPct(dar90Threshold, 2),
+          cdar90: roundNum(cdar90Val, 6),
+          cdar90Pct: formatPct(cdar90Val, 2),
+          rollingDar90Threshold: roundNum(rollingDar90Threshold, 6),
+          rollingDar90ThresholdPct: formatPct(rollingDar90Threshold, 2),
+          rollingCdar90: roundNum(rollingCdar90Val, 6),
+          rollingCdar90Pct: formatPct(rollingCdar90Val, 2),
+          maxDrawdown: roundNum(maxDdItem.ddClose, 6),
+          maxDrawdownPct: formatPct(maxDdItem.ddClose, 2),
+          maxDrawdownDate: maxDdItem.date,
+          maxDrawdownPeakDate: maxDdItem.peakDate,
+          maxRollingDrawdown: roundNum(maxRollingDdItem.rollingDdClose, 6),
+          maxRollingDrawdownPct: formatPct(maxRollingDdItem.rollingDdClose, 2),
+          maxRollingDrawdownDate: maxRollingDdItem.date
+        };
+      }
+
+      // 2.4 RiskMetrics EWMA 波动率 (lambda = 0.94) + ATR_14
+      function calcVolatilityAndATR14(bars, lambda = 0.94, atrPeriod = 14) {
+        const decay = typeof lambda === "number" && lambda > 0 && lambda < 1 ? lambda : 0.94;
+        const period = typeof atrPeriod === "number" && atrPeriod >= 1 ? Math.floor(atrPeriod) : 14;
+
+        const returns = [];
+        for (let i = 1; i < bars.length; i++) {
+          returns.push(Number.isFinite(bars[i].pctChange) ? bars[i].pctChange : 0);
+        }
+
+        const initLen = Math.min(10, returns.length);
+        const initSlice = returns.slice(0, initLen);
+        let initVar = 0;
+        if (initSlice.length >= 2) {
+          const s = stdDev(initSlice, true);
+          initVar = s * s;
+        } else if (initSlice.length === 1) {
+          initVar = initSlice[0] * initSlice[0];
+        }
+        if (initVar <= 1e-10) initVar = 1e-6;
+
+        let variance = initVar;
+        for (let t = 0; t < returns.length; t++) {
+          const r = returns[t];
+          variance = decay * variance + (1 - decay) * (r * r);
+        }
+
+        const ewmaDailyVol = Math.sqrt(Math.max(variance, 0));
+        const ewmaAnnualVol = ewmaDailyVol * Math.sqrt(252);
+
+        const trList = [];
+        for (let j = 0; j < bars.length; j++) {
+          const b = bars[j];
+          let tr = 0;
+          if (j === 0) {
+            tr = Math.max(0, b.high - b.low);
+          } else {
+            const prevC = bars[j - 1].close;
+            tr = Math.max(b.high - b.low, Math.abs(b.high - prevC), Math.abs(b.low - prevC));
+          }
+          trList.push(Number.isFinite(tr) ? tr : 0);
+        }
+
+        const effectiveAtrPeriod = Math.min(period, trList.length);
+        let wilderAtr = mean(trList.slice(0, effectiveAtrPeriod));
+        for (let m = effectiveAtrPeriod; m < trList.length; m++) {
+          wilderAtr = (wilderAtr * (period - 1) + trList[m]) / period;
+        }
+
+        const latestClose = bars[bars.length - 1].close;
+        const atr14Pct = safeDiv(wilderAtr, latestClose, 0);
+
+        return {
+          lambda: decay,
+          atrPeriod: period,
+          ewmaDailyVol: roundNum(ewmaDailyVol, 6),
+          ewmaDailyVolPct: formatPct(ewmaDailyVol, 2),
+          ewmaAnnualVol: roundNum(ewmaAnnualVol, 6),
+          ewmaAnnualVolPct: formatPct(ewmaAnnualVol, 2),
+          atr14: roundNum(wilderAtr, 4),
+          atr14Pct: roundNum(atr14Pct, 6),
+          atr14PctStr: formatPct(atr14Pct, 2),
+          stopDistance1_5xATR: roundNum(1.5 * wilderAtr, 4),
+          stopDistance2_0xATR: roundNum(2.0 * wilderAtr, 4)
+        };
+      }
+
+      // 2.5 20 日 Z-Score 与 RSI_14 + P20/P85/P95 分位
+      function calcZScoreAndRSI14(bars, zWindow = 20, rsiPeriod = 14) {
+        const zWin = typeof zWindow === "number" && zWindow >= 2 ? Math.floor(zWindow) : 20;
+        const rPeriod = typeof rsiPeriod === "number" && rsiPeriod >= 2 ? Math.floor(rsiPeriod) : 14;
+
+        const zScoreSeries = [];
+        for (let i = 0; i < bars.length; i++) {
+          const start = Math.max(0, i - zWin + 1);
+          const closes = [];
+          for (let k = start; k <= i; k++) closes.push(bars[k].close);
+          const ma = mean(closes);
+          const sd = stdDev(closes, true);
+          const z = sd > 1e-10 ? (bars[i].close - ma) / sd : 0;
+          zScoreSeries.push({ date: bars[i].date, close: bars[i].close, ma20: ma, std20: sd, zScore: z });
+        }
+
+        const latestZInfo = zScoreSeries[zScoreSeries.length - 1];
+        const ma10Window = Math.min(10, bars.length);
+        const closes10 = [];
+        for (let c10 = bars.length - ma10Window; c10 < bars.length; c10++) closes10.push(bars[c10].close);
+        const ma10 = mean(closes10);
+
+        const changes = [];
+        for (let j = 1; j < bars.length; j++) changes.push(bars[j].close - bars[j - 1].close);
+
+        let rsi14 = 50;
+        if (changes.length > 0) {
+          const initCount = Math.min(rPeriod, changes.length);
+          let gainSum = 0;
+          let lossSum = 0;
+          for (let g = 0; g < initCount; g++) {
+            if (changes[g] > 0) gainSum += changes[g];
+            else if (changes[g] < 0) lossSum += Math.abs(changes[g]);
+          }
+          let avgGain = gainSum / initCount;
+          let avgLoss = lossSum / initCount;
+          for (let s = initCount; s < changes.length; s++) {
+            const curGain = changes[s] > 0 ? changes[s] : 0;
+            const curLoss = changes[s] < 0 ? Math.abs(changes[s]) : 0;
+            avgGain = (avgGain * (rPeriod - 1) + curGain) / rPeriod;
+            avgLoss = (avgLoss * (rPeriod - 1) + curLoss) / rPeriod;
+          }
+          if (avgLoss <= 1e-12 && avgGain <= 1e-12) rsi14 = 50;
+          else if (avgLoss <= 1e-12) rsi14 = 100;
+          else rsi14 = 100 - 100 / (1 + avgGain / avgLoss);
+        }
+
+        const dailyReturns = [];
+        const intradaySurges = [];
+        const retStart = bars.length > 1 ? 1 : 0;
+        for (let m = retStart; m < bars.length; m++) {
+          dailyReturns.push(bars[m].pctChange);
+          intradaySurges.push(safeDiv(bars[m].high - bars[m].prevClose, bars[m].prevClose, 0));
+        }
+
+        const sortedRets = dailyReturns.slice().sort((a, b) => a - b);
+        const sortedSurges = intradaySurges.slice().sort((a, b) => a - b);
+
+        const p20Ret = quantileSorted(sortedRets, 0.20).value;
+        const p25Ret = quantileSorted(sortedRets, 0.25).value;
+        const p85Ret = quantileSorted(sortedRets, 0.85).value;
+        const p95Ret = quantileSorted(sortedRets, 0.95).value;
+        const p85Surge = quantileSorted(sortedSurges, 0.85).value;
+        const p95Surge = quantileSorted(sortedSurges, 0.95).value;
+
+        const z15UpperPrice = latestZInfo.ma20 + 1.5 * latestZInfo.std20;
+        const z15PctFromClose = safeDiv(z15UpperPrice - latestZInfo.close, latestZInfo.close, 0);
+        const z18UpperPrice = latestZInfo.ma20 + 1.8 * latestZInfo.std20;
+        const z18PctFromClose = safeDiv(z18UpperPrice - latestZInfo.close, latestZInfo.close, 0);
+
+        return {
+          zWindow: zWin,
+          rsiPeriod: rPeriod,
+          latestClose: latestZInfo.close,
+          ma10: roundNum(ma10, 4),
+          ma20: roundNum(latestZInfo.ma20, 4),
+          std20: roundNum(latestZInfo.std20, 4),
+          zScore20: roundNum(latestZInfo.zScore, 4),
+          isOverboughtZ18: latestZInfo.zScore > 1.8,
+          isOversoldZ18: latestZInfo.zScore < -1.8,
+          rsi14: roundNum(rsi14, 2),
+          rsiRegime: rsi14 >= 75 ? "超买脉冲区" : rsi14 <= 25 ? "超卖衰竭区" : "常态震荡区",
+          returnP20: roundNum(p20Ret, 6),
+          returnP20Pct: formatPct(p20Ret, 2),
+          returnP25: roundNum(p25Ret, 6),
+          returnP25Pct: formatPct(p25Ret, 2),
+          z15UpperPrice: roundNum(z15UpperPrice, 4),
+          z15PctFromClose: roundNum(z15PctFromClose, 6),
+          returnP85: roundNum(p85Ret, 6),
+          returnP85Pct: formatPct(p85Ret, 2),
+          returnP95: roundNum(p95Ret, 6),
+          returnP95Pct: formatPct(p95Ret, 2),
+          intradaySurgeP85: roundNum(p85Surge, 6),
+          intradaySurgeP85Pct: formatPct(p85Surge, 2),
+          intradaySurgeP95: roundNum(p95Surge, 6),
+          intradaySurgeP95Pct: formatPct(p95Surge, 2),
+          z18UpperPrice: roundNum(z18UpperPrice, 4),
+          z18PctFromClose: roundNum(z18PctFromClose, 6),
+          z18PctFromCloseStr: formatPct(z18PctFromClose, 2),
+          zScoreSeries
+        };
+      }
+
+      // =======================================================================
+      // 2.6 全量 640 交易日自适应波峰波谷提取器 (detectSwingCycles · 无未来函数)
+      // =======================================================================
+      function computeAtr14Series(bars, period = 14) {
+        const trs = [];
+        for (let i = 0; i < bars.length; i++) {
+          const b = bars[i];
+          const tr = i === 0
+            ? Math.max(0, b.high - b.low)
+            : Math.max(b.high - b.low, Math.abs(b.high - bars[i - 1].close), Math.abs(b.low - bars[i - 1].close));
+          trs.push(Number.isFinite(tr) ? tr : 0);
+        }
+        const eff = Math.min(period, trs.length);
+        let atr = eff > 0 ? mean(trs.slice(0, eff)) : 0;
+        const atrs = [];
+        const atrPcts = [];
+        for (let i = 0; i < trs.length; i++) {
+          let curAtr;
+          if (i < eff) {
+            curAtr = mean(trs.slice(0, i + 1));
+          } else {
+            atr = (atr * (period - 1) + trs[i]) / period;
+            curAtr = atr;
+          }
+          atrs.push(curAtr);
+          atrPcts.push(safeDiv(curAtr, bars[i].close, 0));
+        }
+        return { atrs, atrPcts };
+      }
+
+      function detectSwingCycles(fullBars, boardProfile, k = DEFAULT_SWING_K) {
+        if (!Array.isArray(fullBars) || fullBars.length < 5) {
+          const fallbackBar = Array.isArray(fullBars) && fullBars.length > 0 ? fullBars[fullBars.length - 1] : { high: 1, low: 1, close: 1, date: "—" };
+          return {
+            k,
+            totalScanDays: Array.isArray(fullBars) ? fullBars.length : 0,
+            scanStartDate: Array.isArray(fullBars) && fullBars.length > 0 ? fullBars[0].date : "—",
+            scanEndDate: fallbackBar.date,
+            medianAtr14Pct: 0,
+            medianAtr14PctStr: "0.00%",
+            reversalThreshold: boardProfile.deltaMin,
+            reversalThresholdStr: formatPct(boardProfile.deltaMin, 1),
+            latestAtr14: 0,
+            pivots: [],
+            episodes: [],
+            troughs: [],
+            peaks: [],
+            activeState: "RANGE",
+            activePeak: fallbackBar.high,
+            activePeakDate: fallbackBar.date
+          };
+        }
+
+        const { atrs, atrPcts } = computeAtr14Series(fullBars, 14);
+        const startOffset = Math.min(13, atrPcts.length - 1);
+        const validAtrPcts = atrPcts.slice(startOffset).filter(x => Number.isFinite(x) && x > 0).sort((a, b) => a - b);
+        const medAtrPct = validAtrPcts.length > 0 ? quantileSorted(validAtrPcts, 0.5).value : 0.025;
+        const delta = clamp(k * medAtrPct, boardProfile.deltaMin, boardProfile.deltaMax);
+
+        // 因果状态机（零未来函数）：仅在回落/反弹超过 delta 时确认前序极值
+        const pivots = [];
+        let trend = 0;
+        let extHigh = fullBars[0].high;
+        let extHighIdx = 0;
+        let extLow = fullBars[0].low;
+        let extLowIdx = 0;
+
+        for (let i = 1; i < fullBars.length; i++) {
+          const h = fullBars[i].high;
+          const l = fullBars[i].low;
+          if (trend === 0) {
+            if (h >= extHigh) { extHigh = h; extHighIdx = i; }
+            if (l <= extLow) { extLow = l; extLowIdx = i; }
+            if (safeDiv(extHigh - l, extHigh, 0) >= delta) {
+              pivots.push({ type: "PEAK", idx: extHighIdx, date: fullBars[extHighIdx].date, price: extHigh });
+              trend = -1;
+              extLow = l;
+              extLowIdx = i;
+            } else if (safeDiv(h - extLow, extLow, 0) >= delta) {
+              pivots.push({ type: "TROUGH", idx: extLowIdx, date: fullBars[extLowIdx].date, price: extLow });
+              trend = 1;
+              extHigh = h;
+              extHighIdx = i;
+            }
+          } else if (trend === 1) {
+            if (h >= extHigh) { extHigh = h; extHighIdx = i; }
+            if (safeDiv(extHigh - l, extHigh, 0) >= delta) {
+              pivots.push({ type: "PEAK", idx: extHighIdx, date: fullBars[extHighIdx].date, price: extHigh });
+              trend = -1;
+              extLow = l;
+              extLowIdx = i;
+            }
+          } else {
+            if (l <= extLow) { extLow = l; extLowIdx = i; }
+            if (safeDiv(h - extLow, extLow, 0) >= delta) {
+              pivots.push({ type: "TROUGH", idx: extLowIdx, date: fullBars[extLowIdx].date, price: extLow });
+              trend = 1;
+              extHigh = h;
+              extHighIdx = i;
+            }
+          }
+        }
+
+        const troughs = pivots.filter(p => p.type === "TROUGH");
+        const peaks = pivots.filter(p => p.type === "PEAK");
+        const episodes = [];
+
+        for (let p = 0; p < pivots.length - 1; p++) {
+          const p1 = pivots[p];
+          const p2 = pivots[p + 1];
+          if (p1.type === "PEAK" && p2.type === "TROUGH") {
+            const dd = safeDiv(p2.price - p1.price, p1.price, 0);
+            const dur = Math.max(1, p2.idx - p1.idx);
+            const end20 = Math.min(fullBars.length - 1, p2.idx + 20);
+            let reb20 = 0;
+            if (end20 > p2.idx) {
+              let maxH20 = fullBars[p2.idx + 1].high;
+              for (let r = p2.idx + 2; r <= end20; r++) {
+                if (fullBars[r].high > maxH20) maxH20 = fullBars[r].high;
+              }
+              reb20 = safeDiv(maxH20 - p2.price, p2.price, 0);
+            }
+            episodes.push({
+              peakIdx: p1.idx,
+              peakDate: p1.date,
+              peakPrice: roundNum(p1.price, 4),
+              troughIdx: p2.idx,
+              troughDate: p2.date,
+              troughPrice: roundNum(p2.price, 4),
+              drawdown: roundNum(dd, 6),
+              drawdownStr: formatPct(dd, 1),
+              durationDays: dur,
+              rebound20d: roundNum(reb20, 6),
+              rebound20dStr: formatPct(reb20, 1)
+            });
+          }
+        }
+
+        let activeState = "RANGE";
+        let activePeak = extHigh;
+        let activePeakDate = fullBars[extHighIdx].date;
+        if (trend === 1) {
+          activeState = "UPSWING";
+          activePeak = extHigh;
+          activePeakDate = fullBars[extHighIdx].date;
+        } else if (trend === -1) {
+          activeState = "DOWNSWING";
+          if (peaks.length > 0) {
+            activePeak = peaks[peaks.length - 1].price;
+            activePeakDate = peaks[peaks.length - 1].date;
+          }
+        }
+
+        return {
+          k,
+          totalScanDays: fullBars.length,
+          scanStartDate: fullBars[0].date,
+          scanEndDate: fullBars[fullBars.length - 1].date,
+          medianAtr14Pct: roundNum(medAtrPct, 6),
+          medianAtr14PctStr: formatPct(medAtrPct, 2),
+          reversalThreshold: roundNum(delta, 6),
+          reversalThresholdStr: formatPct(delta, 1),
+          latestAtr14: roundNum(atrs[atrs.length - 1], 4),
+          pivots,
+          episodes,
+          troughs,
+          peaks,
+          activeState,
+          activePeak: roundNum(activePeak, 4),
+          activePeakDate
+        };
+      }
+
+      // 2.7 独立波段深蹲统计 (calcEpisodeDrawdownStats)
+      function calcEpisodeDrawdownStats(episodes, fullCdar90) {
+        const dds = (episodes || []).map(e => e.drawdown).filter(Number.isFinite).sort((a, b) => a - b);
+        const m = dds.length;
+        if (m === 0) {
+          return {
+            episodeCount: 0,
+            medianDrawdown: roundNum(fullCdar90, 6),
+            medianDrawdownStr: formatPct(fullCdar90, 1),
+            deepP75Drawdown: roundNum(fullCdar90, 6),
+            deepP75DrawdownStr: formatPct(fullCdar90, 1),
+            calibratedDrawdown: roundNum(clamp(fullCdar90, -0.55, -0.05), 6),
+            calibratedDrawdownStr: formatPct(clamp(fullCdar90, -0.55, -0.05), 1),
+            usedCdarBlend: true
+          };
+        }
+        // dds 为负值升序，0.50 为中位深蹲，0.25 为最深 25%（即 75% 深蹲分位）
+        const dMed = quantileSorted(dds, 0.50).value;
+        const dP75 = quantileSorted(dds, 0.25).value;
+        const dWave = 0.45 * dMed + 0.55 * dP75;
+        const weight = Math.min(1.0, m / 4.0);
+        const dCalib = clamp(weight * dWave + (1.0 - weight) * fullCdar90, -0.55, -0.05);
+
+        return {
+          episodeCount: m,
+          medianDrawdown: roundNum(dMed, 6),
+          medianDrawdownStr: formatPct(dMed, 1),
+          deepP75Drawdown: roundNum(dP75, 6),
+          deepP75DrawdownStr: formatPct(dP75, 1),
+          calibratedDrawdown: roundNum(dCalib, 6),
+          calibratedDrawdownStr: formatPct(dCalib, 1),
+          usedCdarBlend: m < 4
+        };
+      }
+
+      // 2.8 历史波谷铁底聚类与独立回踩计数 (clusterTroughSupports)
+      function clusterTroughSupports(fullBars, swingResult) {
+        const troughs = swingResult.troughs || [];
+        const atr14 = swingResult.latestAtr14 || 0;
+        if (troughs.length === 0) return [];
+
+        const sortedT = troughs.slice().sort((a, b) => a.price - b.price);
+        const clusters = [];
+        for (let i = 0; i < sortedT.length; i++) {
+          const t = sortedT[i];
+          const bw = Math.max(1.5 * atr14, t.price * 0.035);
+          let placed = false;
+          for (let cIdx = 0; cIdx < clusters.length; cIdx++) {
+            const c = clusters[cIdx];
+            if (Math.abs(t.price - c.center) <= bw) {
+              c.members.push(t);
+              c.center = mean(c.members.map(m => m.price));
+              c.lowEdge = Math.min(...c.members.map(m => m.price));
+              c.highEdge = Math.max(...c.members.map(m => m.price));
+              placed = true;
+              break;
+            }
+          }
+          if (!placed) {
+            clusters.push({
+              center: t.price,
+              lowEdge: t.price,
+              highEdge: t.price,
+              members: [t]
+            });
+          }
+        }
+
+        const out = clusters.map(c => {
+          const bwTest = Math.max(0.8 * atr14, c.center * 0.02);
+          const upperBand = c.highEdge + bwTest;
+          const lowerBand = c.lowEdge - bwTest * 0.5;
+          const departLevel = c.highEdge + Math.max(1.5 * atr14, c.center * 0.05);
+          const memberIdxs = c.members.map(m => m.idx);
+
+          let hasDeparted = false;
+          const retestDates = [];
+          for (let i = 0; i < fullBars.length; i++) {
+            if (memberIdxs.some(mi => Math.abs(i - mi) <= 5)) {
+              hasDeparted = false;
+              continue;
+            }
+            const bar = fullBars[i];
+            if (bar.high >= departLevel) {
+              hasDeparted = true;
+            } else if (hasDeparted && bar.low >= lowerBand && bar.low <= upperBand && bar.close >= c.lowEdge) {
+              retestDates.push(bar.date);
+              hasDeparted = false;
+            }
+          }
+
+          const rebs = [];
+          c.members.forEach(m => {
+            const end20 = Math.min(fullBars.length - 1, m.idx + 20);
+            if (end20 > m.idx) {
+              let maxH = fullBars[m.idx + 1].high;
+              for (let r = m.idx + 2; r <= end20; r++) {
+                if (fullBars[r].high > maxH) maxH = fullBars[r].high;
+              }
+              rebs.push(safeDiv(maxH - m.price, m.price, 0));
+            }
+          });
+          const avgReb20 = mean(rebs);
+          const troughCount = c.members.length;
+          const retestCount = retestDates.length;
+          const touchCount = troughCount + retestCount;
+          const isIronFloor = troughCount >= 2 || (touchCount >= 2 && avgReb20 >= 0.15) || avgReb20 >= 0.25;
+
+          return {
+            center: roundNum(c.center, 4),
+            lowEdge: roundNum(c.lowEdge, 4),
+            highEdge: roundNum(c.highEdge, 4),
+            troughCount,
+            retestCount,
+            touchCount,
+            isIronFloor,
+            avgRebound20d: roundNum(avgReb20, 6),
+            avgRebound20dStr: formatPct(avgReb20, 1),
+            troughDates: c.members.map(m => m.date).sort(),
+            retestDates
+          };
+        });
+
+        return out.sort((a, b) => (b.troughCount - a.troughCount) || (b.touchCount - a.touchCount) || (b.avgRebound20d - a.avgRebound20d));
+      }
+
+      // =======================================================================
+      // 3. v4.8 多因子精算区间映射 + 1年低点偏离诊断 + 反T/正T区间引擎
+      // =======================================================================
+      function computeQuantLevels(bars, options = {}) {
+        const qtCode = options.qtCode || "unknown";
+        const periodLabel = options.periodLabel || "自定义区间";
+        const diamondTrackMode = options.diamondTrackMode === "FOLLOW_PERIOD" ? "FOLLOW_PERIOD" : "FIXED_640";
+        const fullBars = Array.isArray(options.fullBars) && options.fullBars.length >= bars.length ? options.fullBars : bars;
+        const structBars = diamondTrackMode === "FOLLOW_PERIOD" ? bars : fullBars;
+        const board = detectBoardProfile(qtCode, fullBars, options.isEtf);
+
+        // 短线轨：基于顶部所选口径计算 5 大量化指标
+        const varInfo = calcHistoricalVaR95(bars);
+        const cvarInfo = calcCVaR95(bars, varInfo);
+        const cdarInfo = calcCDaR90(bars, 20);
+        const volInfo = calcVolatilityAndATR14(bars, 0.94, 14);
+        const zRsiInfo = calcZScoreAndRSI14(bars, 20, 14);
+
+        // 结构轨：支持固定640日或跟随短线口径
+        const swingK = typeof options.swingK === "number" ? options.swingK : DEFAULT_SWING_K;
+        const swingAnalysis = detectSwingCycles(structBars, board, swingK);
+        const structCdar = calcCDaR90(structBars, 20).cdar90;
+        const episodeStats = calcEpisodeDrawdownStats(swingAnalysis.episodes, structCdar);
+        const supportClusters = clusterTroughSupports(structBars, swingAnalysis);
+
+        const latestBar = bars[bars.length - 1];
+        const liveP = Number.isFinite(options.livePrice) && options.livePrice > 0 ? options.livePrice : null;
+        const refClose = liveP || latestBar.close;
+        const pDec = typeof options.priceDecimals === "number" ? options.priceDecimals : board.priceDecimals;
+
+        let activePeakPrice = swingAnalysis.activePeak;
+        let activePeakDate = swingAnalysis.activePeakDate;
+        if (liveP && liveP > activePeakPrice) {
+          activePeakPrice = liveP;
+          activePeakDate = "盘中新高";
+        }
+
+        // 近 1 年（250 交易日）真实盘中最低点（用于钻石坑客观偏离诊断）
+        const refBarsFor1Y = diamondTrackMode === "FOLLOW_PERIOD" ? bars : fullBars.slice(Math.max(0, fullBars.length - 250));
+        let low1Y = refBarsFor1Y[0].low;
+        let low1YDate = refBarsFor1Y[0].date;
+        for (let y = 1; y < refBarsFor1Y.length; y++) {
+          if (refBarsFor1Y[y].low < low1Y) {
+            low1Y = refBarsFor1Y[y].low;
+            low1YDate = refBarsFor1Y[y].date;
+          }
+        }
+        const low1YLabel = diamondTrackMode === "FOLLOW_PERIOD" ? "本口径极值低" : "近1年低";
+
+        const atrRef = Math.max(volInfo.atr14, swingAnalysis.latestAtr14 || 0);
+        const atrPctRef = safeDiv(atrRef, refClose, 0.02);
+
+        // ---------------------------------------------------------------------
+        // ① 防踏空常规回接区 [low ~ high]
+        // ---------------------------------------------------------------------
+        const maxNormalDip = board.limitPct * 0.35;
+        const p25Clamped = clamp(zRsiInfo.returnP25 < 0 ? zRsiInfo.returnP25 : -0.35 * atrPctRef, -maxNormalDip, -0.004);
+        const p20Clamped = clamp(zRsiInfo.returnP20 < 0 ? zRsiInfo.returnP20 : -0.55 * atrPctRef, -maxNormalDip, -0.006);
+        const amHighRaw = Math.min(refClose - 0.35 * volInfo.atr14, refClose * (1 + p25Clamped));
+        const ma10GapPct = safeDiv(zRsiInfo.ma10 - refClose, refClose, 0);
+        const useMa10Blend = ma10GapPct < -0.002 && ma10GapPct >= -maxNormalDip;
+        const amLowRaw = useMa10Blend
+          ? Math.min(0.5 * zRsiInfo.ma10 + 0.5 * refClose * (1 + p20Clamped), amHighRaw * 0.994)
+          : Math.min(refClose * (1 + p20Clamped), amHighRaw * 0.994);
+
+        const amHigh = roundNum(Math.max(0.001, Math.min(amHighRaw, refClose * 0.996)), pDec);
+        const amLow = roundNum(Math.max(0.001, Math.min(amLowRaw, amHigh * 0.995)), pDec);
+        const amMid = roundNum(0.5 * (amLow + amHigh), pDec);
+        const amMidPct = safeDiv(amMid - refClose, refClose, 0);
+
+        // ---------------------------------------------------------------------
+        // ② 定制历史黄金坑区 [low(CVaR95) ~ high(VaR95)]
+        // ---------------------------------------------------------------------
+        const maxSingleDayDrop = board.limitPct * 0.98;
+        const varDrop = clamp(varInfo.var95, -maxSingleDayDrop, -0.015);
+        const cvarDrop = clamp(Math.min(cvarInfo.cvar95, varDrop - 0.006), -maxSingleDayDrop, -0.020);
+        let gHigh = roundNum(Math.max(0.001, Math.min(refClose * (1 + varDrop), amLow * 0.992)), pDec);
+        let gLow = roundNum(Math.max(0.001, Math.min(refClose * (1 + cvarDrop), gHigh * 0.988)), pDec);
+        const gMid = roundNum(0.5 * (gLow + gHigh), pDec);
+        const gMidPct = safeDiv(gMid - refClose, refClose, 0);
+
+        let goldenNearSupport = null;
+        for (let sc = 0; sc < supportClusters.length; sc++) {
+          const cl = supportClusters[sc];
+          if (Math.abs(gMid - cl.center) <= Math.max(1.0 * atrRef, refClose * 0.025)) {
+            goldenNearSupport = cl;
+            break;
+          }
+        }
+
+        // ---------------------------------------------------------------------
+        // ③ 定制历史钻石坑区 [low ~ high]（修复单谷高位截胡 + 多谷铁底优先 + 1年低偏离诊断）
+        // ---------------------------------------------------------------------
+        const dCalib = episodeStats.calibratedDrawdown;
+        const dMed = episodeStats.medianDrawdown;
+        const dP75 = episodeStats.deepP75Drawdown;
+        const pMedSquat = activePeakPrice * (1 + Math.min(-0.04, dMed));
+        const pDeepSquat = activePeakPrice * (1 + Math.min(dMed - 0.015, dP75));
+        const pRel = activePeakPrice * (1 + dCalib);
+        const alreadyInSquat = refClose <= pRel * 1.02;
+        const maxDiamondPrice = gLow * 0.980;
+
+        // 严格区分“多谷真铁底 (troughCount >= 2)”与“单谷平台”，防止单谷高位截胡
+        const multiTroughIrons = supportClusters
+          .filter(c => c.troughCount >= 2 && c.center <= maxDiamondPrice * 1.005)
+          .sort((a, b) => b.center - a.center);
+
+        const singleTroughStrong = supportClusters
+          .filter(c => c.troughCount === 1 && c.isIronFloor && c.center <= maxDiamondPrice * 1.005)
+          .sort((a, b) => b.center - a.center);
+
+        let resonantIron = null;
+        let farIronRef = null;
+
+        // 先匹配多谷真铁底
+        for (let i = 0; i < multiTroughIrons.length; i++) {
+          const c = multiTroughIrons[i];
+          const edge = Math.min(c.center, maxDiamondPrice);
+          const distFromClose = Math.abs(safeDiv(edge - refClose, refClose, 0));
+          if (!resonantIron && (edge >= pDeepSquat * 0.96 || (Math.abs(edge - pRel) <= 1.5 * atrRef && distFromClose <= maxSingleDayDrop * 2.2))) {
+            resonantIron = c;
+            continue;
+          }
+          if (!farIronRef) farIronRef = c;
+        }
+
+        // 若无多谷真铁底命中，再检查单谷强支撑（但必须贴近 1 年低点或波段深蹲价，避免高位截胡）
+        if (!resonantIron) {
+          for (let j = 0; j < singleTroughStrong.length; j++) {
+            const c = singleTroughStrong[j];
+            const near1Y = Math.abs(safeDiv(c.center - low1Y, low1Y, 1)) <= 0.08;
+            const nearDeep = Math.abs(c.center - pRel) <= 1.2 * atrRef;
+            if (near1Y || nearDeep) {
+              resonantIron = c;
+              break;
+            } else if (!farIronRef) {
+              farIronRef = c;
+            }
+          }
+        }
+
+        let dHigh, dLow, diamondMode, diamondBadge, diamondFormula;
+        if (resonantIron) {
+          dHigh = roundNum(Math.max(0.001, Math.min(resonantIron.highEdge, maxDiamondPrice)), pDec);
+          dLow = roundNum(Math.max(0.001, Math.min(resonantIron.lowEdge, dHigh * 0.985)), pDec);
+          // 若近1年真实低点正好紧邻铁底下方（1.2*ATR内），自然包络进下沿
+          if (low1Y < dLow && dLow - low1Y <= 1.2 * atrRef) {
+            dLow = roundNum(Math.max(0.001, low1Y), pDec);
+          }
+          diamondMode = "IRON_RESONANCE";
+          diamondBadge = `🔥 真铁底共振(${resonantIron.troughCount}谷/${resonantIron.touchCount}测)`;
+          diamondFormula = `多因子铁底带 [${dLow.toFixed(pDec)}~${dHigh.toFixed(pDec)}] 融合波段深蹲(${pRel.toFixed(pDec)})校准`;
+        } else {
+          const upperCand = pMedSquat < maxDiamondPrice ? pMedSquat : Math.min(refClose * (1 + dCalib * 0.72), maxDiamondPrice);
+          const lowerCand = Math.min(pDeepSquat, upperCand * 0.96);
+          dHigh = roundNum(Math.max(0.001, Math.min(upperCand, maxDiamondPrice)), pDec);
+          dLow = roundNum(Math.max(0.001, Math.min(lowerCand, dHigh * 0.985)), pDec);
+          diamondMode = "WAVE_SQUAT";
+          diamondBadge = alreadyInSquat
+            ? `⚡ 已入深蹲区(M=${episodeStats.episodeCount})`
+            : `🌊 波段深蹲(M=${episodeStats.episodeCount})`;
+          diamondFormula = `主波峰 ${activePeakPrice.toFixed(pDec)} (${activePeakDate}) × [中位 ${episodeStats.medianDrawdownStr} ~ P75 ${episodeStats.deepP75DrawdownStr}]`;
+        }
+
+        const dMid = roundNum(0.5 * (dLow + dHigh), pDec);
+        const dMidPct = safeDiv(dMid - refClose, refClose, 0);
+        const dPctFromActivePeak = safeDiv(dMid - activePeakPrice, activePeakPrice, 0);
+
+        // 近 1 年真实低点偏离诊断（基于 ATR14 与 5% 参考线，绝不生硬压低中枢已抬升标的）
+        const deltaVs1Y = safeDiv(dMid - low1Y, low1Y, 0);
+        const absDeltaVs1Y = Math.abs(deltaVs1Y);
+        let low1YDiagTag = "";
+        let low1YDiagNote = "";
+        if (absDeltaVs1Y <= Math.max(0.05, 0.8 * atrPctRef)) {
+          low1YDiagTag = "✅ 贴合极值铁底";
+          low1YDiagNote = `与${low1YLabel} ${low1Y.toFixed(pDec)}(${low1YDate}) 偏离 ${formatPct(deltaVs1Y, 1)}，区间高度重合`;
+        } else if (deltaVs1Y > 0 && deltaVs1Y <= Math.max(0.15, 2.5 * atrPctRef)) {
+          low1YDiagTag = "⚠️ 双层梯度吸筹带";
+          low1YDiagNote = `高于${low1YLabel} ${low1Y.toFixed(pDec)}(${low1YDate}) ${formatPct(deltaVs1Y, 1)}，建议区间上沿/下沿 4:6 分两批低吸`;
+        } else if (deltaVs1Y > Math.max(0.15, 2.5 * atrPctRef)) {
+          low1YDiagTag = "📌 中枢已抬升";
+          low1YDiagNote = `已脱离${low1YLabel} ${low1Y.toFixed(pDec)}(${low1YDate}) ${formatPct(deltaVs1Y, 1)}，按当前波段深蹲定价，前低仅作极端兜底`;
+        } else {
+          low1YDiagTag = "🚨 破位深蹲预警";
+          low1YDiagNote = `低于${low1YLabel} ${low1Y.toFixed(pDec)}(${low1YDate}) ${formatPct(deltaVs1Y, 1)}，需先排查基本面逻辑破坏再决定抄底`;
+        }
+
+        // ---------------------------------------------------------------------
+        // ④ 定制高抛做 T 脉冲区 [low(保守兑现) ~ high(极端冲高)]
+        // ---------------------------------------------------------------------
+        const consImpulsePct = clamp(
+          0.55 * Math.max(0.008, zRsiInfo.returnP85) + 0.45 * Math.max(0.008, zRsiInfo.z15PctFromClose),
+          0.012,
+          board.limitPct * 0.85
+        );
+        const extImpulsePct = clamp(
+          Math.max(
+            consImpulsePct + 0.008,
+            0.55 * Math.max(0.015, zRsiInfo.intradaySurgeP95) + 0.45 * Math.max(0.012, zRsiInfo.z18PctFromClose)
+          ),
+          0.020,
+          board.limitPct * 0.98
+        );
+        const sLow = roundNum(refClose * (1 + consImpulsePct), pDec);
+        const sHigh = roundNum(Math.max(sLow * 1.006, refClose * (1 + extImpulsePct)), pDec);
+        const sMid = roundNum(0.5 * (sLow + sHigh), pDec);
+        const sMidPct = safeDiv(sMid - refClose, refClose, 0);
+
+        // ---------------------------------------------------------------------
+        // ⑤ 反 T（主推）与正 T（风控门控）精算双向区间
+        // ---------------------------------------------------------------------
+        const revTSellLow = sLow;
+        const revTSellHigh = sHigh;
+        const revTMinSpread = Math.max(0.008, 0.60 * atrPctRef);
+        const revTMaxSpread = Math.max(0.016, 1.20 * atrPctRef);
+        const revTRebuyHigh = roundNum(Math.min(amHigh, revTSellLow * (1 - revTMinSpread)), pDec);
+        const revTRebuyLow = roundNum(Math.max(gLow, revTSellLow * (1 - revTMaxSpread)), pDec);
+
+        const fwdTBuyHigh = amLow;
+        const fwdTBuyLow = gHigh;
+        const fwdTMinGain = Math.max(0.010, 0.65 * atrPctRef);
+        const fwdTMaxGain = Math.max(0.020, 1.20 * atrPctRef);
+        const fwdTSellLow = roundNum(fwdTBuyHigh * (1 + fwdTMinGain), pDec);
+        const fwdTSellHigh = roundNum(fwdTBuyHigh * (1 + fwdTMaxGain), pDec);
+
+        // 硬止损参考（基于 1.5 × ATR14）
+        const hardStop1_5ATRPrice = roundNum(Math.max(0.001, refClose - 1.5 * volInfo.atr14), pDec);
+        const hardStop1_5ATRPct = safeDiv(hardStop1_5ATRPrice - refClose, refClose, 0);
+
+        return {
+          meta: {
+            qtCode: board.qtCode,
+            periodLabel,
+            diamondTrackMode,
+            startDate: bars[0].date,
+            endDate: latestBar.date,
+            sampleCount: bars.length,
+            fullScanDays: structBars.length,
+            latestClose: refClose,
+            klineLastClose: latestBar.close,
+            boardProfile: board
+          },
+          indicators: {
+            var95: varInfo,
+            cvar95: cvarInfo,
+            cdar90: cdarInfo,
+            volatilityAndAtr14: volInfo,
+            zScoreAndRsi14: zRsiInfo
+          },
+          structure640: {
+            swingAnalysis,
+            episodeStats,
+            supportClusters,
+            activePeakPrice: roundNum(activePeakPrice, pDec),
+            activePeakDate,
+            relativeSquatPrice: roundNum(pRel, pDec),
+            alreadyInSquat,
+            resonantIron,
+            farIronRef,
+            low1Y: roundNum(low1Y, pDec),
+            low1YDate,
+            low1YLabel,
+            deltaVs1Y: roundNum(deltaVs1Y, 4),
+            low1YDiagTag,
+            low1YDiagNote
+          },
+          tStrategy: {
+            reverseT: {
+              sellLow: revTSellLow,
+              sellHigh: revTSellHigh,
+              rebuyLow: Math.min(revTRebuyLow, revTRebuyHigh),
+              rebuyHigh: Math.max(revTRebuyLow, revTRebuyHigh)
+            },
+            forwardT: {
+              buyLow: Math.min(fwdTBuyLow, fwdTBuyHigh),
+              buyHigh: Math.max(fwdTBuyLow, fwdTBuyHigh),
+              sellLow: fwdTSellLow,
+              sellHigh: fwdTSellHigh
+            }
+          },
+          levels: {
+            antiMissPullback: {
+              tier: 1,
+              name: "防踏空回接区",
+              lowPrice: amLow,
+              highPrice: amHigh,
+              targetPrice: amMid,
+              pctFromClose: roundNum(amMidPct, 6),
+              pctFromCloseStr: formatPct(amMidPct, 2),
+              formula: "上沿 min(现价-0.35ATR, P25) ~ 下沿 min(MA10融合, P20)",
+              usedMa10Blend: useMa10Blend
+            },
+            goldenPit: {
+              tier: 2,
+              name: "定制黄金坑区",
+              lowPrice: gLow,
+              highPrice: gHigh,
+              targetPrice: gMid,
+              pctFromClose: roundNum(gMidPct, 6),
+              pctFromCloseStr: formatPct(gMidPct, 2),
+              nearSupport: goldenNearSupport,
+              formula: "上沿 历史VaR95 ~ 下沿 肥尾期望CVaR95"
+            },
+            diamondPit: {
+              tier: 3,
+              name: "定制钻石坑区",
+              lowPrice: dLow,
+              highPrice: dHigh,
+              targetPrice: dMid,
+              pctFromClose: roundNum(dMidPct, 6),
+              pctFromCloseStr: formatPct(dMidPct, 2),
+              pctFromActivePeak: roundNum(dPctFromActivePeak, 6),
+              pctFromActivePeakStr: formatPct(dPctFromActivePeak, 2),
+              calibratedDrawdownPct: roundNum(dCalib, 6),
+              calibratedDrawdownPctStr: formatPct(dCalib, 1),
+              mode: diamondMode,
+              badge: diamondBadge,
+              alreadyInSquat,
+              activePeakPrice: roundNum(activePeakPrice, pDec),
+              activePeakDate,
+              relativeSquatPrice: roundNum(pRel, pDec),
+              low1Y: roundNum(low1Y, pDec),
+              low1YDate,
+              low1YDiagTag,
+              low1YDiagNote,
+              resonantIron,
+              farIronRef,
+              formula: diamondFormula
+            },
+            highSellImpulse: {
+              tier: 4,
+              name: "高抛脉冲区",
+              lowPrice: sLow,
+              highPrice: sHigh,
+              targetPrice: sMid,
+              pctFromClose: roundNum(sMidPct, 6),
+              pctFromCloseStr: formatPct(sMidPct, 2),
+              formula: "下沿 P85/Z1.5保守兑现 ~ 上沿 P95冲高/Z1.8极端脉冲"
+            },
+            hardStop1_5ATR: {
+              stopPrice: hardStop1_5ATRPrice,
+              stopPct: roundNum(hardStop1_5ATRPct, 6),
+              stopPctStr: formatPct(hardStop1_5ATRPct, 2),
+              formula: "基准价 - 1.5 × ATR14"
+            }
+          }
+        };
+      }
+
+      // 4. 历史胜率事件驱动回测引擎（钻石坑升级为 40 日波段高点窗口匹配中级洗盘）
+      function runPocketBacktest(bars, precomputedQuant) {
+        const quant = precomputedQuant || computeQuantLevels(bars);
+        const goldenDropPct = quant.levels.goldenPit.pctFromClose;
+        const diamondDdPct = quant.levels.diamondPit.calibratedDrawdownPct;
+        const highSellSurgePct = quant.levels.highSellImpulse.pctFromClose;
+        const zSeries = quant.indicators.zScoreAndRsi14.zScoreSeries;
+
+        // 1) 触及黄金坑后 5 个交易日反弹胜率与平均涨幅
+        const goldenEvents = [];
+        for (let i = 1; i + 5 < bars.length; i++) {
+          const prevC = bars[i - 1].close;
+          const limitBuyPrice = prevC * (1 + goldenDropPct);
+          if (bars[i].low <= limitBuyPrice) {
+            const fillPrice = Math.min(bars[i].open, limitBuyPrice);
+            const close5 = bars[i + 5].close;
+            let maxHigh5 = bars[i + 1].high;
+            for (let f1 = i + 2; f1 <= i + 5; f1++) {
+              if (bars[f1].high > maxHigh5) maxHigh5 = bars[f1].high;
+            }
+            const ret5Close = safeDiv(close5 - fillPrice, fillPrice, 0);
+            const maxRebound5 = safeDiv(maxHigh5 - fillPrice, fillPrice, 0);
+            goldenEvents.push({
+              triggerDate: bars[i].date,
+              return5d: roundNum(ret5Close, 6),
+              return5dPct: formatPct(ret5Close, 2),
+              maxRebound5d: roundNum(maxRebound5, 6),
+              maxRebound5dPct: formatPct(maxRebound5, 2),
+              isWinClose5d: ret5Close > 0,
+              isWinRebound5d: maxRebound5 > 0.005
+            });
+          }
+        }
+
+        const gCount = goldenEvents.length;
+        const gCloseWins = goldenEvents.filter(e => e.isWinClose5d).length;
+        const gReboundWins = goldenEvents.filter(e => e.isWinRebound5d).length;
+        const gAvgRet5d = mean(goldenEvents.map(e => e.return5d));
+        const gAvgMaxRebound5d = mean(goldenEvents.map(e => e.maxRebound5d));
+
+        // 2) 触及钻石坑后 10 个交易日修复胜率与平均涨幅（40日波段高点窗口 + 10日冷却防重复）
+        const diamondEvents = [];
+        let lastDiamondTriggerIdx = -999;
+        for (let j = 1; j + 10 < bars.length; j++) {
+          if (j - lastDiamondTriggerIdx < 10) continue;
+          const wStart = Math.max(0, j - 39);
+          let peakWave = bars[wStart].high;
+          for (let pIdx = wStart + 1; pIdx <= j; pIdx++) {
+            if (bars[pIdx].high > peakWave) peakWave = bars[pIdx].high;
+          }
+          const diamondLimitPrice = peakWave * (1 + diamondDdPct);
+          if (bars[j].low <= diamondLimitPrice) {
+            lastDiamondTriggerIdx = j;
+            const dFillPrice = Math.min(bars[j].open, diamondLimitPrice);
+            const close10 = bars[j + 10].close;
+            let maxHigh10 = bars[j + 1].high;
+            for (let f2 = j + 2; f2 <= j + 10; f2++) {
+              if (bars[f2].high > maxHigh10) maxHigh10 = bars[f2].high;
+            }
+            const ret10Close = safeDiv(close10 - dFillPrice, dFillPrice, 0);
+            const maxRebound10 = safeDiv(maxHigh10 - dFillPrice, dFillPrice, 0);
+            diamondEvents.push({
+              triggerDate: bars[j].date,
+              return10d: roundNum(ret10Close, 6),
+              return10dPct: formatPct(ret10Close, 2),
+              maxRebound10d: roundNum(maxRebound10, 6),
+              maxRebound10dPct: formatPct(maxRebound10, 2),
+              isWinClose10d: ret10Close > 0,
+              isWinRebound10d: maxRebound10 > 0.01
+            });
+          }
+        }
+
+        const dCount = diamondEvents.length;
+        const dCloseWins = diamondEvents.filter(e => e.isWinClose10d).length;
+        const dReboundWins = diamondEvents.filter(e => e.isWinRebound10d).length;
+        const dAvgRet10d = mean(diamondEvents.map(e => e.return10d));
+        const dAvgMaxRebound10d = mean(diamondEvents.map(e => e.maxRebound10d));
+
+        // 3) 触及高抛档后 3 个交易日内出现更低接回价的概率
+        const highSellEvents = [];
+        for (let m = 1; m + 3 < bars.length; m++) {
+          const prevCloseM = bars[m - 1].close;
+          const sellLimitPrice = prevCloseM * (1 + highSellSurgePct);
+          const zVal = zSeries[m] ? zSeries[m].zScore : 0;
+          const hitSellLimit = bars[m].high >= sellLimitPrice;
+          const hitZImpulse = zVal > 1.8 && bars[m].high > prevCloseM * 1.008;
+
+          if (hitSellLimit || hitZImpulse) {
+            const sellFillPrice = hitSellLimit ? Math.max(bars[m].open, sellLimitPrice) : bars[m].close;
+            let minLow3 = bars[m + 1].low;
+            for (let f3 = m + 2; f3 <= m + 3; f3++) {
+              if (bars[f3].low < minLow3) minLow3 = bars[f3].low;
+            }
+            const close3 = bars[m + 3].close;
+            const maxPullback3 = safeDiv(minLow3 - sellFillPrice, sellFillPrice, 0);
+            highSellEvents.push({
+              triggerDate: bars[m].date,
+              maxPullback3d: roundNum(maxPullback3, 6),
+              maxPullback3dPct: formatPct(maxPullback3, 2),
+              hasLowerRebuyIn3d: minLow3 < sellFillPrice,
+              hasEffectiveSpreadIn3d: minLow3 <= sellFillPrice * 0.992,
+              isCloseBelowSell3d: close3 < sellFillPrice
+            });
+          }
+        }
+
+        const hCount = highSellEvents.length;
+        const hLowerRebuyCount = highSellEvents.filter(e => e.hasLowerRebuyIn3d).length;
+        const hEffectiveSpreadCount = highSellEvents.filter(e => e.hasEffectiveSpreadIn3d).length;
+        const hAvgPullback3d = mean(highSellEvents.map(e => e.maxPullback3d));
+
+        function buildSampleNote(count, label) {
+          if (count === 0) return `本周期未触发过${label}（样本 N=0，如实标注不造假）`;
+          if (count < 5) return `样本偏少（仅触发 N=${count} 次 < 5，仅供参考）`;
+          return `样本充足（触发 N=${count} 次，统计显著）`;
+        }
+
+        return {
+          goldenPit5d: {
+            sampleCount: gCount,
+            isLowSample: gCount < 5,
+            sampleNote: buildSampleNote(gCount, "黄金坑急杀档"),
+            closeWinRate5dStr: gCount > 0 ? ((gCloseWins / gCount) * 100).toFixed(1) + "%" : "N/A (N=0)",
+            reboundWinRate5dStr: gCount > 0 ? ((gReboundWins / gCount) * 100).toFixed(1) + "%" : "N/A (N=0)",
+            avgReturn5dStr: gCount > 0 ? formatPct(gAvgRet5d, 2) : "N/A",
+            avgMaxRebound5dStr: gCount > 0 ? formatPct(gAvgMaxRebound5d, 2) : "N/A",
+            recentDates: goldenEvents.slice(-4).map(e => `${e.triggerDate}(${e.return5dPct})`)
+          },
+          diamondPit10d: {
+            sampleCount: dCount,
+            isLowSample: dCount < 5,
+            sampleNote: buildSampleNote(dCount, "钻石坑深蹲档"),
+            closeWinRate10dStr: dCount > 0 ? ((dCloseWins / dCount) * 100).toFixed(1) + "%" : "N/A (N=0)",
+            reboundWinRate10dStr: dCount > 0 ? ((dReboundWins / dCount) * 100).toFixed(1) + "%" : "N/A (N=0)",
+            avgReturn10dStr: dCount > 0 ? formatPct(dAvgRet10d, 2) : "N/A",
+            avgMaxRebound10dStr: dCount > 0 ? formatPct(dAvgMaxRebound10d, 2) : "N/A",
+            recentDates: diamondEvents.slice(-4).map(e => `${e.triggerDate}(${e.return10dPct})`)
+          },
+          highSell3d: {
+            sampleCount: hCount,
+            isLowSample: hCount < 5,
+            sampleNote: buildSampleNote(hCount, "高抛做T脉冲档"),
+            lowerRebuyProb3dStr: hCount > 0 ? ((hLowerRebuyCount / hCount) * 100).toFixed(1) + "%" : "N/A (N=0)",
+            effectiveSpreadProb3dStr: hCount > 0 ? ((hEffectiveSpreadCount / hCount) * 100).toFixed(1) + "%" : "N/A (N=0)",
+            avgMaxPullback3dStr: hCount > 0 ? formatPct(hAvgPullback3d, 2) : "N/A",
+            recentDates: highSellEvents.slice(-4).map(e => `${e.triggerDate}(${e.maxPullback3dPct})`)
+          }
+        };
+      }
+
+      // 三大实战验证标的（锐捷网络 / 通信ETF / 科创半导体ETF）一键自检诊断
+      function runThreeBenchmarkCalibrationTest() {
+        const benchmarks = [
+          { qt: "sz301165", name: "锐捷网络", isEtf: false, anchor: 72.08 },
+          { qt: "sh515880", name: "通信ETF国泰", isEtf: true, anchor: 0.401 },
+          { qt: "sh588170", name: "科创半导体ETF", isEtf: true, anchor: 0.667 }
+        ];
+        return benchmarks.map(b => {
+          const cached = KLINE_MEMORY_CACHE.get(`${b.qt}_640`);
+          const fullBars = cached ? cached.fullBars : buildOfflineFallbackBars(b.qt, b.anchor, b.isEtf, 640);
+          const sliced = sliceKlineByPeriod(fullBars, "2024-09-24");
+          const ql = computeQuantLevels(sliced.bars, {
+            qtCode: b.qt,
+            periodLabel: sliced.periodLabel,
+            fullBars,
+            isEtf: b.isEtf,
+            priceDecimals: b.isEtf ? 3 : 2
+          });
+          const bt = runPocketBacktest(sliced.bars, ql);
+          return {
+            name: b.name,
+            qt: b.qt,
+            regime: ql.meta.boardProfile.regimeLabel,
+            delta: ql.structure640.swingAnalysis.reversalThresholdStr,
+            episodesM: ql.structure640.episodeStats.episodeCount,
+            diamondBadge: ql.levels.diamondPit.badge,
+            levels: {
+              antiMiss: ql.levels.antiMissPullback.targetPrice,
+              golden: ql.levels.goldenPit.targetPrice,
+              diamond: ql.levels.diamondPit.targetPrice,
+              highSell: ql.levels.highSellImpulse.targetPrice
+            },
+            backtest: {
+              golden5d: bt.goldenPit5d.closeWinRate5dStr,
+              diamond10d: bt.diamondPit10d.closeWinRate10dStr,
+              highSell3d: bt.highSell3d.lowerRebuyProb3dStr
+            }
+          };
+        });
+      }
+
+      return {
+        KLINE_MEMORY_CACHE,
+        DEFAULT_SWING_K,
+        sliceKlineByPeriod,
+        buildOfflineFallbackBars,
+        fetchQfqKline,
+        calcHistoricalVaR95,
+        calcCVaR95,
+        calcCDaR90,
+        calcVolatilityAndATR14,
+        calcZScoreAndRSI14,
+        detectSwingCycles,
+        calcEpisodeDrawdownStats,
+        clusterTroughSupports,
+        computeQuantLevels,
+        runPocketBacktest,
+        runThreeBenchmarkCalibrationTest
+      };
+    })();
+
+    // 挂载至全局便于控制台直接调用 runThreeBenchmarkCalibrationTest()
+    window.AStockQuantEngine = AStockQuantEngine;
+
+    // 在内存中毫秒级双轨重算当前所有持仓与狙击标的（短线口径 + 全量640日波峰波谷铁底）
+    function recomputeAllQuantReports() {
+      const t0 = performance.now();
+      const targets = [...(state.holdings || []), ...(state.snipers || [])];
+      const seen = new Set();
+
+      targets.forEach(item => {
+        if (!item || !item.qt || seen.has(item.qt)) return;
+        seen.add(item.qt);
+
+        const cacheKey = `${item.qt}_640`;
+        let entry = AStockQuantEngine.KLINE_MEMORY_CACHE.get(cacheKey);
+        if (!entry) {
+          const q = QUOTE_CACHE[item.qt] || {};
+          const anchorP = Number.isFinite(q.price) && q.price > 0 ? q.price : (item.cost || 10);
+          const fallbackBars = AStockQuantEngine.buildOfflineFallbackBars(item.qt, anchorP, !!item.isEtf, 640);
+          entry = {
+            isRealKline: false,
+            fetchedAt: "离线基准K线",
+            fullBars: fallbackBars
+          };
+          AStockQuantEngine.KLINE_MEMORY_CACHE.set(cacheKey, entry);
+        }
+
+        const sliced = AStockQuantEngine.sliceKlineByPeriod(entry.fullBars, state.quantPeriod);
+        if (sliced.bars.length === 0) return;
+
+        const qLive = QUOTE_CACHE[item.qt] || {};
+        const livePrice = Number.isFinite(qLive.price) && qLive.price > 0 ? qLive.price : null;
+        const quantLevels = AStockQuantEngine.computeQuantLevels(sliced.bars, {
+          qtCode: item.qt,
+          periodLabel: sliced.periodLabel,
+          diamondTrackMode: state.diamondTrackMode,
+          fullBars: entry.fullBars,
+          isEtf: !!item.isEtf,
+          swingK: AStockQuantEngine.DEFAULT_SWING_K,
+          livePrice,
+          priceDecimals: item.isEtf ? 3 : 2
+        });
+        const backtest = AStockQuantEngine.runPocketBacktest(sliced.bars, quantLevels);
+
+        state.quantReportMap[item.qt] = {
+          qtCode: item.qt,
+          isRealKline: entry.isRealKline,
+          fetchedAt: entry.fetchedAt,
+          periodKey: sliced.periodKey,
+          periodLabel: sliced.periodLabel,
+          startDate: sliced.startDate,
+          endDate: sliced.endDate,
+          sampleCount: sliced.sampleCount,
+          fullScanDays: entry.fullBars.length,
+          quantLevels,
+          backtest
+        };
+      });
+
+      state.quantLastComputeMs = Math.max(0.1, Number((performance.now() - t0).toFixed(2)));
+    }
+
+    async function refreshAllQuantKlines(isManual = false) {
+      const targets = [...(state.holdings || []), ...(state.snipers || [])];
+      const uniqueItems = [];
+      const seen = new Set();
+      targets.forEach(item => {
+        if (item && item.qt && !seen.has(item.qt)) {
+          seen.add(item.qt);
+          uniqueItems.push(item);
+        }
+      });
+
+      if (uniqueItems.length === 0) {
+        recomputeAllQuantReports();
+        renderQuantPeriodBar();
+        return;
+      }
+
+      if (isManual) {
+        uniqueItems.forEach(it => AStockQuantEngine.KLINE_MEMORY_CACHE.delete(`${it.qt}_640`));
+      }
+
+      state.quantLoading = true;
+      renderQuantPeriodBar();
+
+      let realSuccessCount = 0;
+      await Promise.all(uniqueItems.map(async (item) => {
+        try {
+          await AStockQuantEngine.fetchQfqKline(item.qt, 640, state.quantPeriod);
+          realSuccessCount += 1;
+        } catch (err) {
+          // 网络拦截或离线时保持离线基准K线兜底，绝不报错中断
+        }
+      }));
+
+      state.quantLoading = false;
+      recomputeAllQuantReports();
+      renderQuantPeriodBar();
+      renderTier1(false);
+
+      if (isManual) {
+        if (realSuccessCount > 0) {
+          showToast(`📐 已直连腾讯 640 日前复权K线并完成双轨重算 (${realSuccessCount}/${uniqueItems.length})`);
+        } else {
+          showToast("🟡 当前网络拦截外连日K，已使用离线基准K线完成双轨量化计算（零NaN）");
+        }
+      }
+    }
+
+    function renderQuantPeriodBar() {
+      const bar = document.getElementById("quant-period-bar");
+      if (!bar) return;
+
+      const periods = [
+        { key: "2024-09-24", label: "2024-09-24 至今" },
+        { key: "2026-01-01", label: "2026-01-01 至今" },
+        { key: "60d", label: "近 60 交易日" }
+      ];
+
+      const reports = Object.values(state.quantReportMap || {});
+      const realCount = reports.filter(r => r.isRealKline).length;
+      const totalCount = reports.length;
+
+      let statusCls = "qp-status";
+      let statusText = "等待录入持仓/狙击标的";
+      if (state.quantLoading) {
+        statusText = "⏳ 正在直连腾讯 640 日前复权K线...";
+      } else if (totalCount > 0) {
+        if (realCount > 0) {
+          statusCls = "qp-status real";
+          statusText = `🟢 腾讯前复权真实日K (${realCount}/${totalCount}) · 双轨重算 ${state.quantLastComputeMs}ms`;
+        } else {
+          statusCls = "qp-status fallback";
+          statusText = `🟡 离线基准K线兜底 · 双轨重算 ${state.quantLastComputeMs}ms`;
+        }
+      }
+
+      bar.innerHTML = `
+        <div class="qp-left">
+          <span class="qp-title">📊 短线急杀统计口径：</span>
+          <div class="qp-tabs">
+            ${periods.map(p => `
+              <button type="button" class="qp-tab ${state.quantPeriod === p.key ? "active" : ""}" data-qperiod="${p.key}">${p.label}</button>
+            `).join("")}
+          </div>
+          <button type="button" class="qp-dual-toggle ${state.diamondTrackMode === "FOLLOW_PERIOD" ? "linked" : ""}" id="btn-toggle-diamond-track" title="点击切换钻石坑扫描范围：固定640日跨年铁底 vs 跟随左侧短线口径">
+            ${state.diamondTrackMode === "FOLLOW_PERIOD" ? "🔗 钻石坑：跟随短线口径 (点此切回640日)" : "🌊 钻石坑：固定640日铁底 (点此切换联动)"}
+          </button>
+        </div>
+        <div class="qp-right">
+          <span class="${statusCls}">${statusText}</span>
+          <button type="button" class="btn-xs" id="btn-refresh-kline">🔄 刷新640日K</button>
+        </div>
+      `;
+
+      bar.querySelectorAll(".qp-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const nextPeriod = btn.getAttribute("data-qperiod");
+          if (state.quantPeriod === nextPeriod) return;
+          state.quantPeriod = nextPeriod;
+          saveJSON("ai_wb_v46_quant_period", state.quantPeriod);
+          recomputeAllQuantReports();
+          renderQuantPeriodBar();
+          renderTier1(false);
+          showToast(`📊 短线口径已切换至「${btn.textContent}」（640日波段结构轨保持稳健，重算 ${state.quantLastComputeMs}ms）`);
+        });
+      });
+
+      const toggleDiamondBtn = document.getElementById("btn-toggle-diamond-track");
+      if (toggleDiamondBtn) {
+        toggleDiamondBtn.addEventListener("click", () => {
+          state.diamondTrackMode = state.diamondTrackMode === "FOLLOW_PERIOD" ? "FIXED_640" : "FOLLOW_PERIOD";
+          saveJSON("ai_wb_v48_diamond_track", state.diamondTrackMode);
+          recomputeAllQuantReports();
+          renderQuantPeriodBar();
+          renderTier1(false);
+          showToast(state.diamondTrackMode === "FOLLOW_PERIOD"
+            ? "🔗 钻石坑已切换为「跟随短线口径」联动重算"
+            : "🌊 钻石坑已切回「固定 640 交易日跨年铁底」模式");
+        });
+      }
+
+      const refreshKlineBtn = document.getElementById("btn-refresh-kline");
+      if (refreshKlineBtn) {
+        refreshKlineBtn.addEventListener("click", () => refreshAllQuantKlines(true));
+      }
+    }
 
     // 确保所有自定义持仓与狙击股在 QUOTE_CACHE 中有槽位
     function ensureQuoteSlots() {
@@ -2085,7 +4612,11 @@
             refocused.focus();
             refocused.selectionStart = refocused.selectionEnd = refocused.value.length;
           }
-          // 同步刷新所有狙击卡的合并敞口输出
+          // 同步刷新所有持仓与狙击卡的联动现金/集中度计算输出
+          (state.holdings || []).forEach(h => {
+            const out = document.getElementById(`calc-out-holding-${h.code}`);
+            if (out) out.innerHTML = computeHoldingCalcHtml(h);
+          });
           (state.snipers || []).forEach(s => {
             const out = document.getElementById(`calc-out-sniper-${s.code}`);
             if (out) out.innerHTML = computeSniperCalcHtml(s);
@@ -2094,101 +4625,529 @@
       }
     }
 
+    const SELL_REASONS = [
+      { id: "OPEN_HIGH", label: "① 利好高开/一致杀兑现(祖训一)", isPanic: false },
+      { id: "HIT_TARGET", label: "② 到达预设止盈目标区", isPanic: false },
+      { id: "STALL_TAIL", label: "③ 三冲不破/尾盘偷袭(祖训二/三)", isPanic: false },
+      { id: "REV_T", label: "④ 主动反T降本/降集中度", isPanic: false },
+      { id: "STOP_LOGIC", label: "⑤ 触发硬止损/逻辑破坏", isPanic: false },
+      { id: "PANIC_CUT", label: "🚫 ⑥ 盘中急跌恐慌想割肉", isPanic: true }
+    ];
+
     function getHoldingCalcState(code, defaultSellShares) {
       if (!state.calcInputs[code]) {
-        state.calcInputs[code] = { target: "", mode: "ADD", price: "", amount: "5000", sellShares: String(defaultSellShares || 100) };
+        state.calcInputs[code] = {
+          target: "",
+          mode: "ADD",
+          price: "",
+          amount: "5000",
+          sellShares: String(defaultSellShares || 100),
+          activeTier: "GOLDEN",
+          sellReason: "OPEN_HIGH"
+        };
       }
       return state.calcInputs[code];
     }
 
     function getSniperCalcState(code) {
       if (!state.calcInputs[`S_${code}`]) {
-        state.calcInputs[`S_${code}`] = { buyPrice: "", budget: "5000", stopPrice: "" };
+        state.calcInputs[`S_${code}`] = {
+          buyPrice: "",
+          budget: "5000",
+          stopPrice: "",
+          activeTier: "GOLDEN"
+        };
       }
       return state.calcInputs[`S_${code}`];
     }
 
+    function computeExitContractForBuy(buyPrice, tierKey, qRep, digits) {
+      const atr14 = qRep ? qRep.quantLevels.indicators.volatilityAndAtr14.atr14 : buyPrice * 0.025;
+      const lv = qRep ? qRep.quantLevels.levels : null;
+      let targetLow, targetHigh, horizonText;
+
+      if (tierKey === "DIAMOND") {
+        targetLow = lv ? Math.max(buyPrice * 1.08, lv.antiMissPullback.highPrice) : buyPrice * 1.12;
+        targetHigh = lv ? Math.max(targetLow * 1.04, lv.highSellImpulse.highPrice) : buyPrice * 1.22;
+        horizonText = "10~15 个交易日（波段修复周期）";
+      } else if (tierKey === "NORMAL") {
+        targetLow = lv ? Math.max(buyPrice * 1.03, lv.highSellImpulse.lowPrice) : buyPrice * 1.04;
+        targetHigh = lv ? Math.max(targetLow * 1.02, lv.highSellImpulse.highPrice) : buyPrice * 1.07;
+        horizonText = "3~5 个交易日（短线顺势回接）";
+      } else {
+        targetLow = lv ? Math.max(buyPrice * 1.05, lv.highSellImpulse.lowPrice) : buyPrice * 1.06;
+        targetHigh = lv ? Math.max(targetLow * 1.03, lv.highSellImpulse.highPrice) : buyPrice * 1.11;
+        horizonText = "5 个交易日（黄金坑反弹窗口）";
+      }
+
+      const hardStop = Math.max(0.001, buyPrice - 1.5 * atr14);
+      const rewardMid = 0.5 * (targetLow + targetHigh) - buyPrice;
+      const risk = Math.max(0.0001, buyPrice - hardStop);
+      const rr = rewardMid / risk;
+
+      return {
+        targetLow: Number(targetLow.toFixed(digits)),
+        targetHigh: Number(targetHigh.toFixed(digits)),
+        hardStop: Number(hardStop.toFixed(digits)),
+        rr: Number(rr.toFixed(2)),
+        isGoodRR: rr >= 1.5,
+        horizonText
+      };
+    }
+
+    // 升级版：现金与集中度联动 100 整数手下单 + 买入前退出契约 + 卖出归因拦截（实盘持仓）
     function computeHoldingCalcHtml(h) {
       const q = QUOTE_CACHE[h.qt] || {};
       const digits = h.isEtf ? 3 : 2;
       const curP = Number.isFinite(q.price) && q.price > 0 ? q.price : h.cost;
       const defaultSell = Math.max(100, Math.floor(h.shares * 0.25 / 100) * 100);
       const c = getHoldingCalcState(h.code, defaultSell);
-      const lines = [];
+      const st = getPortfolioStats();
+      const qRep = state.quantReportMap[h.qt];
+      const lv = qRep ? qRep.quantLevels.levels : null;
 
-      const targetP = parseFloat(c.target);
-      if (Number.isFinite(targetP) && targetP > 0 && curP > 0) {
-        const distPct = ((targetP - curP) / curP) * 100;
-        const projPnl = h.shares * (targetP - h.cost);
-        const projPct = ((targetP - h.cost) / h.cost) * 100;
-        lines.push(`🎯 目标价 ${targetP.toFixed(digits)}：距现价 <strong>${formatSigned(distPct, 2)}%</strong>，届时浮盈亏 <strong>${formatMoney(projPnl, true)} 元 (${formatSigned(projPct, 2)}%)</strong>`);
+      const secId = h.sector || "OTHER";
+      const secName = SECTOR_LABEL_MAP[secId] || secId;
+      const existingSecMv = st.sectorMvMap[secId] || 0;
+      const currentSecPct = st.totalMv > 0 ? (existingSecMv / st.totalMv) * 100 : 0;
+      const isHighConc = currentSecPct >= 60;
+      const suggestedExtCashCap = st.hasCash ? Math.floor(st.cashNum * 0.20) : 0;
+
+      const lines = [];
+      const cashStatusText = st.hasCash
+        ? `可用现金 <strong>${formatMoney(st.cashNum)} 元</strong>`
+        : `未填可用现金(可于顶部输入)`;
+      lines.push(`💼 联动基线：${cashStatusText} · 当前【${escapeHtml(secName)}】集中度 <strong class="${isHighConc ? "up" : ""}">${currentSecPct.toFixed(1)}%</strong>`);
+
+      if (isHighConc && c.mode === "ADD") {
+        const capHint = st.hasCash
+          ? `外部新现金上限建议 ≤ <strong>${formatMoney(suggestedExtCashCap)} 元</strong>（可用现金20%），优先反T内部降本`
+          : `建议严控外部新现金投入，优先使用高抛反T内部循环降本`;
+        lines.push(`<div class="calc-conc-warn">🚨 高集中度预警：当前【${escapeHtml(secName)}】占实盘市值 <strong>${currentSecPct.toFixed(1)}%</strong>（≥60%），${capHint}！</div>`);
       }
 
       const opP = parseFloat(c.price) > 0 ? parseFloat(c.price) : curP;
+
       if (c.mode === "ADD") {
         const addAmt = parseFloat(c.amount);
+        const exitPlan = computeExitContractForBuy(opP, c.activeTier || "GOLDEN", qRep, digits);
+
         if (Number.isFinite(addAmt) && addAmt > 0 && opP > 0) {
-          const addShares = Math.floor(addAmt / opP / 100) * 100;
+          const lots = Math.floor(addAmt / (opP * 100));
+          const addShares = lots * 100;
           if (addShares > 0) {
             const realAddAmt = addShares * opP;
             const newShares = h.shares + addShares;
             const newCost = (h.shares * h.cost + realAddAmt) / newShares;
             const dropPct = ((newCost - h.cost) / h.cost) * 100;
-            lines.push(`➕ 补仓测算：以 ${opP.toFixed(digits)} 补 <strong>${state.privacyMask ? "****" : addShares.toLocaleString()}</strong>（约 ${formatMoney(realAddAmt)} 元），摊薄后新成本 <strong>${newCost.toFixed(digits)}</strong>（降本 ${Math.abs(dropPct).toFixed(2)}%）`);
+            const newTotalMv = st.totalMv + realAddAmt;
+            const postSecPct = newTotalMv > 0 ? ((existingSecMv + realAddAmt) / newTotalMv) * 100 : 0;
+            const stopLossAmt = (exitPlan.hardStop - opP) * addShares;
+
+            let cashCheckStr = "";
+            if (st.hasCash) {
+              cashCheckStr = realAddAmt > st.cashNum
+                ? ` · <strong class="up">⚠️ 超出可用现金 ${formatMoney(realAddAmt - st.cashNum)} 元</strong>`
+                : ` · 剩余现金 ${formatMoney(st.cashNum - realAddAmt)} 元`;
+            }
+
+            lines.push(`➕ 100整数手买入：以 <strong>${opP.toFixed(digits)}</strong> 买 <strong>${state.privacyMask ? "****" : addShares.toLocaleString()}</strong>（${lots} 手，约 <strong>${formatMoney(realAddAmt)} 元</strong>${cashCheckStr}）`);
+            lines.push(`📉 摊薄新成本：<strong>${newCost.toFixed(digits)}</strong>（降本 <strong>${Math.abs(dropPct).toFixed(2)}%</strong>） · 加仓后【${escapeHtml(secName)}】占比 <strong class="${postSecPct >= 65 ? "up" : ""}">${postSecPct.toFixed(1)}%</strong>`);
+
+            lines.push(`
+              <div class="exit-contract-box">
+                <div><strong>📋 买入前退出契约（先想好怎么卖，再出手）</strong> <span class="rr-pill ${exitPlan.isGoodRR ? "good" : "bad"}">盈亏比 ${exitPlan.rr} : 1 ${exitPlan.isGoodRR ? "✓ 赔率达标" : "⚠️ 赔率偏低(<1.5)"}</span></div>
+                <div>🎯 预期卖出区：<strong>${exitPlan.targetLow.toFixed(digits)} ~ ${exitPlan.targetHigh.toFixed(digits)}</strong> · ⏱️ 周期：${escapeHtml(exitPlan.horizonText)}</div>
+                <div>🛑 硬止损防线(1.5×ATR14)：<strong>${exitPlan.hardStop.toFixed(digits)}</strong>（新增仓位最大亏损 <strong class="down">${formatMoney(stopLossAmt, true)} 元</strong>）</div>
+              </div>
+            `);
           } else {
-            lines.push(`➕ 补仓金额不足买入 1 手（100 份/股），请调高金额。`);
+            lines.push(`➕ 当前预算不足买入 1 手（100 份/股需约 ${formatMoney(opP * 100)} 元），请调高预算。`);
           }
         }
       } else {
-        const sellSh = parseFloat(c.sellShares);
-        if (Number.isFinite(sellSh) && sellSh > 0 && sellSh <= h.shares && opP > 0) {
+        const selectedReason = SELL_REASONS.find(r => r.id === c.sellReason) || SELL_REASONS[0];
+        if (selectedReason.isPanic) {
+          lines.push(`<div class="panic-intercept-alert">🚫 祖训三红牌拦截：严禁因盘中急跌恐慌情绪化割肉！请先核对情报流确认是基本面逻辑破坏还是情绪错杀，禁止情绪化市价砸盘。</div>`);
+        }
+
+        const rawSellSh = parseFloat(c.sellShares);
+        const sellLots = Number.isFinite(rawSellSh) && rawSellSh > 0 ? Math.floor(rawSellSh / 100) : 0;
+        const sellSh = sellLots * 100;
+        if (sellSh > 0 && sellSh <= h.shares && opP > 0) {
           const cashBack = sellSh * opP;
           const remShares = h.shares - sellSh;
           const remCostBase = h.shares * h.cost - cashBack;
           const remCost = remShares > 0 ? remCostBase / remShares : 0;
-          lines.push(`➖ 高开做T减仓：以 ${opP.toFixed(digits)} 卖出 <strong>${state.privacyMask ? "****" : sellSh.toLocaleString()}</strong>（占仓 ${(sellSh / h.shares * 100).toFixed(1)}%），回笼现金 <strong>${formatMoney(cashBack)} 元</strong>，剩余 ${formatShares(remShares)}${remShares > 0 ? `（若低位接回可有效降本；不接回剩余摊薄成本 ${remCost.toFixed(digits)}）` : "（清仓）"}`);
+          const newTotalMv = Math.max(0, st.totalMv - cashBack);
+          const postSecPct = newTotalMv > 0 ? (Math.max(0, existingSecMv - cashBack) / newTotalMv) * 100 : 0;
+
+          lines.push(`➖ 100整数手卖出/反T：以 <strong>${opP.toFixed(digits)}</strong> 卖 <strong>${state.privacyMask ? "****" : sellSh.toLocaleString()}</strong>（${sellLots} 手，占仓 ${(sellSh / h.shares * 100).toFixed(1)}%），回笼 <strong>${formatMoney(cashBack)} 元</strong>`);
+          lines.push(`📊 减仓后【${escapeHtml(secName)}】集中度降至 <strong>${postSecPct.toFixed(1)}%</strong> · 剩余 ${formatShares(remShares)}${remShares > 0 ? `（不接回摊薄成本 ${remCost.toFixed(digits)}）` : "（已清仓）"}`);
+          if (qRep && remShares > 0) {
+            const rt = qRep.quantLevels.tStrategy.reverseT;
+            const rebuyMid = 0.5 * (rt.rebuyLow + rt.rebuyHigh);
+            const rebuyCost = (h.shares * h.cost - sellSh * (opP - rebuyMid)) / h.shares;
+            lines.push(`♻️ 反T接回区：<strong>${rt.rebuyLow.toFixed(digits)} ~ ${rt.rebuyHigh.toFixed(digits)}</strong>（若接回等量手数，全仓新成本降至 <strong>${rebuyCost.toFixed(digits)}</strong>）`);
+          }
+        } else if (rawSellSh > h.shares) {
+          lines.push(`➖ 计划卖出数量超过当前持仓（${h.shares}），请调低卖出数量。`);
         }
       }
 
-      return lines.length > 0 ? lines.join("<br>") : "填写目标价或补仓/做T参数，实时测算摊薄新成本与回笼资金。";
+      return lines.join("<br>");
     }
 
+    // 升级版：狙击标的 100 整数手下单 + 1手起买门槛 + 买入前退出契约
     function computeSniperCalcHtml(s) {
       const q = QUOTE_CACHE[s.qt] || {};
       const digits = s.isEtf ? 3 : 2;
       const curP = Number.isFinite(q.price) && q.price > 0 ? q.price : 0;
       const c = getSniperCalcState(s.code);
+      const qRep = state.quantReportMap[s.qt];
+
       const buyP = parseFloat(c.buyPrice) > 0 ? parseFloat(c.buyPrice) : curP;
       const budget = parseFloat(c.budget);
-      const stopP = parseFloat(c.stopPrice);
+      const st = getPortfolioStats();
+      const secId = s.sector || "OTHER";
+      const secName = SECTOR_LABEL_MAP[secId] || secId;
+      const existingSecMv = st.sectorMvMap[secId] || 0;
+      const currentSecPct = st.totalMv > 0 ? (existingSecMv / st.totalMv) * 100 : 0;
 
-      if (!Number.isFinite(buyP) || buyP <= 0 || !Number.isFinite(budget) || budget <= 0) {
-        return `填写计划低吸价与投入预算，自动按 100 整数手测算可买股数、同赛道合并敞口及止损亏损额。`;
+      if (!Number.isFinite(buyP) || buyP <= 0) {
+        return `等待直连现价或点击上方量化区间，自动计算 1 手起买门槛、1.5×ATR14 硬止损价与退出契约。`;
       }
 
-      const lots = Math.floor(budget / (buyP * 100));
+      const oneLotCost = buyP * 100;
+      const maxLotsByCash = st.hasCash ? Math.floor(st.cashNum / oneLotCost) : null;
+      const exitPlan = computeExitContractForBuy(buyP, c.activeTier || "GOLDEN", qRep, digits);
+      const customStop = parseFloat(c.stopPrice);
+      const effectiveStop = Number.isFinite(customStop) && customStop > 0 && customStop < buyP ? customStop : exitPlan.hardStop;
+      const effRR = Number(((0.5 * (exitPlan.targetLow + exitPlan.targetHigh) - buyP) / Math.max(0.0001, buyP - effectiveStop)).toFixed(2));
+
+      const lines = [];
+      lines.push(`🎫 <strong>1 手(100股/份)起买门槛：${formatMoney(oneLotCost)} 元</strong>${st.hasCash ? `（可用现金 ${formatMoney(st.cashNum)} 元，最多可买 <strong>${maxLotsByCash} 手</strong>）` : ""}`);
+
+      if (!Number.isFinite(budget) || budget <= 0) {
+        lines.push(`填写计划投入预算后，自动折算 100 整数手买入手数与同赛道合并集中度。`);
+        return lines.join("<br>");
+      }
+
+      const lots = Math.floor(budget / oneLotCost);
       const buyShares = lots * 100;
       if (buyShares <= 0) {
-        return `当前预算不足买入 1 手（100 份/股需约 ${formatMoney(buyP * 100)} 元）。`;
+        lines.push(`⚠️ 当前预算 (${formatMoney(budget)} 元) 不足 1 手起买门槛 (${formatMoney(oneLotCost)} 元)。`);
+        return lines.join("<br>");
       }
 
       const actualCost = buyShares * buyP;
-      const st = getPortfolioStats();
       const newTotalMv = st.totalMv + actualCost;
-      const secId = s.sector || "OTHER";
-      const existingSecMv = st.sectorMvMap[secId] || 0;
       const combinedSecPct = newTotalMv > 0 ? ((existingSecMv + actualCost) / newTotalMv) * 100 : 0;
-      const secName = SECTOR_LABEL_MAP[secId] || secId;
+      const lossAmt = (effectiveStop - buyP) * buyShares;
+      const stopPct = ((effectiveStop - buyP) / buyP) * 100;
 
-      let html = `🎯 计划以 <strong>${buyP.toFixed(digits)}</strong> 买入 <strong>${state.privacyMask ? "****" : buyShares}</strong>（${lots} 手，实投 ${formatMoney(actualCost)} 元）<br>`;
-      html += `📊 介入后【${escapeHtml(secName)}】合并市值占比：<strong class="${combinedSecPct >= 65 ? "up" : ""}">${combinedSecPct.toFixed(1)}%</strong>`;
-
-      if (Number.isFinite(stopP) && stopP > 0 && stopP < buyP) {
-        const lossAmt = (stopP - buyP) * buyShares;
-        const lossPct = ((stopP - buyP) / buyP) * 100;
-        html += `<br>🛑 触发止损价 ${stopP.toFixed(digits)}：预计亏损 <strong class="down">${formatMoney(lossAmt, true)} 元 (${lossPct.toFixed(2)}%)</strong>`;
+      let cashWarn = "";
+      if (st.hasCash && actualCost > st.cashNum) {
+        cashWarn = ` · <strong class="up">⚠️ 超出可用现金 ${formatMoney(actualCost - st.cashNum)} 元</strong>`;
       }
-      return html;
+
+      lines.push(`🎯 100整数手下单：以 <strong>${buyP.toFixed(digits)}</strong> 买 <strong>${state.privacyMask ? "****" : buyShares.toLocaleString()}</strong>（${lots} 手，约 <strong>${formatMoney(actualCost)} 元</strong>${cashWarn}）`);
+      lines.push(`📊 介入后【${escapeHtml(secName)}】合并集中度：${currentSecPct.toFixed(1)}% → <strong class="${combinedSecPct >= 65 ? "up" : ""}">${combinedSecPct.toFixed(1)}%</strong>`);
+
+      lines.push(`
+        <div class="exit-contract-box">
+          <div><strong>📋 买入前退出契约（先想好怎么卖，再出手）</strong> <span class="rr-pill ${effRR >= 1.5 ? "good" : "bad"}">盈亏比 ${effRR} : 1 ${effRR >= 1.5 ? "✓ 赔率达标" : "⚠️ 赔率偏低(<1.5)"}</span></div>
+          <div>🎯 预期卖出区：<strong>${exitPlan.targetLow.toFixed(digits)} ~ ${exitPlan.targetHigh.toFixed(digits)}</strong> · ⏱️ 周期：${escapeHtml(exitPlan.horizonText)}</div>
+          <div>🛑 硬止损防线：<strong>${effectiveStop.toFixed(digits)}</strong>（触发最大亏损 <strong class="down">${formatMoney(lossAmt, true)} 元 / ${stopPct.toFixed(2)}%</strong>）</div>
+        </div>
+      `);
+
+      if (combinedSecPct >= 65) {
+        lines.push(`<div class="calc-conc-warn">🚨 同赛道集中度预警：介入后【${escapeHtml(secName)}】总占比将达 <strong>${combinedSecPct.toFixed(1)}%</strong>，建议先借高开反T减仓同赛道现有持仓！</div>`);
+      }
+
+      return lines.join("<br>");
+    }
+
+    // 渲染卡片内部的 4 档精算区间 + 反T/正T条 + 透明明细 + 历史回测 + 本机交易契约备忘
+    function buildQuantCardSectionsHtml(item, qRep, openDetailsSet, currentSecPct = 0) {
+      if (!qRep) return "";
+      const digits = item.isEtf ? 3 : 2;
+      const ql = qRep.quantLevels;
+      const bt = qRep.backtest;
+      const lv = ql.levels;
+      const ind = ql.indicators;
+      const st640 = ql.structure640;
+      const sw = st640.swingAnalysis;
+      const epSt = st640.episodeStats;
+      const ts = ql.tStrategy;
+      const board = ql.meta.boardProfile;
+
+      const paramDetId = `QPARAM_${item.code}`;
+      const btDetId = `QBT_${item.code}`;
+      const memoDetId = `QMEMO_${item.code}`;
+      const isParamOpen = openDetailsSet.has(paramDetId) ? "open" : "";
+      const isBtOpen = openDetailsSet.has(btDetId) ? "open" : "";
+      const isMemoOpen = openDetailsSet.has(memoDetId) ? "open" : "";
+      const kind = item.shares !== undefined ? "H" : "S";
+      const isHighConc = currentSecPct >= 60;
+
+      const recentWaves = (sw.episodes || []).slice(-5).reverse();
+      const waveRowsHtml = recentWaves.length > 0
+        ? recentWaves.map(w => `
+            <tr>
+              <td>${escapeHtml(w.peakDate.slice(2))} (${w.peakPrice.toFixed(digits)})</td>
+              <td>${escapeHtml(w.troughDate.slice(2))} (<strong>${w.troughPrice.toFixed(digits)}</strong>)</td>
+              <td class="down"><strong>${w.drawdownStr}</strong></td>
+              <td>${w.durationDays}日</td>
+              <td class="up">${w.rebound20dStr}</td>
+            </tr>
+          `).join("")
+        : `<tr><td colspan="5" style="text-align:center;color:var(--text-secondary);">当前结构窗口内暂无完整闭合波段（反转阈值 ${sw.reversalThresholdStr}）</td></tr>`;
+
+      const topClusters = (st640.supportClusters || []).slice(0, 3);
+      const ironRowsHtml = topClusters.length > 0
+        ? topClusters.map(cl => {
+            const isRes = st640.resonantIron && Math.abs(cl.center - st640.resonantIron.center) < 1e-4;
+            const isFar = !isRes && st640.farIronRef && Math.abs(cl.center - st640.farIronRef.center) < 1e-4;
+            const rowCls = isRes ? "resonant" : (isFar ? "far-ref" : "");
+            const roleTag = isRes
+              ? `<span style="color:#5b21b6;font-weight:700;">🔥 当前钻石坑共振</span>`
+              : isFar
+              ? `<span style="color:#b45309;font-weight:700;">📌 远期大周期铁底参考</span>`
+              : cl.isIronFloor
+              ? `<span style="color:#13733c;font-weight:700;">🧱 有效铁底带</span>`
+              : `<span style="color:var(--text-secondary);">次级波谷</span>`;
+            return `
+              <div class="q-iron-row ${rowCls}">
+                <span><strong>[${cl.lowEdge.toFixed(digits)} ~ ${cl.highEdge.toFixed(digits)}]</strong> 中枢 ${cl.center.toFixed(digits)}</span>
+                <span>${cl.troughCount}独立谷 + ${cl.retestCount}回踩 · 20日均反弹 <strong class="up">${cl.avgRebound20dStr}</strong></span>
+                <span>${roleTag}</span>
+              </div>
+            `;
+          }).join("")
+        : `<div style="font-size:11px;color:var(--text-secondary);">暂无可聚类历史波谷带</div>`;
+
+      const diamondSubTagCls = lv.diamondPit.mode === "IRON_RESONANCE" ? "iron" : "wave";
+      const goldenSupHtml = lv.goldenPit.nearSupport
+        ? `<span class="qt-tier-subtag near-sup">🛡️ 贴近波谷 ${lv.goldenPit.nearSupport.center.toFixed(digits)}</span>`
+        : "";
+
+      // 反T / 正T 区间模块（仅实盘持仓卡片展示）
+      const tStrategyHtml = kind === "H" ? `
+        <div class="t-strat-box num">
+          <div class="t-strat-row rev-t">
+            <span><strong>🔄 反T(主推·不加敞口)</strong>：先卖 <strong>${ts.reverseT.sellLow.toFixed(digits)}~${ts.reverseT.sellHigh.toFixed(digits)}</strong></span>
+            <span>→ 接回 <strong class="down">${ts.reverseT.rebuyLow.toFixed(digits)}~${ts.reverseT.rebuyHigh.toFixed(digits)}</strong></span>
+          </div>
+          <div class="t-strat-row fwd-t ${isHighConc ? "gated" : ""}">
+            <span><strong>⚡ 正T(${isHighConc ? "高集中度门控" : "早盘急杀辅用"})</strong>：低吸 <strong>${ts.forwardT.buyLow.toFixed(digits)}~${ts.forwardT.buyHigh.toFixed(digits)}</strong></span>
+            <span>→ 14:30前T出 <strong class="up">${ts.forwardT.sellLow.toFixed(digits)}~${ts.forwardT.sellHigh.toFixed(digits)}</strong></span>
+          </div>
+        </div>
+      ` : "";
+
+      // 本机已锁定的交易契约备忘
+      const contracts = (state.tradeContracts && state.tradeContracts[item.code]) || [];
+      const memoHtml = contracts.length > 0 ? `
+        <details class="quant-sub-box" data-calc-id="${memoDetId}" ${isMemoOpen}>
+          <summary>
+            <span>📌 已锁定本机交易契约备忘 (${contracts.length} 条 · 防盘中情绪化)</span>
+            <span>展开/收起</span>
+          </summary>
+          <div class="q-detail-body">
+            <div class="contract-memo-list num">
+              ${contracts.map((ct, idx) => `
+                <div class="contract-memo-item ${ct.side === "SELL" ? "sell-type" : ""}">
+                  <div class="contract-memo-head">
+                    <span>${ct.side === "SELL" ? "🔴 卖出/反T契约" : "🟢 买入退出契约"} · ${escapeHtml(ct.createdAt)}</span>
+                    <button type="button" class="btn-xs btn-del-contract" data-code="${escapeHtml(item.code)}" data-idx="${idx}">删除</button>
+                  </div>
+                  <div>${escapeHtml(ct.summary)}</div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+        </details>
+      ` : "";
+
+      return `
+        <!-- 4 档多因子精算区间 -->
+        <div class="quant-tiers-wrap">
+          <div class="quant-tiers-head">
+            <span><strong>📐 4档多因子精算区间</strong>（${escapeHtml(board.regimeLabel)} · 短线${escapeHtml(qRep.periodLabel)}）</span>
+            <span>点击代入中位价</span>
+          </div>
+          <div class="quant-tiers-grid num">
+            <button type="button" class="qt-tier-btn t-normal btn-fill-tier" data-kind="${kind}" data-code="${escapeHtml(item.code)}" data-tier="NORMAL" data-low="${lv.antiMissPullback.lowPrice.toFixed(digits)}" data-mid="${lv.antiMissPullback.targetPrice.toFixed(digits)}" data-high="${lv.antiMissPullback.highPrice.toFixed(digits)}">
+              <div class="qt-tier-top"><span>① 防踏空回接区</span><span class="qt-tier-fill-tag">代入买</span></div>
+              <div class="qt-tier-val-row">
+                <span class="qt-tier-range">${lv.antiMissPullback.lowPrice.toFixed(digits)} ~ ${lv.antiMissPullback.highPrice.toFixed(digits)}</span>
+                <span class="qt-tier-pct down">${lv.antiMissPullback.pctFromCloseStr}</span>
+              </div>
+              <span class="qt-tier-submeta">中位 ${lv.antiMissPullback.targetPrice.toFixed(digits)} · ATR+P20/25</span>
+            </button>
+
+            <button type="button" class="qt-tier-btn t-golden btn-fill-tier" data-kind="${kind}" data-code="${escapeHtml(item.code)}" data-tier="GOLDEN" data-low="${lv.goldenPit.lowPrice.toFixed(digits)}" data-mid="${lv.goldenPit.targetPrice.toFixed(digits)}" data-high="${lv.goldenPit.highPrice.toFixed(digits)}">
+              <div class="qt-tier-top"><span>② 定制黄金坑区</span><span class="qt-tier-fill-tag">代入买</span></div>
+              <div class="qt-tier-val-row">
+                <span class="qt-tier-range">${lv.goldenPit.lowPrice.toFixed(digits)} ~ ${lv.goldenPit.highPrice.toFixed(digits)}</span>
+                <span class="qt-tier-pct down">${lv.goldenPit.pctFromCloseStr}</span>
+              </div>
+              <span class="qt-tier-submeta">中位 ${lv.goldenPit.targetPrice.toFixed(digits)} · CVaR95~VaR95</span>
+              ${goldenSupHtml}
+            </button>
+
+            <button type="button" class="qt-tier-btn t-diamond btn-fill-tier" data-kind="${kind}" data-code="${escapeHtml(item.code)}" data-tier="DIAMOND" data-low="${lv.diamondPit.lowPrice.toFixed(digits)}" data-mid="${lv.diamondPit.targetPrice.toFixed(digits)}" data-high="${lv.diamondPit.highPrice.toFixed(digits)}">
+              <div class="qt-tier-top"><span>③ 定制钻石坑区</span><span class="qt-tier-fill-tag">代入买</span></div>
+              <div class="qt-tier-val-row">
+                <span class="qt-tier-range">${lv.diamondPit.lowPrice.toFixed(digits)} ~ ${lv.diamondPit.highPrice.toFixed(digits)}</span>
+                <span class="qt-tier-pct down">${lv.diamondPit.pctFromCloseStr}</span>
+              </div>
+              <span class="qt-tier-subtag ${diamondSubTagCls}">${escapeHtml(lv.diamondPit.badge)}</span>
+              <span class="qt-tier-submeta">${escapeHtml(st640.low1YLabel)} ${st640.low1Y.toFixed(digits)} (${escapeHtml(st640.low1YDate.slice(2))}) · ${escapeHtml(st640.low1YDiagTag)}</span>
+            </button>
+
+            <button type="button" class="qt-tier-btn t-sell btn-fill-tier" data-kind="${kind}" data-code="${escapeHtml(item.code)}" data-tier="SELL" data-low="${lv.highSellImpulse.lowPrice.toFixed(digits)}" data-mid="${lv.highSellImpulse.targetPrice.toFixed(digits)}" data-high="${lv.highSellImpulse.highPrice.toFixed(digits)}">
+              <div class="qt-tier-top"><span>④ 高抛脉冲区</span><span class="qt-tier-fill-tag">${kind === "H" ? "代入卖" : "参考"}</span></div>
+              <div class="qt-tier-val-row">
+                <span class="qt-tier-range">${lv.highSellImpulse.lowPrice.toFixed(digits)} ~ ${lv.highSellImpulse.highPrice.toFixed(digits)}</span>
+                <span class="qt-tier-pct up">${lv.highSellImpulse.pctFromCloseStr}</span>
+              </div>
+              <span class="qt-tier-submeta">中位 ${lv.highSellImpulse.targetPrice.toFixed(digits)} · P85~P95/Z1.8</span>
+            </button>
+          </div>
+        </div>
+
+        ${tStrategyHtml}
+        ${memoHtml}
+
+        <!-- 可折叠：📐 量化参数、波峰波谷清单与1年低点偏离透明明细 -->
+        <details class="quant-sub-box" data-calc-id="${paramDetId}" ${isParamOpen}>
+          <summary>
+            <span>📐 量化参数、波峰波谷与铁底诊断明细 (短线N=${qRep.sampleCount} · 结构${qRep.fullScanDays}日)</span>
+            <span>展开/收起</span>
+          </summary>
+          <div class="q-detail-body num">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;color:var(--text-secondary);font-size:11px;">
+              <span>短线轨：<strong>${escapeHtml(qRep.startDate || "—")}</strong> ~ <strong>${escapeHtml(qRep.endDate || "—")}</strong> (N=${qRep.sampleCount}) · 结构轨：${escapeHtml(sw.scanStartDate)} ~ ${escapeHtml(sw.scanEndDate)} (${sw.totalScanDays}日)</span>
+              <span>${qRep.isRealKline ? "🟢 腾讯前复权真实日K" : "🟡 离线基准K线"}</span>
+            </div>
+
+            <div class="q-iron-row resonant">
+              <span><strong>🔍 钻石坑 vs ${escapeHtml(st640.low1YLabel)} 偏离诊断：</strong>${escapeHtml(st640.low1YDiagTag)}</span>
+              <span>${escapeHtml(st640.low1YDiagNote)}</span>
+            </div>
+
+            <div class="q-kv-grid">
+              <div class="q-kv-item">
+                <span class="q-kv-k">历史模拟 VaR95 (索引 ${ind.var95.quantileExactIndex})</span>
+                <span class="q-kv-v down">${ind.var95.var95Pct} · 最惨 ${ind.var95.worstDay.pctChangeStr} (${ind.var95.worstDay.date})</span>
+              </div>
+              <div class="q-kv-item">
+                <span class="q-kv-k">条件尾部期望 CVaR95 / ES</span>
+                <span class="q-kv-v down">${ind.cvar95.cvar95Pct} (尾部 ${ind.cvar95.tailCount}日 · ${ind.cvar95.tailSeverityRatio}x肥尾)</span>
+              </div>
+              <div class="q-kv-item">
+                <span class="q-kv-k">结构轨反转门槛 δ (平衡档 k=${sw.k})</span>
+                <span class="q-kv-v" style="color:#5b21b6;">δ=${sw.reversalThresholdStr} (中位ATR%=${sw.medianAtr14PctStr}) · 识别 M=${epSt.episodeCount} 个独立波段</span>
+              </div>
+              <div class="q-kv-item">
+                <span class="q-kv-k">独立波段深蹲分布 vs CDaR90</span>
+                <span class="q-kv-v down">中位 ${epSt.medianDrawdownStr} / P75 ${epSt.deepP75DrawdownStr} · 短线CDaR90 ${ind.cdar90.cdar90Pct}</span>
+              </div>
+              <div class="q-kv-item">
+                <span class="q-kv-k">RiskMetrics EWMA(λ=0.94) + ATR14</span>
+                <span class="q-kv-v">日波 ${ind.volatilityAndAtr14.ewmaDailyVolPct} (年化 ${ind.volatilityAndAtr14.ewmaAnnualVolPct}) · ATR14=${ind.volatilityAndAtr14.atr14.toFixed(digits)} (${ind.volatilityAndAtr14.atr14PctStr})</span>
+              </div>
+              <div class="q-kv-item">
+                <span class="q-kv-k">20日 Z-Score & RSI14 动能</span>
+                <span class="q-kv-v ${ind.zScoreAndRsi14.zScore20 > 1.8 ? "up" : ""}">Z=${ind.zScoreAndRsi14.zScore20} · RSI14=${ind.zScoreAndRsi14.rsi14} (${escapeHtml(ind.zScoreAndRsi14.rsiRegime)})</span>
+              </div>
+            </div>
+
+            <div class="q-swing-box">
+              <div class="q-swing-title">
+                <span>🌊 自适应波峰→波谷清单（最近 ${recentWaves.length}/${epSt.episodeCount} 次独立洗盘）</span>
+                <span>当前主波峰：${st640.activePeakPrice.toFixed(digits)} (${escapeHtml(st640.activePeakDate)})</span>
+              </div>
+              <table class="q-swing-table">
+                <thead>
+                  <tr>
+                    <th>波峰日期(高)</th>
+                    <th>波谷日期(低)</th>
+                    <th>深蹲幅度</th>
+                    <th>历时</th>
+                    <th>后20日反弹</th>
+                  </tr>
+                </thead>
+                <tbody>${waveRowsHtml}</tbody>
+              </table>
+
+              <div class="q-swing-title" style="margin-top:2px;">
+                <span>🧱 历史波谷铁底聚类带（多谷真铁底优先）</span>
+                <span>相对深蹲价 P_rel=${st640.relativeSquatPrice.toFixed(digits)}</span>
+              </div>
+              <div class="q-iron-list">${ironRowsHtml}</div>
+            </div>
+
+            <div class="q-formula-list">
+              <div><strong>① 防踏空回接区:</strong> ${escapeHtml(lv.antiMissPullback.formula)}</div>
+              <div><strong>② 定制黄金坑区:</strong> ${escapeHtml(lv.goldenPit.formula)}</div>
+              <div><strong>③ 定制钻石坑区:</strong> ${escapeHtml(lv.diamondPit.formula)}</div>
+              <div><strong>④ 高抛脉冲区:</strong> ${escapeHtml(lv.highSellImpulse.formula)}</div>
+            </div>
+          </div>
+        </details>
+
+        <!-- 可折叠：📊 历史回测推演 -->
+        <details class="quant-sub-box" data-calc-id="${btDetId}" ${isBtOpen}>
+          <summary>
+            <span>📊 历史回测推演 (黄金坑5日 / 钻石坑10日 / 高抛3日)</span>
+            <span>展开/收起</span>
+          </summary>
+          <div class="q-detail-body num">
+            <div class="q-bt-item">
+              <div class="q-bt-head">
+                <span>🟢 触及黄金坑后 5 个交易日反弹回测</span>
+                <span class="q-bt-badge ${bt.goldenPit5d.isLowSample ? "low" : ""}">样本 N=${bt.goldenPit5d.sampleCount}</span>
+              </div>
+              <div class="q-bt-metrics">
+                <span>5日收盘胜率：<strong class="up">${bt.goldenPit5d.closeWinRate5dStr}</strong></span>
+                <span>盘中冲高胜率：<strong>${bt.goldenPit5d.reboundWinRate5dStr}</strong></span>
+                <span>5日平均涨幅：<strong class="${bt.goldenPit5d.avgReturn5dStr.startsWith("+") ? "up" : ""}">${bt.goldenPit5d.avgReturn5dStr}</strong></span>
+              </div>
+              <div class="q-bt-note">${escapeHtml(bt.goldenPit5d.sampleNote)}${bt.goldenPit5d.recentDates.length > 0 ? " · 近期触发：" + escapeHtml(bt.goldenPit5d.recentDates.join("、")) : ""}</div>
+            </div>
+
+            <div class="q-bt-item">
+              <div class="q-bt-head">
+                <span>🟣 触及钻石坑后 10 个交易日修复回测（40日波段高点窗口）</span>
+                <span class="q-bt-badge ${bt.diamondPit10d.isLowSample ? "low" : ""}">样本 N=${bt.diamondPit10d.sampleCount}</span>
+              </div>
+              <div class="q-bt-metrics">
+                <span>10日收盘修复胜率：<strong class="up">${bt.diamondPit10d.closeWinRate10dStr}</strong></span>
+                <span>盘中修复胜率：<strong>${bt.diamondPit10d.reboundWinRate10dStr}</strong></span>
+                <span>10日平均涨幅：<strong class="${bt.diamondPit10d.avgReturn10dStr.startsWith("+") ? "up" : ""}">${bt.diamondPit10d.avgReturn10dStr}</strong></span>
+              </div>
+              <div class="q-bt-note">${escapeHtml(bt.diamondPit10d.sampleNote)}${bt.diamondPit10d.recentDates.length > 0 ? " · 近期触发：" + escapeHtml(bt.diamondPit10d.recentDates.join("、")) : ""}</div>
+            </div>
+
+            <div class="q-bt-item">
+              <div class="q-bt-head">
+                <span>🔴 触及高抛档后 3 个交易日接回概率</span>
+                <span class="q-bt-badge ${bt.highSell3d.isLowSample ? "low" : ""}">样本 N=${bt.highSell3d.sampleCount}</span>
+              </div>
+              <div class="q-bt-metrics">
+                <span>3日内更低接回概率：<strong class="up">${bt.highSell3d.lowerRebuyProb3dStr}</strong></span>
+                <span>有效做T价差(≥0.8%)概率：<strong>${bt.highSell3d.effectiveSpreadProb3dStr}</strong></span>
+                <span>平均最大回撤深度：<strong class="down">${bt.highSell3d.avgMaxPullback3dStr}</strong></span>
+              </div>
+              <div class="q-bt-note">${escapeHtml(bt.highSell3d.sampleNote)}${bt.highSell3d.recentDates.length > 0 ? " · 近期触发：" + escapeHtml(bt.highSell3d.recentDates.join("、")) : ""}</div>
+            </div>
+          </div>
+        </details>
+      `;
     }
 
     function renderTier1(withFlash = false) {
@@ -2198,15 +5157,18 @@
       const st = getPortfolioStats();
       const intelList = getActiveIntelBundle().intelList;
 
-      // 完整保留已展开的 <details> 状态（修复 v4.5 自动刷新折起试算器的退化）
       const openDetails = new Set();
-      grid.querySelectorAll("details.calc-box[open]").forEach(d => openDetails.add(d.getAttribute("data-calc-id")));
+      grid.querySelectorAll("details[open]").forEach(d => {
+        const cid = d.getAttribute("data-calc-id");
+        if (cid) openDetails.add(cid);
+      });
 
       const cardsHtml = [];
 
       // 渲染所有实盘持仓卡
       holdings.forEach(h => {
         const q = QUOTE_CACHE[h.qt] || {};
+        const qRep = state.quantReportMap[h.qt] || null;
         const digits = h.isEtf ? 3 : 2;
         const priceStr = formatPrice(q.price, h.isEtf, h.market);
         const cls = colorClass(q.pct);
@@ -2222,9 +5184,22 @@
         const pnl = mv - inv;
         const pnlPct = inv > 0 ? (pnl / inv) * 100 : 0;
         const weight = st.totalMv > 0 ? (mv / st.totalMv) * 100 : 0;
+        const secId = h.sector || "OTHER";
+        const currentSecPct = st.totalMv > 0 ? ((st.sectorMvMap[secId] || 0) / st.totalMv) * 100 : 0;
         const breakeven = curP > 0 && h.cost > curP ? `+${(((h.cost - curP) / curP) * 100).toFixed(1)}%` : "已盈利";
         const defaultSell = Math.max(100, Math.floor(h.shares * 0.25 / 100) * 100);
         const c = getHoldingCalcState(h.code, defaultSell);
+
+        const sellReasonsHtml = c.mode === "SELL" ? `
+          <div class="sell-reason-wrap">
+            <div class="field-label">🧭 卖出前非情绪化归因校验（必选一项）：</div>
+            <div class="sell-reason-grid">
+              ${SELL_REASONS.map(r => `
+                <button type="button" class="reason-chip ${r.isPanic ? "panic" : ""} ${c.sellReason === r.id ? "active" : ""}" data-code="${escapeHtml(h.code)}" data-reason="${r.id}">${escapeHtml(r.label)}</button>
+              `).join("")}
+            </div>
+          </div>
+        ` : "";
 
         cardsHtml.push(`
           <article class="t1-card ${isSel} ${flashCls}" data-code="${escapeHtml(h.code)}">
@@ -2255,37 +5230,44 @@
               </div>
             </div>
 
-            <div class="t1-action-strip strip-warn">
-              ⚠️ 祖训一提醒：一致利好大幅高开时，优先拿 20%~30% 活跃仓位照目标价做T降本
-            </div>
+            ${buildQuantCardSectionsHtml(h, qRep, openDetails, currentSecPct)}
 
             <details class="calc-box" data-calc-id="${calcId}" ${isOpen}>
-              <summary><span>🧮 目标价与调仓降本试算器</span><span>展开/收起</span></summary>
+              <summary><span>💰 现金/集中度联动 100整数手下单 & 交易契约</span><span>展开/收起</span></summary>
               <div class="calc-inner">
+                <div class="calc-quick-strip">
+                  <button type="button" class="btn-xs btn-calc-preset" data-kind="H" data-code="${escapeHtml(h.code)}" data-action="CASH_100">可用现金全仓</button>
+                  <button type="button" class="btn-xs btn-calc-preset" data-kind="H" data-code="${escapeHtml(h.code)}" data-action="CASH_20">20%现金控仓</button>
+                  <button type="button" class="btn-xs btn-calc-preset" data-kind="H" data-code="${escapeHtml(h.code)}" data-action="SELL_25">25%活跃仓反T</button>
+                </div>
+                <div class="edge-switch-bar">
+                  <span>当前档位微调：</span>
+                  <button type="button" class="btn-xs btn-tier-edge" data-kind="H" data-code="${escapeHtml(h.code)}" data-edge="low">改用下沿</button>
+                  <button type="button" class="btn-xs btn-tier-edge" data-kind="H" data-code="${escapeHtml(h.code)}" data-edge="mid">改用中位</button>
+                  <button type="button" class="btn-xs btn-tier-edge" data-kind="H" data-code="${escapeHtml(h.code)}" data-edge="high">改用上沿</button>
+                </div>
                 <div class="calc-row">
-                  <div class="field-group">
-                    <label class="field-label">目标卖出价</label>
-                    <input type="number" step="0.001" class="input-sm num calc-input" data-kind="H" data-code="${escapeHtml(h.code)}" data-field="target" value="${escapeHtml(c.target)}" placeholder="如 ${(curP * 1.1).toFixed(digits)}">
-                  </div>
                   <div class="field-group">
                     <label class="field-label">操作模式</label>
                     <select class="input-sm calc-input" data-kind="H" data-code="${escapeHtml(h.code)}" data-field="mode">
-                      <option value="ADD" ${c.mode === "ADD" ? "selected" : ""}>补仓降本</option>
-                      <option value="SELL" ${c.mode === "SELL" ? "selected" : ""}>高开做T减仓</option>
+                      <option value="ADD" ${c.mode === "ADD" ? "selected" : ""}>买入补仓 (生成退出契约)</option>
+                      <option value="SELL" ${c.mode === "SELL" ? "selected" : ""}>卖出 / 反T (非情绪化归因)</option>
                     </select>
                   </div>
-                </div>
-                <div class="calc-row">
                   <div class="field-group">
-                    <label class="field-label">操作价格(留空用现价)</label>
+                    <label class="field-label">委托价格(留空用现价)</label>
                     <input type="number" step="0.001" class="input-sm num calc-input" data-kind="H" data-code="${escapeHtml(h.code)}" data-field="price" value="${escapeHtml(c.price)}" placeholder="${curP.toFixed(digits)}">
                   </div>
-                  <div class="field-group">
-                    <label class="field-label">${c.mode === "ADD" ? "计划补仓金额(元)" : "计划卖出数量"}</label>
-                    <input type="number" class="input-sm num calc-input" data-kind="H" data-code="${escapeHtml(h.code)}" data-field="${c.mode === "ADD" ? "amount" : "sellShares"}" value="${escapeHtml(c.mode === "ADD" ? c.amount : c.sellShares)}">
-                  </div>
                 </div>
+                <div class="field-group">
+                  <label class="field-label">${c.mode === "ADD" ? "计划补仓预算(元)" : "计划卖出股数(整百)"}</label>
+                  <input type="number" step="100" class="input-sm num calc-input" data-kind="H" data-code="${escapeHtml(h.code)}" data-field="${c.mode === "ADD" ? "amount" : "sellShares"}" value="${escapeHtml(c.mode === "ADD" ? c.amount : c.sellShares)}">
+                </div>
+                ${sellReasonsHtml}
                 <div class="calc-out num" id="calc-out-holding-${escapeHtml(h.code)}">${computeHoldingCalcHtml(h)}</div>
+                <div style="display:flex;justify-content:flex-end;">
+                  <button type="button" class="btn-xs btn-accent-soft btn-lock-contract" data-kind="H" data-code="${escapeHtml(h.code)}">📌 锁定本笔交易契约</button>
+                </div>
               </div>
             </details>
 
@@ -2303,6 +5285,7 @@
       // 渲染所有狙击观察卡
       snipers.forEach(s => {
         const q = QUOTE_CACHE[s.qt] || {};
+        const qRep = state.quantReportMap[s.qt] || null;
         const digits = s.isEtf ? 3 : 2;
         const priceStr = formatPrice(q.price, s.isEtf, s.market);
         const cls = colorClass(q.pct);
@@ -2313,6 +5296,7 @@
         const isOpen = openDetails.has(calcId) ? "open" : "";
         const c = getSniperCalcState(s.code);
         const secLabel = SECTOR_LABEL_MAP[s.sector] || s.sector || "硬科技";
+        const defaultAtrStop = qRep ? qRep.quantLevels.levels.hardStop1_5ATR.stopPrice.toFixed(digits) : "";
 
         cardsHtml.push(`
           <article class="t1-card sniper ${isSel} ${flashCls}" data-code="${escapeHtml(s.code)}">
@@ -2337,15 +5321,28 @@
               <div class="pos-kv"><span class="pos-k">总市值</span><span class="pos-v">${escapeHtml(q.cap || "—")}</span></div>
               <div class="pos-kv" style="grid-column:span 2;border-top:1px dashed var(--border-light);padding-top:4px;">
                 <span class="pos-k">狙击纪律</span>
-                <span class="pos-v" style="color:#b45309;">空仓狙击 · 严禁高开追买，等回踩低吸</span>
+                <span class="pos-v" style="color:#b45309;">空仓狙击 · 严禁高开追买，按量化区间低吸</span>
               </div>
             </div>
+
+            ${buildQuantCardSectionsHtml(s, qRep, openDetails, 0)}
 
             <div class="t1-action-strip strip-stop">⛔ ${escapeHtml(s.note || "严禁集合竞价或急拉追高 · 等待分歧低吸买点")}</div>
 
             <details class="calc-box" data-calc-id="${calcId}" ${isOpen}>
-              <summary><span>🎯 狙击买点与同赛道敞口/止损试算</span><span>展开/收起</span></summary>
+              <summary><span>💰 现金/集中度联动 100整数手下单 & 退出契约</span><span>展开/收起</span></summary>
               <div class="calc-inner">
+                <div class="calc-quick-strip">
+                  <button type="button" class="btn-xs btn-calc-preset" data-kind="S" data-code="${escapeHtml(s.code)}" data-action="CASH_100">全部可用现金</button>
+                  <button type="button" class="btn-xs btn-calc-preset" data-kind="S" data-code="${escapeHtml(s.code)}" data-action="CASH_50">50%可用现金</button>
+                  <button type="button" class="btn-xs btn-calc-preset" data-kind="S" data-code="${escapeHtml(s.code)}" data-action="ONE_LOT">仅试水 1 手</button>
+                </div>
+                <div class="edge-switch-bar">
+                  <span>当前档位微调：</span>
+                  <button type="button" class="btn-xs btn-tier-edge" data-kind="S" data-code="${escapeHtml(s.code)}" data-edge="low">改用下沿</button>
+                  <button type="button" class="btn-xs btn-tier-edge" data-kind="S" data-code="${escapeHtml(s.code)}" data-edge="mid">改用中位</button>
+                  <button type="button" class="btn-xs btn-tier-edge" data-kind="S" data-code="${escapeHtml(s.code)}" data-edge="high">改用上沿</button>
+                </div>
                 <div class="calc-row">
                   <div class="field-group">
                     <label class="field-label">计划低吸价(留空用现价)</label>
@@ -2357,10 +5354,13 @@
                   </div>
                 </div>
                 <div class="field-group">
-                  <label class="field-label">纪律止损价（可选，测算最大亏损）</label>
-                  <input type="number" step="0.001" class="input-sm num calc-input" data-kind="S" data-code="${escapeHtml(s.code)}" data-field="stopPrice" value="${escapeHtml(c.stopPrice)}" placeholder="如跌破关键支撑位">
+                  <label class="field-label">硬止损价（留空默认 1.5×ATR14 校准价 ${defaultAtrStop}）</label>
+                  <input type="number" step="0.001" class="input-sm num calc-input" data-kind="S" data-code="${escapeHtml(s.code)}" data-field="stopPrice" value="${escapeHtml(c.stopPrice)}" placeholder="${defaultAtrStop || "自动按 1.5×ATR14 校准"}">
                 </div>
                 <div class="calc-out num" id="calc-out-sniper-${escapeHtml(s.code)}">${computeSniperCalcHtml(s)}</div>
+                <div style="display:flex;justify-content:flex-end;">
+                  <button type="button" class="btn-xs btn-accent-soft btn-lock-contract" data-kind="S" data-code="${escapeHtml(s.code)}">📌 锁定本笔狙击退出契约</button>
+                </div>
               </div>
             </details>
 
@@ -2382,15 +5382,219 @@
 
       grid.innerHTML = cardsHtml.join("");
 
-      // 绑定卡片点击联动筛选
+      // 卡片点击联动筛选
       grid.querySelectorAll(".t1-card").forEach(card => {
         card.addEventListener("click", (e) => {
-          if (e.target.closest("details.calc-box") || e.target.closest("input") || e.target.closest("select") || e.target.closest("button")) return;
+          if (e.target.closest("details") || e.target.closest(".quant-tiers-wrap") || e.target.closest(".t-strat-box") || e.target.closest("input") || e.target.closest("select") || e.target.closest("button")) return;
           toggleSelectedTicker(card.getAttribute("data-code"), false);
         });
       });
 
-      // 绑定持仓卡片快速「调仓/改成本」
+      // 4档区间点击 -> 默认代入中位价
+      grid.querySelectorAll(".btn-fill-tier").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const kind = btn.getAttribute("data-kind");
+          const code = btn.getAttribute("data-code");
+          const tier = btn.getAttribute("data-tier");
+          const midPrice = btn.getAttribute("data-mid");
+          const cardEl = btn.closest(".t1-card");
+          const calcDetails = cardEl ? cardEl.querySelector("details.calc-box") : null;
+          if (calcDetails) calcDetails.open = true;
+
+          if (kind === "H") {
+            const h = (state.holdings || []).find(x => x.code === code);
+            if (!h) return;
+            const c = getHoldingCalcState(code, 100);
+            c.activeTier = tier;
+            c.price = midPrice;
+            if (tier === "SELL") {
+              c.mode = "SELL";
+              c.sellReason = "OPEN_HIGH";
+              const defaultSell = Math.max(100, Math.floor(h.shares * 0.25 / 100) * 100);
+              if (!c.sellShares || parseFloat(c.sellShares) <= 0) c.sellShares = String(defaultSell);
+            } else {
+              c.mode = "ADD";
+            }
+            renderTier1(false);
+            showToast(`已将【${h.name}】区间中位价 ${midPrice} 代入计算器（可一键切上/下沿）`);
+          } else {
+            const s = (state.snipers || []).find(x => x.code === code);
+            if (!s) return;
+            const c = getSniperCalcState(code);
+            c.activeTier = tier;
+            c.buyPrice = midPrice;
+            renderTier1(false);
+            showToast(`已将【${s.name}】区间中位价 ${midPrice} 代入狙击计算器`);
+          }
+        });
+      });
+
+      // 上沿 / 中位 / 下沿一键切换
+      grid.querySelectorAll(".btn-tier-edge").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const kind = btn.getAttribute("data-kind");
+          const code = btn.getAttribute("data-code");
+          const edge = btn.getAttribute("data-edge");
+          const item = kind === "H"
+            ? (state.holdings || []).find(x => x.code === code)
+            : (state.snipers || []).find(x => x.code === code);
+          if (!item) return;
+          const qRep = state.quantReportMap[item.qt];
+          if (!qRep) return;
+          const digits = item.isEtf ? 3 : 2;
+          const c = kind === "H" ? getHoldingCalcState(code, 100) : getSniperCalcState(code);
+          const lv = qRep.quantLevels.levels;
+          const map = {
+            NORMAL: lv.antiMissPullback,
+            GOLDEN: lv.goldenPit,
+            DIAMOND: lv.diamondPit,
+            SELL: lv.highSellImpulse
+          };
+          const tierObj = map[c.activeTier] || lv.goldenPit;
+          const val = edge === "low" ? tierObj.lowPrice : edge === "high" ? tierObj.highPrice : tierObj.targetPrice;
+          if (kind === "H") c.price = val.toFixed(digits);
+          else c.buyPrice = val.toFixed(digits);
+          renderTier1(false);
+        });
+      });
+
+      // 卖出归因按钮点击
+      grid.querySelectorAll(".reason-chip").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const code = btn.getAttribute("data-code");
+          const reason = btn.getAttribute("data-reason");
+          const c = getHoldingCalcState(code, 100);
+          c.sellReason = reason;
+          renderTier1(false);
+        });
+      });
+
+      // 锁定本笔交易契约到本机 localStorage
+      grid.querySelectorAll(".btn-lock-contract").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const kind = btn.getAttribute("data-kind");
+          const code = btn.getAttribute("data-code");
+          const item = kind === "H"
+            ? (state.holdings || []).find(x => x.code === code)
+            : (state.snipers || []).find(x => x.code === code);
+          if (!item) return;
+
+          const q = QUOTE_CACHE[item.qt] || {};
+          const qRep = state.quantReportMap[item.qt];
+          const digits = item.isEtf ? 3 : 2;
+          const curP = Number.isFinite(q.price) && q.price > 0 ? q.price : (item.cost || 10);
+          const nowStr = new Date().toLocaleString("zh-CN", { month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+
+          let record = null;
+          if (kind === "H") {
+            const c = getHoldingCalcState(code, 100);
+            const opP = parseFloat(c.price) > 0 ? parseFloat(c.price) : curP;
+            if (c.mode === "SELL") {
+              const reasonObj = SELL_REASONS.find(r => r.id === c.sellReason) || SELL_REASONS[0];
+              if (reasonObj.isPanic) {
+                showToast("🚫 情绪化恐慌割肉契约已被系统拦截，拒绝锁定！");
+                return;
+              }
+              record = {
+                side: "SELL",
+                createdAt: nowStr,
+                summary: `委托价 ${opP.toFixed(digits)} 计划卖出 ${c.sellShares} 份/股 · 归因：${reasonObj.label}`
+              };
+            } else {
+              const exitPlan = computeExitContractForBuy(opP, c.activeTier || "GOLDEN", qRep, digits);
+              record = {
+                side: "BUY",
+                createdAt: nowStr,
+                summary: `买入价 ${opP.toFixed(digits)} → 目标卖出区 ${exitPlan.targetLow.toFixed(digits)}~${exitPlan.targetHigh.toFixed(digits)} | 硬止损 ${exitPlan.hardStop.toFixed(digits)} | 盈亏比 ${exitPlan.rr}:1 | ${exitPlan.horizonText}`
+              };
+            }
+          } else {
+            const c = getSniperCalcState(code);
+            const buyP = parseFloat(c.buyPrice) > 0 ? parseFloat(c.buyPrice) : curP;
+            const exitPlan = computeExitContractForBuy(buyP, c.activeTier || "GOLDEN", qRep, digits);
+            const stopP = parseFloat(c.stopPrice) > 0 ? parseFloat(c.stopPrice) : exitPlan.hardStop;
+            record = {
+              side: "BUY",
+              createdAt: nowStr,
+              summary: `狙击买价 ${buyP.toFixed(digits)} → 目标卖出区 ${exitPlan.targetLow.toFixed(digits)}~${exitPlan.targetHigh.toFixed(digits)} | 硬止损 ${stopP.toFixed(digits)} | ${exitPlan.horizonText}`
+            };
+          }
+
+          if (!state.tradeContracts[code]) state.tradeContracts[code] = [];
+          state.tradeContracts[code].unshift(record);
+          state.tradeContracts[code] = state.tradeContracts[code].slice(0, 6);
+          saveJSON("ai_wb_v48_trade_contracts", state.tradeContracts);
+          renderTier1(false);
+          showToast(`📌 已锁定【${item.name}】交易契约至本机备忘`);
+        });
+      });
+
+      // 删除单条交易契约备忘
+      grid.querySelectorAll(".btn-del-contract").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const code = btn.getAttribute("data-code");
+          const idx = parseInt(btn.getAttribute("data-idx"), 10);
+          if (state.tradeContracts[code] && Number.isInteger(idx)) {
+            state.tradeContracts[code].splice(idx, 1);
+            saveJSON("ai_wb_v48_trade_contracts", state.tradeContracts);
+            renderTier1(false);
+            showToast("已删除该条交易契约备忘");
+          }
+        });
+      });
+
+      // 快捷预设按钮
+      grid.querySelectorAll(".btn-calc-preset").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const kind = btn.getAttribute("data-kind");
+          const code = btn.getAttribute("data-code");
+          const action = btn.getAttribute("data-action");
+          const stNow = getPortfolioStats();
+
+          if (kind === "H") {
+            const h = (state.holdings || []).find(x => x.code === code);
+            if (!h) return;
+            const c = getHoldingCalcState(code, 100);
+            if (action === "CASH_100") {
+              if (!stNow.hasCash || stNow.cashNum <= 0) { showToast("请先在驾驶舱顶部输入可用现金"); return; }
+              c.mode = "ADD";
+              c.amount = String(Math.floor(stNow.cashNum));
+            } else if (action === "CASH_20") {
+              if (!stNow.hasCash || stNow.cashNum <= 0) { showToast("请先在驾驶舱顶部输入可用现金"); return; }
+              c.mode = "ADD";
+              c.amount = String(Math.floor(stNow.cashNum * 0.20));
+            } else if (action === "SELL_25") {
+              c.mode = "SELL";
+              c.sellReason = "REV_T";
+              c.sellShares = String(Math.max(100, Math.floor(h.shares * 0.25 / 100) * 100));
+            }
+            renderTier1(false);
+          } else {
+            const s = (state.snipers || []).find(x => x.code === code);
+            if (!s) return;
+            const c = getSniperCalcState(code);
+            const q = QUOTE_CACHE[s.qt] || {};
+            const p = parseFloat(c.buyPrice) > 0 ? parseFloat(c.buyPrice) : (q.price || 10);
+            if (action === "CASH_100") {
+              if (!stNow.hasCash || stNow.cashNum <= 0) { showToast("请先在驾驶舱顶部输入可用现金"); return; }
+              c.budget = String(Math.floor(stNow.cashNum));
+            } else if (action === "CASH_50") {
+              if (!stNow.hasCash || stNow.cashNum <= 0) { showToast("请先在驾驶舱顶部输入可用现金"); return; }
+              c.budget = String(Math.floor(stNow.cashNum * 0.50));
+            } else if (action === "ONE_LOT") {
+              c.budget = String(Math.ceil(p * 100));
+            }
+            renderTier1(false);
+          }
+        });
+      });
+
       grid.querySelectorAll(".btn-edit-holding-card").forEach(btn => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -2398,7 +5602,6 @@
         });
       });
 
-      // 绑定狙击卡片一键「买入转持仓」
       grid.querySelectorAll(".btn-promote-sniper").forEach(btn => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
@@ -2406,7 +5609,6 @@
         });
       });
 
-      // 绑定试算器实时输入
       grid.querySelectorAll(".calc-input").forEach(inp => {
         const handler = (e) => {
           const kind = e.target.getAttribute("data-kind");
@@ -2689,6 +5891,8 @@
     }
 
     function renderAllQuoteViews(withFlash = false) {
+      recomputeAllQuantReports();
+      renderQuantPeriodBar();
       renderCockpitSummary();
       renderTier1(withFlash);
       renderSectorTabs();
@@ -2722,8 +5926,11 @@
         isCustomPool: false
       });
       saveJSON(STORAGE_KEYS.snipers, state.snipers);
+      recomputeAllQuantReports();
+      renderQuantPeriodBar();
       renderTier1(false);
       renderObsGrid(false);
+      refreshAllQuantKlines(false);
       showToast(`🎯 已将【${base.name}】加入第1层准备介入·狙击池`);
     }
 
@@ -3263,6 +6470,7 @@
     document.getElementById("btn-done-manage").addEventListener("click", () => {
       closeManageModal();
       fetchLiveQuotes(false);
+      refreshAllQuantKlines(false);
     });
 
     document.querySelectorAll(".m-tab").forEach(btn => {
@@ -3293,6 +6501,7 @@
       saveJSON(STORAGE_KEYS.holdings, state.holdings);
       renderManageLists();
       renderAllQuoteViews(false);
+      refreshAllQuantKlines(false);
       showToast("已填入通信ETF(36,500份)与科创半导体ETF(4,400份)");
     });
 
@@ -3334,6 +6543,7 @@
         renderManageLists();
         renderAllQuoteViews(false);
         fetchLiveQuotes(false);
+        refreshAllQuantKlines(false);
         showToast(`✅ 已保存实盘持仓：${record.name} (${record.code})`);
       } catch (err) {
         showToast(`❌ ${err.message}`);
@@ -3361,6 +6571,7 @@
         renderManageLists();
         renderAllQuoteViews(false);
         fetchLiveQuotes(false);
+        refreshAllQuantKlines(false);
         showToast(`🎯 已更新狙击池：${record.name} (${record.code})`);
       } catch (err) {
         showToast(`❌ ${err.message}`);
@@ -3608,6 +6819,7 @@
 
     window.addEventListener("load", () => {
       fetchLiveQuotes(false);
+      refreshAllQuantKlines(false);
       loadCloudIntel(false);
 
       // 挂浏览器后台时，每 5 分钟静默探测云端新班次情报
