@@ -41,6 +41,8 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
+    html { scrollbar-gutter: stable; }
+
     body {
       font-family: "Microsoft YaHei", "PingFang SC", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background-color: var(--bg-page);
@@ -144,7 +146,7 @@
       align-items: center;
       gap: 5px;
       min-height: 34px;
-      transition: all 0.15s ease;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease, transform 0.15s ease;
       white-space: nowrap;
     }
 
@@ -174,7 +176,7 @@
       color: var(--text-body);
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.12s ease;
+      transition: border-color 0.12s ease, color 0.12s ease, background 0.12s ease;
     }
     .btn-xs:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-bg); }
     .btn-xs.active-sniper { background: var(--warn-bg); border-color: var(--warn-border); color: #b45309; }
@@ -301,7 +303,7 @@
     .tenet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .tenet-item {
       border: 1px solid var(--border-light); background: var(--bg-subtle); border-radius: 8px;
-      padding: 10px 12px; display: flex; align-items: flex-start; gap: 8px; cursor: pointer; transition: all 0.15s ease;
+      padding: 10px 12px; display: flex; align-items: flex-start; gap: 8px; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease;
     }
     .tenet-item:hover { border-color: var(--accent-border); background: #fbfdff; }
     .tenet-item.checked { background: #f5fbf7; border-color: var(--down-border); }
@@ -383,6 +385,7 @@
       min-height: 32px;
     }
     .input-sm:focus { border-color: var(--accent); }
+    .input-sm:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
     .conc-alert {
       width: 100%;
@@ -560,10 +563,11 @@
 
     .mapped-chips { display: flex; flex-wrap: wrap; gap: 5px; }
     .ticker-chip {
-      font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 4px;
+      font-family: inherit; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 4px;
       background: #f1f6fd; color: var(--accent); border: 1px solid var(--accent-border); cursor: pointer;
     }
     .ticker-chip:hover, .ticker-chip.active { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+    .ticker-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
     .src-link { color: var(--accent); text-decoration: none; font-weight: 600; }
     .src-link:hover { text-decoration: underline; }
 
@@ -584,7 +588,7 @@
     .obs-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
     .obs-card {
       background: var(--bg-card); border: 1px solid var(--border-card); border-radius: var(--radius);
-      padding: 11px 13px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: all 0.15s ease;
+      padding: 11px 13px; cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
     }
     .obs-card:hover { border-color: var(--accent); box-shadow: var(--shadow-hover); }
     .obs-card.active-filter { outline: 2px solid var(--accent); background: #f5f9ff; }
@@ -625,7 +629,7 @@
     .wind-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 9px; margin-bottom: 14px; }
     .wind-card {
       background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 8px;
-      padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; cursor: pointer; transition: all 0.15s ease;
+      padding: 10px 12px; display: flex; flex-direction: column; gap: 5px; cursor: pointer; transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
     }
     .wind-card:hover { border-color: var(--accent); background: #ffffff; box-shadow: var(--shadow-hover); }
     .wind-card.active-filter { outline: 2px solid var(--accent); background: #f5f9ff; }
@@ -708,7 +712,7 @@
     }
     .modal-close:hover { background: var(--bg-muted); color: var(--text-primary); }
 
-    .modal-body { padding: 15px 18px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; }
+    .modal-body { padding: 15px 18px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 12px; }
 
     .info-banner {
       background: var(--accent-bg); border: 1px solid var(--accent-border); border-radius: 8px;
@@ -726,6 +730,9 @@
       font-size: 12px; padding: 10px; border-radius: 8px; border: 1px solid var(--border-card);
       background: var(--bg-subtle); color: var(--text-primary); resize: vertical;
     }
+    .textarea-json:focus { border-color: var(--accent); }
+    .textarea-json:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    .filter-select:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
     .modal-foot {
       padding: 12px 18px; border-top: 1px solid var(--border-light);
@@ -758,7 +765,7 @@
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(20px);
       background: #1e293b; color: #ffffff; padding: 9px 16px; border-radius: 999px;
       font-size: 12.8px; font-weight: 600; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.25);
-      opacity: 0; pointer-events: none; transition: all 0.22s ease; z-index: 1200; max-width: 90vw; text-align: center;
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease, transform 0.22s ease; z-index: 1200; max-width: 90vw; text-align: center;
     }
     .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
@@ -840,7 +847,7 @@
       background: transparent;
       color: var(--text-secondary);
       cursor: pointer;
-      transition: all 0.14s ease;
+      transition: color 0.14s ease, background 0.14s ease, border-color 0.14s ease;
       white-space: nowrap;
     }
 
@@ -925,7 +932,7 @@
       display: flex;
       flex-direction: column;
       gap: 2px;
-      transition: all 0.14s ease;
+      transition: border-color 0.14s ease, box-shadow 0.14s ease;
     }
 
     .qt-tier-btn:hover {
@@ -1274,7 +1281,7 @@
       border: 1px solid #c4b5fd;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.14s ease;
+      transition: border-color 0.14s ease, color 0.14s ease, background 0.14s ease;
     }
     .qp-dual-toggle:hover {
       background: #ede9fe;
@@ -1390,7 +1397,7 @@
       background: var(--bg-subtle);
       color: var(--text-body);
       cursor: pointer;
-      transition: all 0.12s ease;
+      transition: border-color 0.12s ease, color 0.12s ease;
     }
     .reason-chip:hover { border-color: var(--accent); color: var(--accent); }
     .reason-chip.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
@@ -1510,7 +1517,14 @@
     </div>
 
     <div class="quant-period-bar" id="quant-period-bar"></div>
-    <div class="cockpit-summary" id="cockpit-summary"></div>
+    <div class="cockpit-summary" id="cockpit-summary">
+      <div class="summary-metrics" id="summary-metrics"></div>
+      <div class="cash-box" id="cash-box">
+        <label for="cash-input">可用现金(元)</label>
+        <input type="number" id="cash-input" class="input-sm num" style="width:120px;" placeholder="如 15000">
+      </div>
+      <div class="conc-alert" id="conc-alert" hidden></div>
+    </div>
     <section class="tier1-grid" id="tier1-grid"></section>
 
     <!-- 5. 5分钟分级情报流 -->
@@ -1868,7 +1882,7 @@
   </div>
 
   <!-- Toast 轻提示 -->
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script>
     // =========================================================================
@@ -4289,15 +4303,18 @@
               } else if (prevTs && payload.generatedAt && payload.generatedAt !== prevTs) {
                 showToast(`☁️ 检测到云端新班次情报，已自动更新：${payload.dateLabel}`);
               }
+              if (script.parentNode) script.remove();
               finish(true);
               return;
             }
           } catch (e) {}
+          if (script.parentNode) script.remove();
           if (isManual) showToast("同目录未检测到有效 latest_intel.js，可先部署方案C或点「盘中临时联网搜」");
           finish(false);
         };
 
         script.onerror = () => {
+          if (script.parentNode) script.remove();
           if (isManual) showToast("同目录暂无 latest_intel.js（单文件预览请点「盘中临时联网搜」或「手动导入」）");
           finish(false);
         };
@@ -4412,6 +4429,9 @@
               saveJSON(STORAGE_KEYS.snipers, state.snipers);
             }
           } catch (e) {}
+          // 解析完成后清理 JSONP 脚本节点与全局变量，避免 DOM/命名空间累积
+          if (script.parentNode) script.remove();
+          qtBatch.forEach(qt => { try { delete window[`v_${qt}`]; } catch (e) {} });
           finish(updated, latestTs);
         };
 
@@ -4558,7 +4578,8 @@
     }
 
     function renderCockpitSummary() {
-      const wrap = document.getElementById("cockpit-summary");
+      const metricsEl = document.getElementById("summary-metrics");
+      const concEl = document.getElementById("conc-alert");
       const st = getPortfolioStats();
       const pnlCls = colorClass(st.totalPnl);
       const hasHoldings = (state.holdings || []).length > 0;
@@ -4569,8 +4590,9 @@
         ? `，且与狙击标的【${sameSecSnipers.join("、")}】同属该赛道；介入前建议先借高开减仓部分持仓腾挪敞口`
         : "，注意控制单一主线回撤风险";
 
-      wrap.innerHTML = `
-        <div class="summary-metrics">
+      // 仅局部更新统计数值区，不触碰静态的现金输入框（避免打字时重建/重聚焦抖动）
+      if (metricsEl) {
+        metricsEl.innerHTML = `
           <div class="s-metric">
             <span class="s-label">持仓投入成本</span>
             <span class="s-value num">${hasHoldings ? `${formatMoney(st.totalCost)} 元` : "未录本机持仓"}</span>
@@ -4587,42 +4609,44 @@
             <span class="s-label">账户总资产 / 仓位成数</span>
             <span class="s-value num">${st.hasCash ? `${formatMoney(st.totalAssets)} 元 · ${st.posRatio.toFixed(1)}% 仓` : "填写右侧现金自动测算"}</span>
           </div>
-        </div>
-
-        <div class="cash-box">
-          <label for="cash-input">可用现金(元)</label>
-          <input type="number" id="cash-input" class="input-sm num" style="width:120px;" placeholder="如 15000" value="${escapeHtml(state.availableCash)}">
-        </div>
-
-        ${hasHoldings && st.topSectorPct >= 65 ? `
-          <div class="conc-alert">
-            ⚠️ 赛道集中度提醒：当前【${escapeHtml(SECTOR_LABEL_MAP[st.topSectorId] || st.topSectorId)}】占持仓市值 <strong>${st.topSectorPct.toFixed(1)}%</strong>${escapeHtml(sniperHint)}。
-          </div>
-        ` : ""}
-      `;
-
-      const cashInput = document.getElementById("cash-input");
-      if (cashInput) {
-        cashInput.addEventListener("input", (e) => {
-          state.availableCash = e.target.value;
-          saveJSON(STORAGE_KEYS.cash, state.availableCash);
-          renderCockpitSummary();
-          const refocused = document.getElementById("cash-input");
-          if (refocused) {
-            refocused.focus();
-            refocused.selectionStart = refocused.selectionEnd = refocused.value.length;
-          }
-          // 同步刷新所有持仓与狙击卡的联动现金/集中度计算输出
-          (state.holdings || []).forEach(h => {
-            const out = document.getElementById(`calc-out-holding-${h.code}`);
-            if (out) out.innerHTML = computeHoldingCalcHtml(h);
-          });
-          (state.snipers || []).forEach(s => {
-            const out = document.getElementById(`calc-out-sniper-${s.code}`);
-            if (out) out.innerHTML = computeSniperCalcHtml(s);
-          });
-        });
+        `;
       }
+
+      // 集中度提醒：仅更新其文本与显隐，不重建其他节点
+      if (concEl) {
+        const showConc = hasHoldings && st.topSectorPct >= 65;
+        if (showConc) {
+          concEl.innerHTML = `⚠️ 赛道集中度提醒：当前【${escapeHtml(SECTOR_LABEL_MAP[st.topSectorId] || st.topSectorId)}】占持仓市值 <strong>${st.topSectorPct.toFixed(1)}%</strong>${escapeHtml(sniperHint)}。`;
+          concEl.hidden = false;
+        } else {
+          concEl.hidden = true;
+          concEl.innerHTML = "";
+        }
+      }
+    }
+
+    function bindCashInput() {
+      const cashInput = document.getElementById("cash-input");
+      if (!cashInput || cashInput.dataset.bound) return;
+      cashInput.dataset.bound = "1";
+      // 回填已保存的现金值（静态节点，仅初始化一次）
+      if (state.availableCash != null && state.availableCash !== "") cashInput.value = state.availableCash;
+
+      cashInput.addEventListener("input", (e) => {
+        state.availableCash = e.target.value;
+        saveJSON(STORAGE_KEYS.cash, state.availableCash);
+        // 只更新驾驶舱统计数值 + 集中度提醒，不重建输入框本身，光标与焦点全程保留
+        renderCockpitSummary();
+        // 同步刷新所有持仓与狙击卡的联动现金/集中度计算输出
+        (state.holdings || []).forEach(h => {
+          const out = document.getElementById(`calc-out-holding-${h.code}`);
+          if (out) out.innerHTML = computeHoldingCalcHtml(h);
+        });
+        (state.snipers || []).forEach(s => {
+          const out = document.getElementById(`calc-out-sniper-${s.code}`);
+          if (out) out.innerHTML = computeSniperCalcHtml(s);
+        });
+      });
     }
 
     const SELL_REASONS = [
@@ -5671,7 +5695,7 @@
           const chips = (n.mappedCodes || []).map(code => {
             const label = getTickerDisplayName(code);
             const act = state.selectedCode === code ? "active" : "";
-            return `<span class="ticker-chip ${act}" data-code="${escapeHtml(code)}">${escapeHtml(label)}</span>`;
+            return `<button type="button" class="ticker-chip ${act}" data-code="${escapeHtml(code)}">${escapeHtml(label)}</button>`;
           }).join("");
 
           const safeUrl = (n.url && /^https?:\/\//i.test(n.url)) ? n.url : "";
@@ -6079,11 +6103,11 @@
       }
 
       renderManageLists();
-      manageModal.classList.add("open");
+      openModal(manageModal);
     }
 
     function closeManageModal() {
-      manageModal.classList.remove("open");
+      closeModal(manageModal);
     }
 
     // =========================================================================
@@ -6422,6 +6446,14 @@
     // 11. 剪贴板、导出配置与弹窗交互绑定
     // =========================================================================
     function copyTextSafe(text) {
+      // 优先使用异步剪贴板 API（现代标准，安全上下文均可正常调用）
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        return navigator.clipboard.writeText(text).then(() => true).catch(() => fallbackExecCommand(text));
+      }
+      return Promise.resolve(fallbackExecCommand(text));
+    }
+    function fallbackExecCommand(text) {
+      // 仅在非安全上下文或 Clipboard API 失败时降级（deprecated，保留作兜底）
       try {
         const ta = document.createElement("textarea");
         ta.value = text;
@@ -6431,19 +6463,16 @@
         ta.select();
         const ok = document.execCommand("copy");
         document.body.removeChild(ta);
-        if (ok) return true;
-      } catch (e) {}
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).catch(() => {});
-        return true;
+        return ok;
+      } catch (e) {
+        return false;
       }
-      return false;
     }
 
     function exportWatchlistV4() {
       const payload = {
         meta: {
-          version: "4.6",
+          version: "4.8",
           exported_at: new Date().toISOString(),
           total_base_symbols: BASE_TICKERS.length,
           available_cash_cny: state.availableCash || null
@@ -6584,8 +6613,9 @@
         holdings: state.holdings,
         snipers: state.snipers
       });
-      copyTextSafe(backup);
-      showToast("📤 已复制持仓与狙击池备份字符串，可发到手机/家用电脑恢复");
+      copyTextSafe(backup).then(ok => {
+        showToast(ok ? "📤 已复制持仓与狙击池备份字符串，可发到手机/家用电脑恢复" : "⚠️ 复制失败，请手动选择文本复制");
+      });
     });
 
     document.getElementById("btn-restore-pos-backup").addEventListener("click", () => {
@@ -6602,6 +6632,9 @@
         ensureQuoteSlots();
         renderManageLists();
         renderAllQuoteViews(false);
+        // 同步静态现金输入框的显示值（避免重建后丢失回填）
+        const _ci = document.getElementById("cash-input");
+        if (_ci && _ci !== document.activeElement) _ci.value = state.availableCash || "";
         fetchLiveQuotes(false);
         showToast("✅ 已成功恢复跨设备持仓与狙击池数据");
       } catch (e) {
@@ -6620,16 +6653,17 @@
       importStatus.textContent = msg;
     }
 
-    document.getElementById("btn-open-import-modal").addEventListener("click", () => { setImportStatus("", ""); importModal.classList.add("open"); });
-    function closeImportModal() { importModal.classList.remove("open"); }
+    document.getElementById("btn-open-import-modal").addEventListener("click", (e) => { setImportStatus("", ""); openModal(importModal, e.currentTarget); });
+    function closeImportModal() { closeModal(importModal); }
     document.getElementById("btn-close-import").addEventListener("click", closeImportModal);
     document.getElementById("btn-cancel-import").addEventListener("click", closeImportModal);
 
     document.getElementById("btn-copy-gem-prompt").addEventListener("click", () => {
       const { systemPrompt, userQuery } = buildLiveIntelPrompt();
-      copyTextSafe(`${systemPrompt}\n\n${userQuery}`);
-      setImportStatus("ok", "✅ 已复制 Gem 专属 JSON 指令（含你当前最新持仓与狙击池）！直接发给你的 Google Gem 即可。");
-      showToast("已复制 Gem 专属 JSON 指令");
+      copyTextSafe(`${systemPrompt}\n\n${userQuery}`).then(ok => {
+        setImportStatus(ok ? "ok" : "err", ok ? "✅ 已复制 Gem 专属 JSON 指令（含你当前最新持仓与狙击池）！直接发给你的 Google Gem 即可。" : "⚠️ 复制失败，请手动选择文本复制。");
+        showToast(ok ? "已复制 Gem 专属 JSON 指令" : "复制失败，请手动复制");
+      });
     });
 
     document.getElementById("btn-fill-sample-json").addEventListener("click", () => {
@@ -6709,10 +6743,10 @@
       const b = getActiveIntelBundle();
       document.getElementById("ai-current-intel-info").textContent = `${b.dateLabel}（共 ${b.intelList.length} 条）`;
       if (clearStatus) setAiStatusBox("", "");
-      aiModal.classList.add("open");
+      openModal(aiModal);
     }
 
-    function closeAiModal() { aiModal.classList.remove("open"); }
+    function closeAiModal() { closeModal(aiModal); }
 
     function saveAiConfigFromModal() {
       state.geminiCfg = {
@@ -6804,8 +6838,47 @@
       renderIntelAndAppendix();
     });
 
-    [manageModal, importModal, aiModal].forEach(m => {
-      m.addEventListener("click", (e) => { if (e.target === m) m.classList.remove("open"); });
+    // =========================================================================
+    // 弹窗集中管理：Esc 关闭、背景滚动锁定、焦点归还（不迁移 <dialog>，保持现有手写体系）
+    // =========================================================================
+    const modalRegistry = [manageModal, importModal, aiModal].filter(Boolean);
+    let lastModalTrigger = null;
+
+    function lockBodyScroll() { document.body.style.overflow = "hidden"; }
+    function unlockBodyScroll() { document.body.style.overflow = ""; }
+
+    function openModal(modal, triggerEl) {
+      if (!modal) return;
+      lastModalTrigger = triggerEl || document.activeElement;
+      modal.classList.add("open");
+      lockBodyScroll();
+      // 打开后将焦点移入弹窗内第一个可聚焦控件（若有）
+      const firstFocusable = modal.querySelector("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
+      if (firstFocusable) firstFocusable.focus();
+    }
+
+    function closeModal(modal) {
+      if (!modal || !modal.classList.contains("open")) return;
+      modal.classList.remove("open");
+      unlockBodyScroll();
+      // 焦点归还到触发按钮（或 body），避免焦点滞留
+      if (lastModalTrigger && document.contains(lastModalTrigger) && typeof lastModalTrigger.focus === "function") {
+        lastModalTrigger.focus();
+      }
+      lastModalTrigger = null;
+    }
+
+    function closeAnyOpenModal() {
+      const open = modalRegistry.find(m => m.classList.contains("open"));
+      if (open) closeModal(open);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeAnyOpenModal();
+    });
+
+    modalRegistry.forEach(m => {
+      m.addEventListener("click", (e) => { if (e.target === m) closeModal(m); });
     });
 
     // =========================================================================
@@ -6816,6 +6889,7 @@
     renderTenets();
     renderAllQuoteViews(false);
     renderIntelAndAppendix();
+    bindCashInput();
 
     window.addEventListener("load", () => {
       fetchLiveQuotes(false);
