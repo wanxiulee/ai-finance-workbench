@@ -14,6 +14,8 @@ __pycache__/
 
 # 本地备份文件
 *.bak_*
+*_bak_*
+*_bak_*.html
 
 # WorkBuddy 本地项目数据（.workbuddy 目录含本地记忆，勿上传）
 .workbuddy/
