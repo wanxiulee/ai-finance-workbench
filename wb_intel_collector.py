@@ -67,7 +67,8 @@ def fetch_url(url, referer="", encoding="utf-8", timeout=8):
                 try:
                     raw = gzip.decompress(raw)
                 except Exception:
-                    pass
+                    # 解压失败说明响应体并非合法 gzip，继续按文本解码只会产出脏数据
+                    return ""
             # 实际编码优先取响应头 charset
             ctype = resp.headers.get("Content-Type") or ""
             m = re.search(r"charset=([\w-]+)", ctype, re.I)
@@ -152,7 +153,9 @@ def parse_quote_line(line):
             "name": parts[1] if parts[1] else QUOTE_NAMES.get(code, code),
             "price": parts[3],
             "pct": parts[32],
-            "amount": parts[37],   # 成交额（万元）
+            "amount": parts[37],
+            # A股/指数 p[37] 单位为万元；美股 p[37] 为美元原值，输出时必须区分单位
+            "amount_unit": "美元" if code.lower().startswith("us") else "万",
         }
     except IndexError:
         return None
@@ -210,80 +213,139 @@ def cls_sign(params):
 
 
 def cls_fetch():
-    """财联社电报（/api/cache?name=telegraph + 签名）。"""
+    """财联社电报（/api/cache?name=telegraph + 签名）。响应结构异常一律降级为空列表。"""
+    items = []
     try:
         params = {"app": "CailianpressWeb", "os": "web", "sv": "8.7.9"}
         sign = cls_sign(params)
         qs = "&".join("%s=%s" % (k, params[k]) for k in sorted(params))
         url = "%s&%s&sign=%s" % (CLS_URL, qs, sign)
         raw = fetch_url(url, referer="https://www.cls.cn/telegraph")
+        if not raw:
+            return []
         data = json.loads(raw)
+        if not isinstance(data, dict):
+            return []
+        roll = (data.get("data") or {}).get("roll_data") or []
+        if not isinstance(roll, list):
+            return []
+        for it in roll:
+            if not isinstance(it, dict):
+                continue
+            title = str(it.get("title") or "").strip()
+            brief = str(it.get("brief") or "").strip()
+            ctime = it.get("ctime") or it.get("time") or ""
+            if title or brief:
+                items.append({
+                    "source": "财联社电报",
+                    "time": str(ctime),
+                    "title": title or brief,
+                    "content": brief or title,
+                })
     except Exception:
-        return []
-    items = []
-    for it in data.get("data", {}).get("roll_data", []) or []:
-        title = (it.get("title") or "").strip()
-        brief = (it.get("brief") or "").strip()
-        ctime = it.get("ctime") or it.get("time") or ""
-        if title or brief:
-            items.append({
-                "source": "财联社电报",
-                "time": str(ctime),
-                "title": title or brief,
-                "content": brief or title,
-            })
+        return items
     return items
 
 
 def sina_fetch():
-    """新浪财经 7x24。"""
+    """新浪财经 7x24。响应结构异常一律降级为空列表。"""
+    items = []
     try:
         raw = fetch_url(SINA_URL, referer="https://finance.sina.com.cn/7x24/")
+        if not raw:
+            return []
         data = json.loads(raw)
+        if not isinstance(data, dict):
+            return []
+        result = data.get("result") or {}
+        feed = (result.get("data") or {}) if isinstance(result, dict) else {}
+        feed_list = (feed.get("feed") or {}) if isinstance(feed, dict) else {}
+        lst = (feed_list.get("list") or []) if isinstance(feed_list, dict) else []
+        if not isinstance(lst, list):
+            return []
+        for it in lst:
+            if not isinstance(it, dict):
+                continue
+            rich = str(it.get("rich_text") or "").strip()
+            title = str(it.get("text") or "").strip()
+            ctime = it.get("create_time") or ""
+            content = rich or title
+            if content:
+                items.append({
+                    "source": "新浪财经7x24",
+                    "time": str(ctime),
+                    "title": title,
+                    "content": content,
+                })
     except Exception:
-        return []
-    items = []
-    result = data.get("result", {}) or {}
-    feed = result.get("data", {}) or {}
-    feed_list = feed.get("feed", {}) or {}
-    lst = feed_list.get("list", []) or []
-    for it in lst:
-        rich = (it.get("rich_text") or "").strip()
-        title = (it.get("text") or "").strip()
-        ctime = it.get("create_time") or ""
-        content = rich or title
-        if content:
-            items.append({
-                "source": "新浪财经7x24",
-                "time": str(ctime),
-                "title": title,
-                "content": content,
-            })
+        return items
     return items
 
 
 def em_fetch():
-    """东方财富 7x24 兜底。"""
+    """东方财富 7x24 兜底。响应结构异常一律降级为空列表。"""
+    items = []
     try:
         raw = fetch_url(EM_URL, referer="https://kuaixun.eastmoney.com/")
+        if not raw:
+            return []
         data = json.loads(raw)
+        if not isinstance(data, dict):
+            return []
+        lst = data.get("data") or {}
+        fastlist = (lst.get("fastNewsList") or []) if isinstance(lst, dict) else []
+        if not isinstance(fastlist, list):
+            return []
+        for it in fastlist:
+            if not isinstance(it, dict):
+                continue
+            title = str(it.get("title") or "").strip()
+            summary = str(it.get("summary") or "").strip()
+            ctime = it.get("showTime") or it.get("showtime") or ""
+            if title:
+                items.append({
+                    "source": "东方财富7x24",
+                    "time": str(ctime),
+                    "title": title,
+                    "content": summary or title,
+                })
     except Exception:
-        return []
-    items = []
-    lst = data.get("data", {}) or {}
-    fastlist = lst.get("fastNewsList", []) or []
-    for it in fastlist:
-        title = (it.get("title") or "").strip()
-        summary = (it.get("summary") or "").strip()
-        ctime = it.get("showTime") or it.get("showtime") or ""
-        if title:
-            items.append({
-                "source": "东方财富7x24",
-                "time": str(ctime),
-                "title": title,
-                "content": summary or title,
-            })
+        return items
     return items
+
+
+def parse_ts_to_epoch(raw):
+    """把各通道异构时间戳归一为 epoch 秒；无法解析返回 0。
+
+    财联社 ctime 为 epoch 秒（字符串），新浪 create_time / 东财 showTime 为
+    "YYYY-MM-DD HH:MM:SS" 字符串。直接按字符串排序会把两种格式混排，
+    导致同分快讯的新旧顺序完全错乱。
+    """
+    s = str(raw or "").strip()
+    if not s:
+        return 0
+    if s.isdigit():
+        v = int(s)
+        if v > 10_000_000_000:      # 毫秒
+            v //= 1000
+        return v if 946684800 <= v <= 4102444800 else 0
+    for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y/%m/%d %H:%M:%S"):
+        try:
+            dt = datetime.strptime(s, fmt).replace(tzinfo=BJ_TZ)
+            return int(dt.timestamp())
+        except ValueError:
+            continue
+    return 0
+
+
+def epoch_to_bj_str(epoch):
+    """epoch 秒 -> 北京时间字符串；0 返回空串。"""
+    if not epoch:
+        return ""
+    try:
+        return datetime.fromtimestamp(epoch, BJ_TZ).strftime("%Y-%m-%d %H:%M:%S")
+    except (OverflowError, OSError, ValueError):
+        return ""
 
 
 def score_news(item):
@@ -327,7 +389,11 @@ def collect_news():
             it["score"] = s
             scored.append(it)
 
-    scored.sort(key=lambda x: (-x["score"], str(x.get("time", ""))))
+    for it in scored:
+        it["ts_epoch"] = parse_ts_to_epoch(it.get("time"))
+        it["time_norm"] = epoch_to_bj_str(it["ts_epoch"]) or str(it.get("time", ""))
+    # 同分按时间倒序（最新优先）；时间戳已归一为 epoch，避免跨格式字符串混排
+    scored.sort(key=lambda x: (-x["score"], -x.get("ts_epoch", 0)))
     return scored[:25], counts
 
 
@@ -378,11 +444,21 @@ def collect_rss():
 # ----------------------------- 原子写入 -----------------------------
 
 def atomic_write(path, text):
-    """原子替换：先写 .tmp 再 os.replace。"""
+    """原子替换：先写 .tmp 再 os.replace；失败时清理临时文件，绝不留下半成品。"""
     tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        f.write(text)
-    os.replace(tmp, path)
+    try:
+        with open(tmp, "w", encoding="utf-8") as f:
+            f.write(text)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, path)
+    except Exception:
+        try:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        except OSError:
+            pass
+        raise
 
 
 # ----------------------------- 主流程 -----------------------------
@@ -417,15 +493,17 @@ def main():
     L.append("【一、大盘指数】")
     for q in quotes:
         if q["is_index"]:
-            L.append("  %s %s  价格=%s  涨跌=%s%%  成交额=%s万"
-                     % (q["code"], q["name"], q["price"], q["pct"], q["amount"]))
+            L.append("  %s %s  价格=%s  涨跌=%s%%  成交额=%s%s"
+                     % (q["code"], q["name"], q["price"], q["pct"],
+                        q["amount"], q.get("amount_unit", "万")))
 
     L.append("")
     L.append("【二、核心标的行情】")
     for q in quotes:
         if not q["is_index"]:
-            L.append("  %s %s  价格=%s  涨跌=%s%%  成交额=%s万"
-                     % (q["code"], q["name"], q["price"], q["pct"], q["amount"]))
+            L.append("  %s %s  价格=%s  涨跌=%s%%  成交额=%s%s"
+                     % (q["code"], q["name"], q["price"], q["pct"],
+                        q["amount"], q.get("amount_unit", "万")))
 
     L.append("")
     L.append("【三、国内电报快讯 Top%d（三通道互备去重打分）】" % len(news))
@@ -433,7 +511,7 @@ def main():
         L.append("  %02d. [%s] %s" % (i, n["source"], n["title"]))
         if n.get("content") and n["content"] != n["title"]:
             L.append("      %s" % n["content"][:160])
-        L.append("      (时间:%s 得分:%s)" % (n.get("time", ""), n.get("score", 0)))
+        L.append("      (时间:%s 得分:%s)" % (n.get("time_norm", n.get("time", "")), n.get("score", 0)))
 
     L.append("")
     L.append("【四、海外一手硬科技 RSS】")

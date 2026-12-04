@@ -414,6 +414,10 @@
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
     .t1-card.sniper { border-top-color: var(--warn-amber); }
+    .t1-card:focus-visible, .obs-card:focus-visible, .wind-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
     .t1-card:hover { border-color: var(--accent); box-shadow: var(--shadow-hover); }
     .t1-card.active-filter { outline: 2px solid var(--accent); background: #f5f9ff; }
 
@@ -2176,8 +2180,28 @@
         .replace(/'/g, "&#39;");
     }
 
+    // 严格北京时间（UTC+8）墙钟：无论本机系统时区如何，返回的 Date 的
+    // getFullYear/getMonth/getDate/getHours/getDay 均代表北京时间。
+    // 注意：这是"移位后的墙钟"，仅用于日期/时段判断，不可用于 toLocaleTimeString 显示。
+    function getBeijingNow() {
+      const now = new Date();
+      const utcWallMs = now.getTime() + now.getTimezoneOffset() * 60000;
+      return new Date(utcWallMs + 8 * 3600000);
+    }
+
+    // 键盘可达性：为非 <button> 的可点击卡片补齐 Enter/Space 触发（现代 Web 规范 二.1）
+    function bindCardKeyboard(card, handler) {
+      if (!card || typeof handler !== "function") return;
+      card.addEventListener("keydown", (e) => {
+        if (e.target !== card) return;                 // 焦点在内部按钮/输入框时不拦截
+        if (e.key !== "Enter" && e.key !== " ") return;
+        e.preventDefault();
+        handler(e);
+      });
+    }
+
     function getTodayDateStr() {
-      const d = new Date();
+      const d = getBeijingNow();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     }
 
@@ -2487,6 +2511,87 @@
       }
     ];
 
+    // -------------------------------------------------------------------------
+    // 持仓/狙击记录类型安全归一化
+    // 防御场景：导入备份字符串、手改 localStorage、旧版本迁移数据可能带来
+    // 字符串数字或缺失字段，渲染处直接 .toFixed()/.toLocaleString() 会抛 TypeError
+    // 并导致整块 DOM 渲染中断（且脏数据已落盘）。
+    // 仅做类型归一与缺省填充，不改变任何 localStorage 键名与数据结构。
+    // -------------------------------------------------------------------------
+    function toFiniteNumber(v) {
+      if (typeof v === "number") return Number.isFinite(v) ? v : null;
+      if (typeof v === "string" && v.trim() !== "") {
+        const n = Number(v.trim());
+        return Number.isFinite(n) ? n : null;
+      }
+      return null;
+    }
+
+    function sanitizeHoldingRecord(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const code = String(raw.code || "").trim().toUpperCase();
+      const qt = String(raw.qt || "").trim().toLowerCase();
+      if (!code || !qt) return null;
+      const shares = toFiniteNumber(raw.shares);
+      const cost = toFiniteNumber(raw.cost);
+      if (shares === null || shares <= 0) return null;
+      if (cost === null || cost <= 0) return null;
+      return {
+        ...raw,
+        code,
+        qt,
+        name: String(raw.name || `标的 ${code}`),
+        market: raw.market || (qt.startsWith("us") ? "US" : "CN"),
+        isEtf: !!raw.isEtf,
+        sector: raw.sector || "OPTICS",
+        shares,
+        cost,
+        isCustomPool: !!raw.isCustomPool
+      };
+    }
+
+    function sanitizeSniperRecord(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const code = String(raw.code || "").trim().toUpperCase();
+      const qt = String(raw.qt || "").trim().toLowerCase();
+      if (!code || !qt) return null;
+      return {
+        ...raw,
+        code,
+        qt,
+        name: String(raw.name || `标的 ${code}`),
+        market: raw.market || (qt.startsWith("us") ? "US" : "CN"),
+        isEtf: !!raw.isEtf,
+        sector: raw.sector || "OPTICS",
+        note: typeof raw.note === "string" && raw.note ? raw.note : "等待回踩低吸买点，严禁高开追买",
+        isCustomPool: !!raw.isCustomPool
+      };
+    }
+
+    function sanitizeHoldingsList(arr) {
+      const kept = [];
+      let dropped = 0;
+      (Array.isArray(arr) ? arr : []).forEach(r => {
+        const rec = sanitizeHoldingRecord(r);
+        if (rec) kept.push(rec); else dropped += 1;
+      });
+      const map = new Map();
+      kept.forEach(r => map.set(r.code, r)); // 同 code 去重，保留最后一条
+      return { list: [...map.values()], dropped };
+    }
+
+    function sanitizeSnipersList(arr) {
+      const kept = [];
+      let dropped = 0;
+      (Array.isArray(arr) ? arr : []).forEach(r => {
+        const rec = sanitizeSniperRecord(r);
+        if (rec) kept.push(rec); else dropped += 1;
+      });
+      const map = new Map();
+      kept.forEach(r => map.set(r.code, r));
+      return { list: [...map.values()], dropped };
+    }
+
     const state = {
       disciplineMode: "ALL",
       checkedTenets: new Set(loadJSON(STORAGE_KEYS.tenets, [])),
@@ -2518,9 +2623,28 @@
       diamondTrackMode: loadJSON("ai_wb_v48_diamond_track", "FIXED_640"),
       tradeContracts: loadJSON("ai_wb_v48_trade_contracts", {}),
       quantLoading: false,
+      quantRefreshing: false,
       quantLastComputeMs: 0,
       quantReportMap: {}
     };
+
+    // 启动即归一化：防御历史脏数据导致渲染崩溃（仅在确有变更时才回写 localStorage）
+    (function sanitizeInitialPortfolio() {
+      try {
+        const h = sanitizeHoldingsList(state.holdings);
+        const s = sanitizeSnipersList(state.snipers);
+        const changed = h.dropped > 0 || s.dropped > 0 ||
+          JSON.stringify(h.list) !== JSON.stringify(state.holdings) ||
+          JSON.stringify(s.list) !== JSON.stringify(state.snipers);
+        state.holdings = h.list;
+        state.snipers = s.list;
+        if (changed) {
+          saveJSON(STORAGE_KEYS.holdings, state.holdings);
+          saveJSON(STORAGE_KEYS.snipers, state.snipers);
+          console.warn(`[sanitize] 启动归一化：丢弃无效持仓 ${h.dropped} 条 / 无效狙击 ${s.dropped} 条`);
+        }
+      } catch (e) {}
+    })();
 
     // =========================================================================
     // 4.5 机构级双轨量化引擎：前复权日 K 拉取 + 5 大量化指标 + 640日波峰波谷铁底聚类 + 回测
@@ -4213,6 +4337,8 @@
       const t0 = performance.now();
       const targets = [...(state.holdings || []), ...(state.snipers || [])];
       const seen = new Set();
+      // 先清空再重建：避免已删除标的的过期报告残留，导致口径统计与异动引擎读到脏数据
+      state.quantReportMap = {};
 
       targets.forEach(item => {
         if (!item || !item.qt || seen.has(item.qt)) return;
@@ -4268,6 +4394,20 @@
     }
 
     async function refreshAllQuantKlines(isManual = false) {
+      // 并发守卫：自动加载与手动「刷新640日K」同时触发时，避免重复拉取与结果互相覆盖
+      if (state.quantRefreshing) {
+        if (isManual) showToast("⏳ 量化K线正在重算中，请稍候");
+        return;
+      }
+      state.quantRefreshing = true;
+      try {
+        await refreshAllQuantKlinesInner(isManual);
+      } finally {
+        state.quantRefreshing = false;
+      }
+    }
+
+    async function refreshAllQuantKlinesInner(isManual = false) {
       const targets = [...(state.holdings || []), ...(state.snipers || [])];
       const uniqueItems = [];
       const seen = new Set();
@@ -4612,6 +4752,11 @@
                 entry.amplitudePct = (entry.prevClose > 0 && entry.high > 0 && entry.low > 0)
                   ? ((entry.high - entry.low) / entry.prevClose) * 100
                   : null;
+                // 腾讯行情自带时间戳（p[30]=YYYYMMDDHHmmss）：用于识别"上一交易日快照"，
+                // 避免节假日/停牌/收盘后用静止数据反复触发异动
+                const rawQuoteTs = String(p[30] || "").trim();
+                entry.quoteTsRaw = rawQuoteTs;
+                entry.quoteDate = /^\d{8}/.test(rawQuoteTs) ? rawQuoteTs.slice(0, 8) : null;
               }
 
               // 若用户新增池外标的时未填名称，自动回填腾讯财经真实中文简称
@@ -4671,40 +4816,58 @@
     }
 
     async function fetchLiveQuotes(isManual = false) {
-      if (state.isFetchingQuotes) return;
+      if (state.isFetchingQuotes) {
+        // 并发保护：已有直连在途时不再重复发请求；手动点击时给出明确反馈
+        if (isManual) showToast("⏳ 上一轮行情直连尚未完成，请稍候");
+        return;
+      }
       state.isFetchingQuotes = true;
 
-      const allQts = getAllUniqueQtCodes();
-      document.getElementById("tracked-count-badge").textContent = `${allQts.length}标的直连`;
-
       const btn = document.getElementById("btn-refresh-quotes");
-      btn.disabled = true;
-      btn.textContent = "⏳ 正在直连...";
-      setQuoteStatus("loading", `🔵 正在分批直连腾讯财经实时行情（${allQts.length}只标的 · 3.5s超时保护）...`);
+      try {
+        const allQts = getAllUniqueQtCodes();
+        const badgeEl = document.getElementById("tracked-count-badge");
+        if (badgeEl) badgeEl.textContent = `${allQts.length}标的直连`;
 
-      const batches = [];
-      for (let i = 0; i < allQts.length; i += 22) {
-        batches.push(loadQtBatch(allQts.slice(i, i + 22), Math.floor(i / 22) + 1));
-      }
+        if (btn) {
+          btn.disabled = true;
+          btn.textContent = "⏳ 正在直连...";
+        }
+        setQuoteStatus("loading", `🔵 正在分批直连腾讯财经实时行情（${allQts.length}只标的 · 3.5s超时保护）...`);
 
-      const results = await Promise.all(batches);
-      const totalUpdated = results.reduce((sum, r) => sum + r.count, 0);
-      const latestTs = results.map(r => r.latestTs).filter(Boolean).sort().pop() || new Date().toLocaleTimeString("zh-CN", { hour12: false });
+        const batches = [];
+        for (let i = 0; i < allQts.length; i += 22) {
+          batches.push(loadQtBatch(allQts.slice(i, i + 22), Math.floor(i / 22) + 1));
+        }
 
-      state.isFetchingQuotes = false;
-      btn.disabled = false;
-      btn.textContent = "⚡ 刷新实时股价";
+        const results = await Promise.all(batches);
+        const totalUpdated = results.reduce((sum, r) => sum + r.count, 0);
+        const latestTs = results.map(r => r.latestTs).filter(Boolean).sort().pop() || new Date().toLocaleTimeString("zh-CN", { hour12: false });
 
-      if (totalUpdated > 0) {
-        setQuoteStatus("live", `🟢 实时行情直连中（已刷新 ${totalUpdated}/${allQts.length} 只 · ${latestTs}）`);
-        document.getElementById("footer-engine-log").textContent =
-          `分批直连成功：qt.gtimg.cn 刷新 ${totalUpdated}/${allQts.length} 只实时行情（时间 ${latestTs}）`;
-        renderAllQuoteViews(true);
-        if (isManual) showToast(`已刷新 ${totalUpdated} 只标的实时行情`);
-      } else {
-        setQuoteStatus("fallback", "🟡 核验快照兜底 (2026-11-27 11:30) · 本地/GitHub Pages打开即可实时直连");
-        renderAllQuoteViews(false);
-        if (isManual) showToast("当前环境拦截外连行情，已保持核验快照兜底");
+        if (totalUpdated > 0) {
+          setQuoteStatus("live", `🟢 实时行情直连中（已刷新 ${totalUpdated}/${allQts.length} 只 · ${latestTs}）`);
+          const logEl = document.getElementById("footer-engine-log");
+          if (logEl) {
+            logEl.textContent = `分批直连成功：qt.gtimg.cn 刷新 ${totalUpdated}/${allQts.length} 只实时行情（时间 ${latestTs}）`;
+          }
+          renderAllQuoteViews(true);
+          if (isManual) showToast(`已刷新 ${totalUpdated} 只标的实时行情`);
+        } else {
+          setQuoteStatus("fallback", "🟡 核验快照兜底 (2026-11-27 11:30) · 本地/GitHub Pages打开即可实时直连");
+          renderAllQuoteViews(false);
+          if (isManual) showToast("当前环境拦截外连行情，已保持核验快照兜底");
+        }
+      } catch (err) {
+        // 渲染或解析异常绝不能让 isFetchingQuotes 卡死，否则 60s 自动盯盘会永久失效
+        console.error("[fetchLiveQuotes] 异常：", err);
+        setQuoteStatus("fallback", "🟡 行情直连异常，已保持上一轮数据（详见控制台）");
+        if (isManual) showToast("⚠️ 行情刷新异常，已保持上一轮数据");
+      } finally {
+        state.isFetchingQuotes = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "⚡ 刷新实时股价";
+        }
       }
     }
 
@@ -5456,7 +5619,7 @@
         ` : "";
 
         cardsHtml.push(`
-          <article class="t1-card ${isSel} ${flashCls}" data-code="${escapeHtml(h.code)}">
+          <article class="t1-card ${isSel} ${flashCls}" data-code="${escapeHtml(h.code)}" tabindex="0" role="button" aria-label="筛选 ${escapeHtml(h.name)} 相关情报">
             <div class="t1-top">
               <div>
                 <div class="t1-name">
@@ -5475,7 +5638,7 @@
 
             <div class="pos-grid num">
               <div class="pos-kv"><span class="pos-k">持仓数量</span><span class="pos-v">${formatShares(h.shares)}</span></div>
-              <div class="pos-kv"><span class="pos-k">持仓成本</span><span class="pos-v">${h.cost.toFixed(digits)}</span></div>
+              <div class="pos-kv"><span class="pos-k">持仓成本</span><span class="pos-v">${Number.isFinite(h.cost) ? h.cost.toFixed(digits) : "—"}</span></div>
               <div class="pos-kv"><span class="pos-k">当前市值</span><span class="pos-v">${formatMoney(mv)} 元</span></div>
               <div class="pos-kv"><span class="pos-k">回本需涨</span><span class="pos-v">${breakeven}</span></div>
               <div class="pos-kv" style="grid-column:span 2;border-top:1px dashed var(--border-light);padding-top:4px;">
@@ -5553,7 +5716,7 @@
         const defaultAtrStop = qRep ? qRep.quantLevels.levels.hardStop1_5ATR.stopPrice.toFixed(digits) : "";
 
         cardsHtml.push(`
-          <article class="t1-card sniper ${isSel} ${flashCls}" data-code="${escapeHtml(s.code)}">
+          <article class="t1-card sniper ${isSel} ${flashCls}" data-code="${escapeHtml(s.code)}" tabindex="0" role="button" aria-label="筛选 ${escapeHtml(s.name)} 相关情报">
             <div class="t1-top">
               <div>
                 <div class="t1-name">
@@ -5642,6 +5805,7 @@
           if (e.target.closest("details") || e.target.closest(".quant-tiers-wrap") || e.target.closest(".t-strat-box") || e.target.closest("input") || e.target.closest("select") || e.target.closest("button")) return;
           toggleSelectedTicker(card.getAttribute("data-code"), false);
         });
+        bindCardKeyboard(card, () => toggleSelectedTicker(card.getAttribute("data-code"), false));
       });
 
       // 4档区间点击 -> 默认代入中位价
@@ -6029,7 +6193,7 @@
         const isSniping = sniperSet.has(t.code);
 
         return `
-          <article class="obs-card ${isSel} ${flashCls}" data-code="${t.code}">
+          <article class="obs-card ${isSel} ${flashCls}" data-code="${t.code}" tabindex="0" role="button" aria-label="筛选 ${escapeHtml(t.name)} 相关情报">
             <div class="obs-head">
               <div>
                 <div class="obs-name">${escapeHtml(t.name)}</div>
@@ -6056,6 +6220,7 @@
           if (e.target.closest(".btn-quick-snipe")) return;
           toggleSelectedTicker(card.getAttribute("data-code"), true);
         });
+        bindCardKeyboard(card, () => toggleSelectedTicker(card.getAttribute("data-code"), true));
       });
 
       grid.querySelectorAll(".btn-quick-snipe").forEach(btn => {
@@ -6077,7 +6242,7 @@
         const flashCls = (withFlash && q.isLive) ? "flash-live" : "";
         const isSel = state.selectedCode === t.code ? "active-filter" : "";
         return `
-          <article class="wind-card ${isSel} ${flashCls}" data-code="${t.code}">
+          <article class="wind-card ${isSel} ${flashCls}" data-code="${t.code}" tabindex="0" role="button" aria-label="筛选 ${escapeHtml(t.name)} 相关情报">
             <div class="obs-head">
               <div>
                 <div class="obs-name">${escapeHtml(t.name)}</div>
@@ -6099,6 +6264,7 @@
 
       windGrid.querySelectorAll(".wind-card").forEach(card => {
         card.addEventListener("click", () => toggleSelectedTicker(card.getAttribute("data-code"), true));
+        bindCardKeyboard(card, () => toggleSelectedTicker(card.getAttribute("data-code"), true));
       });
 
       const usWrap = document.getElementById("us-chains-grid");
@@ -6235,7 +6401,7 @@
               <div class="manage-row-info">
                 <div><strong>${escapeHtml(h.name)}</strong> <span class="obs-code num">(${escapeHtml(h.code)})</span> ${h.isCustomPool ? `<span class="custom-badge">池外新增</span>` : ""}</div>
                 <div style="font-size:12px;color:var(--text-secondary);" class="num">
-                  数量：<strong>${h.shares.toLocaleString()}</strong> · 成本：<strong>${h.cost.toFixed(digits)}</strong> · 赛道：${escapeHtml(SECTOR_LABEL_MAP[h.sector] || h.sector)}
+                  数量：<strong>${Number.isFinite(h.shares) ? h.shares.toLocaleString("zh-CN") : "—"}</strong> · 成本：<strong>${Number.isFinite(h.cost) ? h.cost.toFixed(digits) : "—"}</strong> · 赛道：${escapeHtml(SECTOR_LABEL_MAP[h.sector] || h.sector)}
                 </div>
               </div>
               <div class="manage-row-actions">
@@ -6853,8 +7019,35 @@
       if (!raw) return;
       try {
         const parsed = JSON.parse(raw.trim());
-        if (Array.isArray(parsed.holdings)) state.holdings = parsed.holdings;
-        if (Array.isArray(parsed.snipers)) state.snipers = parsed.snipers;
+        if (!parsed || typeof parsed !== "object") throw new Error("备份内容不是 JSON 对象");
+
+        // 先在临时变量里做类型安全归一化与校验，校验通过才允许落盘，
+        // 避免脏数据写入 localStorage 后把整个渲染链路打崩
+        let nextHoldings = state.holdings;
+        let nextSnipers = state.snipers;
+        let droppedH = 0;
+        let droppedS = 0;
+        if (parsed.holdings !== undefined) {
+          if (!Array.isArray(parsed.holdings)) throw new Error("holdings 字段必须是数组");
+          const r = sanitizeHoldingsList(parsed.holdings);
+          if (r.list.length === 0 && parsed.holdings.length > 0) {
+            throw new Error("备份中的持仓记录全部无效（缺少代码/数量/成本）");
+          }
+          nextHoldings = r.list;
+          droppedH = r.dropped;
+        }
+        if (parsed.snipers !== undefined) {
+          if (!Array.isArray(parsed.snipers)) throw new Error("snipers 字段必须是数组");
+          const r = sanitizeSnipersList(parsed.snipers);
+          if (r.list.length === 0 && parsed.snipers.length > 0) {
+            throw new Error("备份中的狙击记录全部无效（缺少代码）");
+          }
+          nextSnipers = r.list;
+          droppedS = r.dropped;
+        }
+
+        state.holdings = nextHoldings;
+        state.snipers = nextSnipers;
         if (parsed.availableCash !== undefined) state.availableCash = parsed.availableCash;
         saveJSON(STORAGE_KEYS.holdings, state.holdings);
         saveJSON(STORAGE_KEYS.snipers, state.snipers);
@@ -6866,9 +7059,10 @@
         const _ci = document.getElementById("cash-input");
         if (_ci && _ci !== document.activeElement) _ci.value = state.availableCash || "";
         fetchLiveQuotes(false);
-        showToast("✅ 已成功恢复跨设备持仓与狙击池数据");
+        const warnTxt = (droppedH || droppedS) ? `（已自动剔除无效记录：持仓 ${droppedH} 条 / 狙击 ${droppedS} 条）` : "";
+        showToast(`✅ 已成功恢复跨设备持仓与狙击池数据${warnTxt}`);
       } catch (e) {
-        showToast("❌ 备份格式无效，请检查是否完整粘贴");
+        showToast(`❌ 备份格式无效：${e && e.message ? e.message : "请检查是否完整粘贴"}`);
       }
     });
 
@@ -7042,23 +7236,27 @@
     });
 
     // 前台自动盯盘：60s 轮询；页面挂起/切后台立即暂停定时器，回前台自动恢复
+    // 用"代际令牌"防止 in-flight tick 与重启定时器并发时产生双轮询链（旧 timer 泄漏）
+    let autoWatchGen = 0;
     function startAutoQuoteWatch() {
       stopAutoQuoteWatch();
       if (document.visibilityState !== "visible") return; // 后台不启动，等 visibilitychange 恢复
-      // 用递归 setTimeout 代替 setInterval，便于每次触发前做前台门控
+      const myGen = ++autoWatchGen;
       const tick = async () => {
+        if (myGen !== autoWatchGen) return;               // 已被新一轮重启接管，直接放弃
         state.autoQuoteTimer = null;
         if (document.visibilityState !== "visible") return; // 挂起即停，不请求、不弹窗、不积累历史
         try {
           await fetchLiveQuotes(false);
         } catch (e) {}
-        // 行情更新完成后随行情做一次实时评估（纯前端，无外部调用）
+        if (myGen !== autoWatchGen) return;               // await 期间被重启/停止，不再续排
         if (document.visibilityState === "visible" && window.__runAnomalyCheck) window.__runAnomalyCheck();
         if (document.visibilityState === "visible") state.autoQuoteTimer = setTimeout(tick, 60000);
       };
       state.autoQuoteTimer = setTimeout(tick, 60000);
     }
     function stopAutoQuoteWatch() {
+      autoWatchGen += 1;                                   // 令所有在途 tick 失效
       if (state.autoQuoteTimer) {
         clearTimeout(state.autoQuoteTimer);
         state.autoQuoteTimer = null;
@@ -7189,18 +7387,18 @@
         );
       }
 
-      // A 股交易时段：工作日 09:25–11:32、13:00–15:02
+      // A 股交易时段：工作日 09:25–11:32、13:00–15:02（严格北京时间，不依赖本机系统时区）
       function isCNTradingSession(now) {
-        const d = now || new Date();
+        const d = now || getBeijingNow();
         const day = d.getDay();
         if (day === 0 || day === 6) return false;
         const t = d.getHours() * 60 + d.getMinutes();
         return (t >= 9 * 60 + 25 && t <= 11 * 60 + 32) || (t >= 13 * 60 && t <= 15 * 60 + 2);
       }
 
-      // 已交易分钟数 t（北京时间口径）
+      // 已交易分钟数 t（严格北京时间口径）
       function tradedMinutes(now) {
-        const d = now || new Date();
+        const d = now || getBeijingNow();
         const m = d.getHours() * 60 + d.getMinutes();
         const AM = 9 * 60 + 30, AM_END = 11 * 60 + 30, PM = 13 * 60, PM_END = 15 * 60;
         if (m < AM) return 1;
@@ -7358,7 +7556,7 @@
         if (!(price > 0 && prev > 0 && high > 0 && low > 0)) return null;
 
         const is20 = is20cmBoard(item.qt);
-        const t = tradedMinutes(now);
+        const t = tradedMinutes(getBeijingNow());   // 严格北京时间口径，不受本机时区影响
         const phi = phiOf(t);
         const prof = getVolProfile(item.qt);
         const atr = prof.atr14Pct;
@@ -7711,9 +7909,38 @@
       // -----------------------------------------------------------------------
       // 主检测入口：仅第 1 层（实盘持仓 + 狙击池），且必须前台 + 交易时段 + 实时直连
       // -----------------------------------------------------------------------
+      // 行情新鲜度门控：isLive 只代表"直连成功"，不代表"是今天的行情"。
+      // 法定节假日/停牌/收盘后，qt.gtimg.cn 仍会返回上一交易日快照且 isLive=true，
+      // 若不校验行情自带日期，就会在非交易日用静止数据反复触发异动。
+      function isQuoteFreshToday(q) {
+        if (!q || q.isLive !== true) return false;
+        if (q.quoteDate) {
+          const today = getTodayDateStr().replace(/-/g, "");
+          if (q.quoteDate !== today) return false;
+        }
+        return true;
+      }
+
+      // 跨日清理：页面长期挂页时，昨天的异动卡片/滑窗/冷却锁不应残留到今天
+      let lastSessionDate = "";
+      function resetIfNewTradingDay() {
+        const today = getTodayDateStr();
+        if (lastSessionDate === today) return false;
+        if (lastSessionDate !== "") {
+          activeAnomalies.length = 0;
+          priceWindow.clear();
+          cooldownMap.clear();
+          lastShownMap.clear();
+          renderAnomalyPanel();
+        }
+        lastSessionDate = today;
+        return true;
+      }
+
       function runAnomalyCheck() {
         if (document.visibilityState !== "visible") return 0;   // 后台挂起：不检测、不弹窗、不积累
-        if (!isCNTradingSession(new Date())) return 0;          // 非交易时段：防离线误触硬门控
+        resetIfNewTradingDay();
+        if (!isCNTradingSession()) return 0;                    // 非交易时段：防离线误触硬门控
 
         const targets = [];
         (state.holdings || []).forEach(h => {
@@ -7727,7 +7954,7 @@
         const now = new Date();
         targets.forEach(({ item, role }) => {
           const q = QUOTE_CACHE[item.qt] || {};
-          if (q.isLive !== true) return;                        // 必须真实直连，杜绝离线快照误触
+          if (!isQuoteFreshToday(q)) return;                    // 必须真实直连 + 当日行情，杜绝离线/隔日快照误触
           const rec = evaluateTarget(item, role, q, now);
           if (rec && pushAnomaly(rec)) pushed += 1;
         });
@@ -7754,7 +7981,7 @@
         const high = Math.max(price * (level === 2 ? 1.045 : 1.022), Number.isFinite(q.high) ? q.high : 0);
         const low = Math.min(price * (level === 2 ? 0.962 : 0.985), Number.isFinite(q.low) && q.low > 0 ? q.low : Infinity);
         const now = new Date();
-        const t = tradedMinutes(now);
+        const t = tradedMinutes(getBeijingNow());
         const phi = phiOf(t);
         const prof = getVolProfile(qt);
         const aDay = (high - low) / prev;
