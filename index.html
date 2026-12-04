@@ -1555,6 +1555,45 @@
     .anomaly-badge.up { background: var(--up-bg); color: var(--up-red-dark); border: 1px solid var(--up-border); }
     .anomaly-badge.down { background: var(--down-bg); color: var(--down-green-text); border: 1px solid var(--down-border); }
     .anomaly-badge.limit { background: #fff1f2; color: #be123c; border: 1px solid #fda4af; }
+    /* 多维波动率自适应分级：红色重度 / 橙色中度 */
+    .anomaly-badge.red { background: #fff1f2; color: #be123c; border: 1px solid #fda4af; }
+    .anomaly-badge.orange { background: var(--warn-bg); color: #b45309; border: 1px solid var(--warn-border); }
+
+    .anomaly-item.lv-red { border-color: #fda4af; box-shadow: inset 3px 0 0 #e11d48; }
+    .anomaly-item.lv-orange { border-color: var(--warn-border); box-shadow: inset 3px 0 0 #d97706; }
+
+    .anomaly-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    .anomaly-chip {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+    .anomaly-chip.demo { background: var(--accent-bg); color: var(--accent-dark); border-color: var(--accent-border); }
+
+    .anomaly-kv {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 3px 8px;
+      font-size: 11px;
+      color: var(--text-secondary);
+    }
+    .anomaly-kv span b { color: var(--text-primary); font-weight: 700; }
+    .anomaly-kv .up { color: var(--up-red-dark); font-weight: 700; }
+    .anomaly-kv .down { color: var(--down-green-text); font-weight: 700; }
+
+    .anomaly-head-count {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-left: 2px;
+    }
+    .anomaly-panel.collapsed .anomaly-list { display: none; }
+    .anomaly-panel.collapsed { max-height: none; }
 
     .anomaly-meta {
       display: flex;
@@ -1603,6 +1642,7 @@
         left: 12px;
         width: auto;
         max-width: none;
+        margin: 0 auto;
       }
     }
   </style>
@@ -2049,8 +2089,9 @@
   <!-- 持仓/狙击异动悬浮弹窗（纯前端，不锁背景滚动） -->
   <aside class="anomaly-panel" id="anomaly-panel" role="region" aria-live="polite" aria-label="持仓与狙击异动提醒">
     <div class="anomaly-head">
-      <span class="anomaly-head-title">⚡ 异动盯盘</span>
+      <span class="anomaly-head-title">⚡ 异动盯盘<span class="anomaly-head-count" id="anomaly-count"></span></span>
       <div class="anomaly-head-actions">
+        <button type="button" class="anomaly-close" id="anomaly-collapse" aria-expanded="true" aria-controls="anomaly-list" aria-label="折叠或展开异动面板">▾</button>
         <button type="button" class="anomaly-close" id="anomaly-clear-all" aria-label="清空全部异动">🧹</button>
         <button type="button" class="anomaly-close" id="anomaly-close" aria-label="关闭异动面板">×</button>
       </div>
@@ -4558,6 +4599,21 @@
               }
               const entry = QUOTE_CACHE[qt];
 
+              // 零新增请求：顺带挖掘腾讯接口原生 OHLC（A 股/ETF 专属字段，us 开头无此口径）
+              if (!qt.startsWith("us")) {
+                const ohlcPrevClose = parseFloat(p[4]);
+                const ohlcOpen = parseFloat(p[5]);
+                const ohlcHigh = parseFloat(p[33]);
+                const ohlcLow = parseFloat(p[34]);
+                entry.prevClose = Number.isFinite(ohlcPrevClose) ? ohlcPrevClose : null;
+                entry.open = Number.isFinite(ohlcOpen) ? ohlcOpen : null;
+                entry.high = Number.isFinite(ohlcHigh) ? ohlcHigh : null;
+                entry.low = Number.isFinite(ohlcLow) ? ohlcLow : null;
+                entry.amplitudePct = (entry.prevClose > 0 && entry.high > 0 && entry.low > 0)
+                  ? ((entry.high - entry.low) / entry.prevClose) * 100
+                  : null;
+              }
+
               // 若用户新增池外标的时未填名称，自动回填腾讯财经真实中文简称
               if (realName) {
                 entry.name = realName;
@@ -6985,20 +7041,20 @@
       if (window.__runAnomalyCheck) window.__runAnomalyCheck();
     });
 
-    // 前台自动盯盘：60s 轮询，后台自动暂停，回前台自动恢复
+    // 前台自动盯盘：60s 轮询；页面挂起/切后台立即暂停定时器，回前台自动恢复
     function startAutoQuoteWatch() {
       stopAutoQuoteWatch();
-      // 用递归 setTimeout 代替 setInterval，便于在每次触发前做前台门控
-      const tick = () => {
-        if (document.visibilityState !== "visible") {
-          // 后台挂起：不请求、不弹窗，等待回前台后由 visibilitychange 恢复
-          state.autoQuoteTimer = setTimeout(tick, 60000);
-          return;
-        }
-        fetchLiveQuotes(false);
-        // 行情刷新完成后做一次异动检测（纯前端，无外部调用）
-        if (window.__runAnomalyCheck) window.__runAnomalyCheck();
-        state.autoQuoteTimer = setTimeout(tick, 60000);
+      if (document.visibilityState !== "visible") return; // 后台不启动，等 visibilitychange 恢复
+      // 用递归 setTimeout 代替 setInterval，便于每次触发前做前台门控
+      const tick = async () => {
+        state.autoQuoteTimer = null;
+        if (document.visibilityState !== "visible") return; // 挂起即停，不请求、不弹窗、不积累历史
+        try {
+          await fetchLiveQuotes(false);
+        } catch (e) {}
+        // 行情更新完成后随行情做一次实时评估（纯前端，无外部调用）
+        if (document.visibilityState === "visible" && window.__runAnomalyCheck) window.__runAnomalyCheck();
+        if (document.visibilityState === "visible") state.autoQuoteTimer = setTimeout(tick, 60000);
       };
       state.autoQuoteTimer = setTimeout(tick, 60000);
     }
@@ -7008,10 +7064,15 @@
         state.autoQuoteTimer = null;
       }
     }
+    function isAutoWatchOn() {
+      const el = document.getElementById("auto-refresh-quotes");
+      return !!(el && el.checked);
+    }
 
-    document.getElementById("auto-refresh-quotes").addEventListener("change", (e) => {
+    document.getElementById("auto-refresh-quotes").addEventListener("change", async (e) => {
       if (e.target.checked) {
-        fetchLiveQuotes(true);
+        await fetchLiveQuotes(true);
+        if (window.__runAnomalyCheck) window.__runAnomalyCheck();
         startAutoQuoteWatch();
       } else {
         stopAutoQuoteWatch();
@@ -7093,19 +7154,30 @@
     bindCashInput();
 
     // =========================================================================
-    // 13. 持仓/狙击异动悬浮弹窗引擎（纯前端 0 成本，无外部大模型调用，不消耗积分）
+    // 13. 持仓/狙击异动悬浮弹窗引擎（多维波动率自适应 · 纯前端 0 成本，无外部大模型调用，不消耗积分）
+    //     规则 A 时间归一化日内振幅 / 规则 B 冲高回落·深V / 规则 C 30分钟滑窗脉冲 / 规则 D 涨跌停与量化区间
     // =========================================================================
     (function () {
-      const SLIDE_WINDOW_MS = 5 * 60 * 1000; // 5 分钟滑窗
-      const COOLDOWN_MS = 30 * 60 * 1000;    // 30 分钟防刷屏冷却锁
-      const MAX_ITEMS = 5;                    // 最多保留 5 条
+      const WINDOW_MS = 30 * 60 * 1000;        // 规则 C：30 分钟滑窗
+      const COOLDOWN_MS = 30 * 60 * 1000;      // 同标的同级别 30 分钟防刷屏冷却锁
+      const MAX_ITEMS = 5;                     // 最多展示最近 5 条
+      const SPANS_MIN = [5, 10, 15, 20, 25, 30]; // 规则 C 评估的 Δt 跨度（分钟）
+      const SPAN_TOLERANCE_MS = 90 * 1000;     // 采样点对齐容差
 
-      // 仅存内存，不污染 localStorage
-      const priceWindow = new Map();  // qt -> [{ t, price }]
-      const cooldownMap = new Map();  // `${qt}:${type}` -> timestamp
-      const activeAnomalies = [];     // 当前展示的异动列表
+      // 全部仅存内存，绝不写 localStorage
+      const priceWindow = new Map();    // qt -> [{ ts, price }]
+      const cooldownMap = new Map();    // `${qt}:L${level}` -> ts
+      const lastShownMap = new Map();   // qt -> { ts, level, sev }
+      const ampP90Cache = new Map();    // `${qt}|${periodKey}|${n}` -> 历史振幅 90 分位
+      const activeAnomalies = [];       // 当前展示的异动列表
+      let panelDismissed = false;       // 用户手动关闭后，新异动到来前不再强行弹出
 
-      // 涨跌幅制度判断（20cm：sh588 / sz30 / sh688 等；其余主板与 10cm ETF 为 10cm）
+      // -----------------------------------------------------------------------
+      // 基础工具
+      // -----------------------------------------------------------------------
+      function clampNum(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+
+      // 涨跌幅制度判断（20cm：创业板/科创板/北证；其余主板与 ETF 为 10cm）
       function is20cmBoard(qtCode) {
         const c = String(qtCode || "").toLowerCase();
         return (
@@ -7121,189 +7193,315 @@
       function isCNTradingSession(now) {
         const d = now || new Date();
         const day = d.getDay();
-        if (day === 0 || day === 6) return false; // 周末
-        const h = d.getHours();
-        const m = d.getMinutes();
-        const t = h * 60 + m;
+        if (day === 0 || day === 6) return false;
+        const t = d.getHours() * 60 + d.getMinutes();
         return (t >= 9 * 60 + 25 && t <= 11 * 60 + 32) || (t >= 13 * 60 && t <= 15 * 60 + 2);
       }
 
-      // 是否触发离线误触门控：必须真实直连 + A 股交易时段
-      function canDetect() {
-        return document.visibilityState === "visible" && isCNTradingSession();
+      // 已交易分钟数 t（北京时间口径）
+      function tradedMinutes(now) {
+        const d = now || new Date();
+        const m = d.getHours() * 60 + d.getMinutes();
+        const AM = 9 * 60 + 30, AM_END = 11 * 60 + 30, PM = 13 * 60, PM_END = 15 * 60;
+        if (m < AM) return 1;
+        if (m <= AM_END) return clampNum(m - AM, 1, 120);
+        if (m < PM) return 120;                                  // 午休冻结
+        if (m <= PM_END) return 120 + clampNum(m - PM, 0, 120);
+        return 240;
       }
 
-      // 维护 5 分钟滑窗
-      function pushPrice(qt, price) {
-        if (!Number.isFinite(price) || price <= 0) return;
-        const now = Date.now();
-        let arr = priceWindow.get(qt);
-        if (!arr) { arr = []; priceWindow.set(qt, arr); }
-        arr.push({ t: now, price });
-        // 清理 5 分钟外的旧点
-        const cutoff = now - SLIDE_WINDOW_MS;
-        while (arr.length && arr[0].t < cutoff) arr.shift();
-        // 上限保护，防止滑窗无限膨胀
-        if (arr.length > 300) arr.splice(0, arr.length - 300);
+      // 时间缩放因子 φ(t) = sqrt((max(t,15)+20)/260)
+      function phiOf(t) {
+        return Math.sqrt((Math.max(t, 15) + 20) / 260);
       }
 
-      // 计算 5 分钟滑窗内变动幅度（%）
-      function calcWindowPct(qt) {
-        const arr = priceWindow.get(qt);
-        if (!arr || arr.length < 2) return null;
-        const first = arr[0].price;
-        const last = arr[arr.length - 1].price;
-        if (!Number.isFinite(first) || first <= 0) return null;
-        return ((last - first) / first) * 100;
+      function quantileAsc(sorted, p) {
+        if (!Array.isArray(sorted) || sorted.length === 0) return null;
+        const pos = (sorted.length - 1) * p;
+        const lo = Math.floor(pos), hi = Math.ceil(pos);
+        if (lo === hi) return sorted[lo];
+        return sorted[lo] + (sorted[hi] - sorted[lo]) * (pos - lo);
       }
 
-      // 冷却锁：同一标的同一类型 30 分钟内最多 1 次（除非升级为逼近涨跌停或手动刷新）
-      function isCoolingDown(qt, type) {
-        const key = `${qt}:${type}`;
-        const last = cooldownMap.get(key);
-        if (!last) return false;
-        return (Date.now() - last) < COOLDOWN_MS;
-      }
-      function markCooldown(qt, type) {
-        cooldownMap.set(`${qt}:${type}`, Date.now());
+      function fmtSignedPct(decimalOrPct, isDecimal, digits) {
+        const d = typeof digits === "number" ? digits : 2;
+        const v = isDecimal ? decimalOrPct * 100 : decimalOrPct;
+        if (!Number.isFinite(v)) return "--";
+        return `${v > 0 ? "+" : ""}${v.toFixed(d)}%`;
       }
 
-      // 判定异动类型（返回数组，可能同时命中多个）
-      function classifyAnomaly(qt, dayPct, windowPct, limitPct) {
-        const results = [];
-        const absDay = Math.abs(dayPct);
-
-        // 逼近涨停/跌停
-        if (dayPct >= limitPct * 100 * 0.95) results.push({ type: "LIMIT_UP", label: "🔥 逼近涨停", cls: "limit" });
-        else if (dayPct <= -(limitPct * 100 * 0.95)) results.push({ type: "LIMIT_DOWN", label: "🧊 逼近跌停", cls: "limit" });
-
-        // 日内大幅异动
-        const bigMove = limitPct >= 0.20 ? 6.0 : 4.5;
-        if (dayPct >= bigMove) results.push({ type: "BIG_UP", label: `📈 日内大涨 +${dayPct.toFixed(1)}%`, cls: "up" });
-        else if (dayPct <= -bigMove) results.push({ type: "BIG_DOWN", label: `📉 日内大跌 ${dayPct.toFixed(1)}%`, cls: "down" });
-
-        // 短时直线拉升/急杀（5 分钟滑窗）
-        if (windowPct !== null) {
-          const spikeThreshold = limitPct >= 0.20 ? 3.5 : 2.5;
-          if (windowPct >= spikeThreshold) results.push({ type: "SPIKE_UP", label: `🚀 5分钟急拉 +${windowPct.toFixed(1)}%`, cls: "up" });
-          else if (windowPct <= -spikeThreshold) results.push({ type: "SPIKE_DOWN", label: `🔻 急杀 ${windowPct.toFixed(1)}%`, cls: "down" });
-        }
-        return results;
-      }
-
-      // 构造单条异动记录
-      function buildAnomalyRecord(item, role, q, anomaly, dayPct, windowPct) {
-        const limitPct = is20cmBoard(item.qt) ? 0.20 : 0.10;
-        const name = item.name || q.name || item.code;
+      // -----------------------------------------------------------------------
+      // 个体波动特征：复用 state.quantReportMap 的真实 ATR14% / EWMA，缺失时按制度兜底
+      // -----------------------------------------------------------------------
+      function getVolProfile(qt) {
+        const is20 = is20cmBoard(qt);
+        const fbAtr = is20 ? 0.05 : 0.03;
+        const fbEwma = is20 ? 0.032 : 0.02;
+        let atr = null, ewma = null;
+        try {
+          const rep = (state.quantReportMap || {})[qt];
+          const v = rep && rep.quantLevels && rep.quantLevels.indicators && rep.quantLevels.indicators.volatilityAndAtr14;
+          if (v) {
+            if (Number.isFinite(v.atr14Pct) && v.atr14Pct > 0) atr = v.atr14Pct;
+            if (Number.isFinite(v.ewmaDailyVol) && v.ewmaDailyVol > 0) ewma = v.ewmaDailyVol;
+          }
+        } catch (e) {}
         return {
-          id: `${item.qt}:${anomaly.type}:${Date.now()}`,
-          qt: item.qt,
-          code: item.code,
-          name,
-          role,            // "hold" | "snipe"
-          roleLabel: role === "hold" ? "实盘持仓" : "狙击",
-          type: anomaly.type,
-          label: anomaly.label,
-          cls: anomaly.cls,
-          price: q.price,
-          dayPct,
-          windowPct,
-          limitPct,
-          time: new Date(),
-          // 持仓额外信息
-          cost: item.cost,
-          shares: item.shares,
-          sector: item.sector,
-          isEtf: item.isEtf
+          atr14Pct: atr !== null ? atr : fbAtr,
+          ewma: ewma !== null ? ewma : fbEwma,
+          isFallback: atr === null || ewma === null
         };
       }
 
-      // 生成复制问询指令
-      function buildQueryPrompt(rec) {
-        const nowStr = rec.time.toLocaleString("zh-CN", { hour12: false });
-        const sign = rec.dayPct > 0 ? "+" : "";
-        const lines = [];
-        lines.push(`【A股异动归因问询】${nowStr}`);
-        lines.push(`标的：${rec.name}（${rec.code}）`);
-        lines.push(`现价：${rec.price}　日涨跌幅：${sign}${rec.dayPct.toFixed(2)}%`);
-        if (rec.windowPct !== null && rec.windowPct !== undefined) {
-          lines.push(`触发原因：5分钟滑窗瞬时变动 ${rec.windowPct > 0 ? "+" : ""}${rec.windowPct.toFixed(2)}%`);
+      // 当前统计口径下的历史振幅 90 分位 A_P90（取自内存缓存日 K，不新增请求）
+      function getAmpP90(qt) {
+        try {
+          const entry = AStockQuantEngine.KLINE_MEMORY_CACHE.get(`${qt}_640`);
+          if (!entry || !Array.isArray(entry.fullBars) || entry.fullBars.length < 5) return null;
+          const sliced = AStockQuantEngine.sliceKlineByPeriod(entry.fullBars, state.quantPeriod);
+          const amps = (sliced.bars || [])
+            .map(b => b.amplitude)
+            .filter(x => Number.isFinite(x) && x > 0)
+            .sort((a, b) => a - b);
+          if (amps.length < 5) return null;
+          const cacheKey = `${qt}|${sliced.periodKey}|${amps.length}`;
+          if (ampP90Cache.has(cacheKey)) return ampP90Cache.get(cacheKey);
+          const v = quantileAsc(amps, 0.90);
+          ampP90Cache.set(cacheKey, v);
+          return v;
+        } catch (e) {
+          return null;
         }
-        lines.push(`异动类型：${rec.label}`);
-        if (rec.role === "hold") {
-          const pnlPct = Number.isFinite(rec.cost) && rec.cost > 0 ? ((rec.price - rec.cost) / rec.cost) * 100 : null;
-          lines.push(`持仓状态：实盘持仓（成本 ${rec.cost}${pnlPct !== null ? `，当前浮盈亏 ${pnlPct > 0 ? "+" : ""}${pnlPct.toFixed(2)}%` : ""}）`);
-          const secLabel = SECTOR_LABEL_MAP[rec.sector] || rec.sector || "其他";
-          lines.push(`所属赛道：${secLabel}`);
-        } else {
-          lines.push(`持仓状态：空仓狙击中（未持有）`);
-        }
-        lines.push("");
-        lines.push(`请联网检索过去 2 小时内「${rec.name}」及其所属细分赛道的突发消息、资金异动、龙虎榜/大宗交易，并结合 A 股三大祖训（①利好高开/一致杀兑现 ②三冲不破 ③早盘急杀不慌割、尾盘偷袭防诱多）给出：`);
-        lines.push(`1. 本次异动的可能归因（消息面/资金面/情绪面）；`);
-        lines.push(`2. 反方挑刺（防一致杀）；`);
-        lines.push(`3. 即时应对建议（分档挂载 + 硬止损）。`);
-        return lines.join("\n");
       }
 
-      // 渲染悬浮面板
-      function renderAnomalyPanel() {
-        const panel = document.getElementById("anomaly-panel");
-        const listEl = document.getElementById("anomaly-list");
-        if (!panel || !listEl) return;
-
-        if (activeAnomalies.length === 0) {
-          listEl.innerHTML = `<div class="anomaly-empty">暂无持仓/狙击异动，盘中自动盯守中…</div>`;
-          panel.classList.remove("show");
-          return;
+      function getQuantLevels(qt) {
+        try {
+          const rep = (state.quantReportMap || {})[qt];
+          return (rep && rep.quantLevels && rep.quantLevels.levels) || null;
+        } catch (e) {
+          return null;
         }
-        panel.classList.add("show");
+      }
 
-        listEl.innerHTML = activeAnomalies.map(rec => {
-          const sign = rec.dayPct > 0 ? "+" : "";
-          const roleCls = rec.role === "hold" ? "anomaly-role-hold" : "anomaly-role-snipe";
-          return `
-            <div class="anomaly-item" data-id="${escapeHtml(rec.id)}">
-              <div class="anomaly-item-top">
-                <div>
-                  <div class="anomaly-name">${escapeHtml(rec.name)} <span class="anomaly-code">${escapeHtml(rec.code)}</span></div>
-                  <span class="anomaly-role-tag ${roleCls}">${escapeHtml(rec.roleLabel)}</span>
-                </div>
-                <span class="anomaly-badge ${rec.cls}">${escapeHtml(rec.label)}</span>
-              </div>
-              <div class="anomaly-meta">
-                <span>现价 <span class="price">${escapeHtml(String(rec.price))}</span> · 日涨跌 <span class="${rec.dayPct > 0 ? "up" : rec.dayPct < 0 ? "down" : "flat"}">${sign}${rec.dayPct.toFixed(2)}%</span></span>
-                <span class="anomaly-time">${escapeHtml(rec.time.toLocaleTimeString("zh-CN", { hour12: false }))}</span>
-              </div>
-              <div class="anomaly-actions">
-                <button type="button" class="anomaly-btn primary" data-action="copy" data-id="${escapeHtml(rec.id)}">📋 复制异动问询指令</button>
-                <button type="button" class="anomaly-btn" data-action="locate" data-id="${escapeHtml(rec.id)}">🎯 定位标的</button>
-                <button type="button" class="anomaly-btn" data-action="dismiss" data-id="${escapeHtml(rec.id)}">✕</button>
-              </div>
-            </div>
-          `;
-        }).join("");
+      // -----------------------------------------------------------------------
+      // 规则 C：30 分钟滑窗采样与瞬时脉冲
+      // -----------------------------------------------------------------------
+      function pushPriceSample(qt, price, nowTs) {
+        if (!Number.isFinite(price) || price <= 0) return;
+        let arr = priceWindow.get(qt);
+        if (!arr) { arr = []; priceWindow.set(qt, arr); }
+        arr.push({ ts: nowTs, price });
+        const cutoff = nowTs - WINDOW_MS;
+        while (arr.length && arr[0].ts < cutoff) arr.shift();
+        if (arr.length > 600) arr.splice(0, arr.length - 600);
+      }
 
-        // 事件委托绑定
-        listEl.querySelectorAll("button[data-action]").forEach(btn => {
-          btn.addEventListener("click", () => {
-            const id = btn.getAttribute("data-id");
-            const rec = activeAnomalies.find(a => a.id === id);
-            if (!rec) return;
-            const action = btn.getAttribute("data-action");
-            if (action === "copy") {
-              const prompt = buildQueryPrompt(rec);
-              copyTextSafe(prompt).then(ok => {
-                showToast(ok ? "📋 已复制异动问询指令，可直接粘贴给大模型" : "⚠️ 复制失败，请手动复制");
-              });
-            } else if (action === "locate") {
-              toggleSelectedTicker(rec.code, true);
-              showToast(`已定位并联动筛选【${rec.name}】相关情报`);
-            } else if (action === "dismiss") {
-              removeAnomaly(id);
-            }
-          });
+      function evalPulse(qt, prev, atr, ewma, is20, nowTs) {
+        const arr = priceWindow.get(qt);
+        if (!arr || arr.length < 2) return null;
+        const last = arr[arr.length - 1];
+        const minMove = is20 ? 0.030 : 0.020;   // 窗口变动下限
+        let hit = null;
+
+        SPANS_MIN.forEach(span => {
+          const targetTs = nowTs - span * 60000;
+          let ref = null, bestDiff = Infinity;
+          for (let i = 0; i < arr.length; i++) {
+            const d = Math.abs(arr[i].ts - targetTs);
+            if (d < bestDiff) { bestDiff = d; ref = arr[i]; }
+          }
+          if (!ref || bestDiff > SPAN_TOLERANCE_MS) return;
+          const dtMin = (nowTs - ref.ts) / 60000;
+          if (dtMin < 5 || dtMin > 30) return;
+
+          const scale = Math.sqrt(dtMin / 240);
+          const ret = (last.price - ref.price) / prev;
+          let mx = -Infinity, mn = Infinity;
+          for (let i = 0; i < arr.length; i++) {
+            if (arr[i].ts < ref.ts) continue;
+            if (arr[i].price > mx) mx = arr[i].price;
+            if (arr[i].price < mn) mn = arr[i].price;
+          }
+          const winAmp = (mx - mn) / prev;
+          const z = ret / (ewma * scale);
+          const kWin = winAmp / (atr * scale);
+
+          const okZ = Math.abs(z) >= 2.5;
+          const okK = kWin >= 2.2;
+          if (!okZ && !okK) return;
+          if (winAmp < minMove) return;             // 且窗口变动需达到制度下限
+          const score = Math.max(Math.abs(z) / 2.5, kWin / 2.2);
+          if (!hit || score > hit.score) {
+            hit = { score, dtMin, z, kWin, winAmp, ret };
+          }
         });
+
+        if (!hit) return null;
+        const isUp = hit.ret >= 0;
+        return {
+          type: isUp ? "PULSE_UP" : "PULSE_DOWN",
+          level: 1,
+          sev: 3,
+          label: `⚡ 短时${isUp ? "急拉" : "急杀"}（${Math.round(hit.dtMin)}分钟 ${fmtSignedPct(hit.ret, true, 2)}）`,
+          pulse: hit
+        };
+      }
+
+      // -----------------------------------------------------------------------
+      // 主判定：规则 A / B / C / D 聚合为单标的一条记录
+      // -----------------------------------------------------------------------
+      function evaluateTarget(item, role, q, now) {
+        const price = Number.isFinite(q.price) ? q.price : null;
+        const prev = Number.isFinite(q.prevClose) ? q.prevClose : null;
+        const high = Number.isFinite(q.high) ? q.high : null;
+        const low = Number.isFinite(q.low) ? q.low : null;
+        if (!(price > 0 && prev > 0 && high > 0 && low > 0)) return null;
+
+        const is20 = is20cmBoard(item.qt);
+        const t = tradedMinutes(now);
+        const phi = phiOf(t);
+        const prof = getVolProfile(item.qt);
+        const atr = prof.atr14Pct;
+        const nowTs = now.getTime();
+
+        const aDay = (high - low) / prev;                 // 日内振幅（小数）
+        const kAmp = aDay / (atr * phi);                  // 时间归一化波动倍比
+        const ampP90 = getAmpP90(item.qt);
+        const dPeak = (price - high) / prev;              // 日高回撤（≤0）
+        const rTrough = (price - low) / prev;             // 深 V 反抽（≥0）
+        const thetaRev = Math.max(is20 ? 0.038 : 0.025, 1.15 * atr * phi);
+        const dayPct = Number.isFinite(q.pct) ? q.pct : ((price - prev) / prev) * 100;
+
+        const hits = [];
+
+        // 规则 A：时间归一化日内振幅异动
+        const redAmpFloor = is20 ? 0.070 : 0.045;
+        const orangeAmpFloor = is20 ? 0.045 : 0.030;
+        const hitP90 = ampP90 !== null && aDay >= ampP90;
+        if ((kAmp >= 2.0 && aDay >= redAmpFloor) || hitP90) {
+          hits.push({
+            type: "AMP_RED",
+            level: 2,
+            sev: 3,
+            label: hitP90 ? "🔴 重度宽幅（突破历史振幅P90）" : "🔴 重度宽幅异动"
+          });
+        } else if (kAmp >= 1.5 && aDay >= orangeAmpFloor) {
+          hits.push({ type: "AMP_ORANGE", level: 1, sev: 1, label: "🟠 中度宽幅异动" });
+        }
+
+        // 规则 B：方向性冲高回落 / 深 V 反抽
+        if (Math.abs(dPeak) >= thetaRev) {
+          hits.push({ type: "PULLBACK", level: 1, sev: 4, label: "⚠️ 冲高大幅回落" });
+        }
+        if (rTrough >= thetaRev) {
+          hits.push({ type: "DEEPV", level: 1, sev: 4, label: "🚀 盘中深V反抽" });
+        }
+
+        // 规则 C：30 分钟滑窗瞬时脉冲（需先推入本次采样）
+        pushPriceSample(item.qt, price, nowTs);
+        const pulse = evalPulse(item.qt, prev, atr, prof.ewma, is20, nowTs);
+        if (pulse) hits.push(pulse);
+
+        // 规则 D：逼近涨跌停（直接升格红色强警）
+        const limitPct = is20 ? 19.0 : 9.5;
+        if (dayPct >= limitPct) {
+          hits.push({ type: "LIMIT_UP", level: 2, sev: 5, label: "🔥 逼近涨停" });
+        } else if (dayPct <= -limitPct) {
+          hits.push({ type: "LIMIT_DOWN", level: 2, sev: 5, label: "🧊 逼近跌停" });
+        }
+
+        if (hits.length === 0) return null;
+
+        // 规则 D 附加徽章：量化区间触达
+        const levels = getQuantLevels(item.qt);
+        const chips = [];
+        if (levels && levels.highSellImpulse && Number.isFinite(levels.highSellImpulse.lowPrice) && high >= levels.highSellImpulse.lowPrice) {
+          chips.push("🎯 已触及高抛脉冲区");
+        }
+        if (levels && levels.goldenPit && Number.isFinite(levels.goldenPit.highPrice) && low <= levels.goldenPit.highPrice) {
+          chips.push("💎 已触及黄金/钻石坑区");
+        }
+
+        const level = hits.reduce((m, h) => Math.max(m, h.level), 1);
+        const sev = hits.reduce((m, h) => Math.max(m, h.sev), 1);
+        const primary = hits.slice().sort((a, b) => (b.level - a.level) || (b.sev - a.sev))[0];
+
+        return {
+          id: `${item.qt}:${primary.type}:${nowTs}`,
+          qt: item.qt,
+          code: item.code,
+          name: item.name || q.name || item.code,
+          role,
+          roleLabel: role === "hold" ? "实盘持仓" : "狙击",
+          level,                       // 2 = 红 / 1 = 橙
+          sev,
+          type: primary.type,
+          label: primary.label,
+          allLabels: hits.map(h => h.label),
+          chips,
+          isDemo: false,
+          time: now,
+          // 实测指标
+          price,
+          dayPct,
+          open: Number.isFinite(q.open) ? q.open : null,
+          high,
+          low,
+          prevClose: prev,
+          amplitudePct: aDay * 100,
+          aDay,
+          kAmp,
+          ampP90,
+          phi,
+          tradedMin: t,
+          atr14Pct: atr,
+          ewma: prof.ewma,
+          volFallback: prof.isFallback,
+          dPeak,
+          rTrough,
+          thetaRev,
+          pulse: pulse ? pulse.pulse : null,
+          limitPct,
+          is20cm: is20,
+          // 持仓信息
+          cost: item.cost,
+          shares: item.shares,
+          sector: item.sector || "OTHER",
+          isEtf: !!item.isEtf
+        };
+      }
+
+      // -----------------------------------------------------------------------
+      // 冷却锁：同标的同级别 30 分钟最多 1 次；橙色升红色或更严重类型可突破
+      // -----------------------------------------------------------------------
+      function allowPush(qt, level, sev) {
+        const ts = cooldownMap.get(`${qt}:L${level}`);
+        if (!ts || Date.now() - ts >= COOLDOWN_MS) return true;
+        const last = lastShownMap.get(qt);
+        if (last && level > last.level) return true;   // 橙色 → 红色升级
+        if (last && sev > last.sev) return true;       // 更严重异动类型
+        return false;
+      }
+
+      function markShown(qt, level, sev) {
+        const nowTs = Date.now();
+        cooldownMap.set(`${qt}:L${level}`, nowTs);
+        lastShownMap.set(qt, { ts: nowTs, level, sev });
+      }
+
+      function pushAnomaly(rec, opts) {
+        if (!rec) return false;
+        const bypass = !!(opts && opts.bypassCooldown);
+        if (!bypass && !allowPush(rec.qt, rec.level, rec.sev)) return false;
+        if (!bypass) markShown(rec.qt, rec.level, rec.sev);
+
+        const idx = activeAnomalies.findIndex(a => a.qt === rec.qt);
+        if (idx !== -1) activeAnomalies.splice(idx, 1);
+        activeAnomalies.unshift(rec);
+        if (activeAnomalies.length > MAX_ITEMS) activeAnomalies.length = MAX_ITEMS;
+        panelDismissed = false;
+        renderAnomalyPanel();
+        return true;
       }
 
       function removeAnomaly(id) {
@@ -7317,98 +7515,380 @@
         renderAnomalyPanel();
       }
 
-      // 推入一条异动（去重 + 上限裁剪 + 冷却锁判定）
-      function pushAnomaly(rec, opts = {}) {
-        const bypassCooldown = !!opts.bypassCooldown;
-        // 冷却锁：同标的同类型 30 分钟内不重复（除非逼近涨跌停或手动刷新升级）
-        const isLimit = rec.type === "LIMIT_UP" || rec.type === "LIMIT_DOWN";
-        if (!bypassCooldown && !isLimit && isCoolingDown(rec.qt, rec.type)) return;
-        if (!bypassCooldown) markCooldown(rec.qt, rec.type);
-
-        // 去重：同标的同类型已有则更新
-        const existingIdx = activeAnomalies.findIndex(a => a.qt === rec.qt && a.type === rec.type);
-        if (existingIdx !== -1) activeAnomalies.splice(existingIdx, 1);
-        activeAnomalies.unshift(rec);
-        // 裁剪到最近 5 条
-        if (activeAnomalies.length > MAX_ITEMS) activeAnomalies.length = MAX_ITEMS;
-        renderAnomalyPanel();
+      // -----------------------------------------------------------------------
+      // 同赛道联动上下文：BASE_TICKERS 同 sector 中当日 |涨跌幅| 或振幅最大的前 3 只
+      // -----------------------------------------------------------------------
+      function getSectorPeers(item, topN) {
+        const n = typeof topN === "number" ? topN : 3;
+        const sector = item.sector || "OTHER";
+        const pool = (typeof BASE_TICKERS !== "undefined" ? BASE_TICKERS : [])
+          .filter(t => t && t.sector === sector && t.qt !== item.qt && t.market !== "US");
+        return pool.map(t => {
+          const q = (typeof QUOTE_CACHE !== "undefined" && QUOTE_CACHE[t.qt]) || {};
+          const price = Number.isFinite(q.price) ? q.price : (Number.isFinite(t.price) ? t.price : null);
+          const pct = Number.isFinite(q.pct) ? q.pct : (Number.isFinite(t.pct) ? t.pct : null);
+          const amp = Number.isFinite(q.amplitudePct) ? q.amplitudePct : null;
+          const score = Math.max(Number.isFinite(pct) ? Math.abs(pct) : 0, Number.isFinite(amp) ? amp : 0);
+          return { t, price, pct, amp, score, isLive: !!q.isLive };
+        })
+          .filter(x => x.score > 0)
+          .sort((a, b) => b.score - a.score)
+          .slice(0, n);
       }
 
-      // 主检测入口：扫描第 1 层持仓 + 狙击池
-      function runAnomalyCheck(opts = {}) {
-        const bypassCooldown = !!opts.bypassCooldown;
-        if (!canDetect() && !opts.force) return;
-
-        const targets = [];
-        (state.holdings || []).forEach(h => {
-          if (h && h.qt && h.market !== "US") targets.push({ item: h, role: "hold" });
+      // 4 档量化区间触达描述
+      function describeLevelTouch(levels, price, high, low) {
+        if (!levels) return "暂未生成量化区间（可点顶部「重算量化」后再试）";
+        const order = [
+          ["antiMissPullback", "①防踏空回接区"],
+          ["goldenPit", "②定制黄金坑区"],
+          ["diamondPit", "③定制钻石坑区"],
+          ["highSellImpulse", "④高抛脉冲区"]
+        ];
+        const parts = [];
+        order.forEach(([key, name]) => {
+          const lv = levels[key];
+          if (!lv || !Number.isFinite(lv.lowPrice) || !Number.isFinite(lv.highPrice)) return;
+          const inNow = price >= lv.lowPrice && price <= lv.highPrice;
+          const up = high >= lv.lowPrice;
+          const dn = low <= lv.highPrice;
+          let state = "未触及";
+          if (inNow) state = "现价位于区间内";
+          else if (up && dn) state = "日内双向穿越";
+          else if (up) state = "日内上探触及";
+          else if (dn) state = "日内下探触及";
+          parts.push(`${name}[${lv.lowPrice}~${lv.highPrice}] ${state}`);
         });
-        (state.snipers || []).forEach(s => {
-          if (s && s.qt && s.market !== "US") targets.push({ item: s, role: "snipe" });
-        });
+        return parts.length ? parts.join("；") : "暂未生成量化区间";
+      }
 
-        targets.forEach(({ item, role }) => {
-          const q = QUOTE_CACHE[item.qt] || {};
-          // 强制离线门控：必须真实直连（测试入口不经过本函数，直接注入演示数据）
-          if (!opts.force && !q.isLive) return;
-          const price = Number.isFinite(q.price) && q.price > 0 ? q.price : null;
-          const dayPct = Number.isFinite(q.pct) ? q.pct : null;
-          if (price === null || dayPct === null) return;
+      // 赛道集中度（复用组合统计）
+      function getSectorConcentrationText(sector) {
+        try {
+          const st = getPortfolioStats();
+          const mv = (st.sectorMvMap || {})[sector] || 0;
+          const pct = st.totalMv > 0 ? (mv / st.totalMv) * 100 : 0;
+          const label = SECTOR_LABEL_MAP[sector] || sector || "其他";
+          return `${label} 占实盘市值 ${pct.toFixed(1)}%`;
+        } catch (e) {
+          return "集中度暂不可用";
+        }
+      }
 
-          const limitPct = is20cmBoard(item.qt) ? 0.20 : 0.10;
+      // -----------------------------------------------------------------------
+      // 「📋 复制异动问询指令」内容组装
+      // -----------------------------------------------------------------------
+      function buildQueryPrompt(rec) {
+        const nowStr = rec.time.toLocaleString("zh-CN", { hour12: false });
+        const L = [];
+        L.push(`【A股异动归因问询】${nowStr}${rec.isDemo ? "（演示数据，非真实行情）" : ""}`);
+        L.push(`标的：${rec.name}（${rec.code}） · ${rec.roleLabel} · ${rec.is20cm ? "20cm" : "10cm"}制度`);
+        L.push(`异动类型：${rec.allLabels.join(" / ")}`);
+        if (rec.chips && rec.chips.length) L.push(`附加信号：${rec.chips.join("、")}`);
+        L.push("");
+        L.push(`一、实时行情实测`);
+        L.push(`现价：${rec.price}　日涨跌：${fmtSignedPct(rec.dayPct, false, 2)}`);
+        L.push(`今开：${rec.open !== null ? rec.open : "--"}　日高：${rec.high}　日低：${rec.low}　昨收：${rec.prevClose}`);
+        L.push(`日内振幅：${rec.amplitudePct.toFixed(2)}%　波动倍比 K_amp：${rec.kAmp.toFixed(2)}×（ATR14%=${(rec.atr14Pct * 100).toFixed(2)}%，φ(t)=${rec.phi.toFixed(3)}，已交易 ${rec.tradedMin} 分钟）`);
+        if (rec.ampP90 !== null && rec.ampP90 !== undefined) {
+          L.push(`历史振幅 90 分位 A_P90：${(rec.ampP90 * 100).toFixed(2)}%（当前口径）`);
+        }
+        L.push(`日高回撤 D_peak：${fmtSignedPct(rec.dPeak, true, 2)}（动态门槛 θ_rev=${(rec.thetaRev * 100).toFixed(2)}%）`);
+        L.push(`深V反抽 R_trough：${fmtSignedPct(rec.rTrough, true, 2)}`);
+        if (rec.pulse) {
+          L.push(`30分钟滑窗脉冲：Δt=${Math.round(rec.pulse.dtMin)}分钟，Z=${rec.pulse.z.toFixed(2)}，K_win=${rec.pulse.kWin.toFixed(2)}，窗口振幅 ${(rec.pulse.winAmp * 100).toFixed(2)}%，区间变动 ${fmtSignedPct(rec.pulse.ret, true, 2)}`);
+        }
+        L.push("");
+        L.push(`二、量化区间触达（4档）`);
+        L.push(describeLevelTouch(getQuantLevels(rec.qt), rec.price, rec.high, rec.low));
+        L.push("");
+        L.push(`三、我的账户状态`);
+        if (rec.role === "hold") {
+          const cost = Number.isFinite(rec.cost) ? rec.cost : null;
+          const pnl = cost && cost > 0 ? ((rec.price - cost) / cost) * 100 : null;
+          L.push(`实盘持仓：成本 ${cost !== null ? cost : "--"}，${Number.isFinite(rec.shares) ? rec.shares : "--"} 股，当前浮盈亏 ${pnl !== null ? fmtSignedPct(pnl, false, 2) : "--"}`);
+          L.push(`赛道集中度：${getSectorConcentrationText(rec.sector)}`);
+        } else {
+          L.push(`空仓狙击状态：尚未买入（准备介入）`);
+          L.push(`赛道集中度（若介入）：${getSectorConcentrationText(rec.sector)}`);
+        }
+        L.push("");
+        L.push(`四、同赛道联动上下文（当日 |涨跌幅| / 振幅最大的前 3 只）`);
+        const peers = getSectorPeers({ qt: rec.qt, sector: rec.sector }, 3);
+        if (peers.length === 0) {
+          L.push(`（基准池内暂无同赛道可比标的）`);
+        } else {
+          peers.forEach((p, i) => {
+            const ampTxt = p.amp !== null ? `，振幅 ${p.amp.toFixed(2)}%` : "";
+            L.push(`${i + 1}. ${p.t.name}（${p.t.code}）现价 ${p.price !== null ? p.price : "--"}，日涨跌 ${p.pct !== null ? fmtSignedPct(p.pct, false, 2) : "--"}${ampTxt}${p.isLive ? "" : "（快照）"}`);
+          });
+        }
+        L.push("");
+        L.push(`五、请你完成`);
+        L.push(`1. 联网检索过去 2 小时内「${rec.name}」及其所属细分赛道（${SECTOR_LABEL_MAP[rec.sector] || rec.sector || "其他"}）的突发消息、公告、机构研报与板块资金动向（主力净流入、龙虎榜、大宗交易）；`);
+        L.push(`2. 结合上述同赛道联动表现，判断本次异动是个股独立行为还是板块共振；`);
+        L.push(`3. 结合 A 股三大祖训（①利好高开/一致杀兑现 ②三冲不破 ③早盘急杀不慌割、尾盘偷袭防诱多）给出反方挑刺，明确指出我可能看错的地方；`);
+        L.push(`4. 给出即时操作建议：分档挂载价位 + 硬止损位 + 「今天执行 / 观望」的明确二选一。`);
+        return L.join("\n");
+      }
 
-          // 维护滑窗并计算 5 分钟变动
-          pushPrice(item.qt, price);
-          const windowPct = calcWindowPct(item.qt);
+      // -----------------------------------------------------------------------
+      // 渲染悬浮面板
+      // -----------------------------------------------------------------------
+      function renderAnomalyPanel() {
+        const panel = document.getElementById("anomaly-panel");
+        const listEl = document.getElementById("anomaly-list");
+        const countEl = document.getElementById("anomaly-count");
+        if (!panel || !listEl) return;
 
-          const anomalies = classifyAnomaly(item.qt, dayPct, windowPct, limitPct);
-          anomalies.forEach(a => {
-            pushAnomaly(buildAnomalyRecord(item, role, q, a, dayPct, windowPct), { bypassCooldown });
+        if (countEl) countEl.textContent = activeAnomalies.length > 0 ? `（${activeAnomalies.length}）` : "";
+
+        if (activeAnomalies.length === 0) {
+          listEl.innerHTML = `<div class="anomaly-empty">暂无持仓/狙击异动，盘中自动盯守中…</div>`;
+          panel.classList.remove("show");
+          return;
+        }
+        if (!panelDismissed) panel.classList.add("show");
+
+        listEl.innerHTML = activeAnomalies.map(rec => {
+          const roleCls = rec.role === "hold" ? "anomaly-role-hold" : "anomaly-role-snipe";
+          const lvCls = rec.level === 2 ? "red" : "orange";
+          const lvTxt = rec.level === 2 ? "红色强警" : "橙色提醒";
+          const dayCls = rec.dayPct > 0 ? "up" : (rec.dayPct < 0 ? "down" : "");
+          const chipsHtml = (rec.chips || []).map(c => `<span class="anomaly-chip">${escapeHtml(c)}</span>`).join("");
+          const demoChip = rec.isDemo ? `<span class="anomaly-chip demo">🧪 演示数据</span>` : "";
+          const pulseTxt = rec.pulse
+            ? `<span>滑窗脉冲 <b>${Math.round(rec.pulse.dtMin)}′ Z=${rec.pulse.z.toFixed(2)}</b></span>`
+            : "";
+          return `
+            <div class="anomaly-item lv-${lvCls === "red" ? "red" : "orange"}" data-id="${escapeHtml(rec.id)}">
+              <div class="anomaly-item-top">
+                <div>
+                  <div class="anomaly-name">${escapeHtml(rec.name)} <span class="anomaly-code">${escapeHtml(rec.code)}</span></div>
+                  <span class="anomaly-role-tag ${roleCls}">${escapeHtml(rec.roleLabel)}</span>
+                </div>
+                <span class="anomaly-badge ${lvCls}">${lvTxt} · ${escapeHtml(rec.label)}</span>
+              </div>
+              <div class="anomaly-chips">${demoChip}${chipsHtml}</div>
+              <div class="anomaly-kv">
+                <span>现价 <b>${escapeHtml(String(rec.price))}</b></span>
+                <span>日涨跌 <span class="${dayCls}">${fmtSignedPct(rec.dayPct, false, 2)}</span></span>
+                <span>振幅 <b>${rec.amplitudePct.toFixed(2)}%</b> · K<sub>amp</sub> <b>${rec.kAmp.toFixed(2)}×</b></span>
+                <span>日高回撤 <b>${fmtSignedPct(rec.dPeak, true, 2)}</b></span>
+                <span>深V反抽 <b>${fmtSignedPct(rec.rTrough, true, 2)}</b></span>
+                ${pulseTxt}
+                <span>触发 <b>${escapeHtml(rec.time.toLocaleTimeString("zh-CN", { hour12: false }))}</b></span>
+              </div>
+              <div class="anomaly-actions">
+                <button type="button" class="anomaly-btn primary" data-action="copy" data-id="${escapeHtml(rec.id)}">📋 复制异动问询指令</button>
+                <button type="button" class="anomaly-btn" data-action="locate" data-id="${escapeHtml(rec.id)}">🎯 定位标的</button>
+                <button type="button" class="anomaly-btn" data-action="dismiss" data-id="${escapeHtml(rec.id)}" aria-label="移除该条异动">✕</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        listEl.querySelectorAll("button[data-action]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.getAttribute("data-id");
+            const rec = activeAnomalies.find(a => a.id === id);
+            if (!rec) return;
+            const action = btn.getAttribute("data-action");
+            if (action === "copy") {
+              copyTextSafe(buildQueryPrompt(rec)).then(ok => {
+                showToast(ok ? "📋 已复制异动问询指令（含同赛道联动上下文），可直接粘贴给大模型" : "⚠️ 复制失败，请手动复制");
+              });
+            } else if (action === "locate") {
+              try { toggleSelectedTicker(rec.code, true); } catch (e) {}
+              showToast(`已定位并联动筛选【${rec.name}】相关情报`);
+            } else if (action === "dismiss") {
+              removeAnomaly(id);
+            }
           });
         });
       }
 
-      // 测试入口：非交易时段手动预览弹窗样式与复制功能
-      window.testAnomalyAlert = function () {
-        // 用第 1 层首个可得的持仓/狙击标的，或构造一条演示数据
-        const h = (state.holdings || [])[0];
-        const s = (state.snipers || [])[0];
-        const src = h || s;
-        const role = h ? "hold" : "snipe";
-        const q = src ? (QUOTE_CACHE[src.qt] || {}) : {};
-        const demo = {
-          id: `test:${Date.now()}`,
-          qt: src ? src.qt : "sh515880",
-          code: src ? src.code : "SH515880",
-          name: src ? src.name : "通信ETF国泰",
+      // -----------------------------------------------------------------------
+      // 主检测入口：仅第 1 层（实盘持仓 + 狙击池），且必须前台 + 交易时段 + 实时直连
+      // -----------------------------------------------------------------------
+      function runAnomalyCheck() {
+        if (document.visibilityState !== "visible") return 0;   // 后台挂起：不检测、不弹窗、不积累
+        if (!isCNTradingSession(new Date())) return 0;          // 非交易时段：防离线误触硬门控
+
+        const targets = [];
+        (state.holdings || []).forEach(h => {
+          if (h && h.qt && h.market !== "US" && !String(h.qt).startsWith("us")) targets.push({ item: h, role: "hold" });
+        });
+        (state.snipers || []).forEach(s => {
+          if (s && s.qt && s.market !== "US" && !String(s.qt).startsWith("us")) targets.push({ item: s, role: "snipe" });
+        });
+
+        let pushed = 0;
+        const now = new Date();
+        targets.forEach(({ item, role }) => {
+          const q = QUOTE_CACHE[item.qt] || {};
+          if (q.isLive !== true) return;                        // 必须真实直连，杜绝离线快照误触
+          const rec = evaluateTarget(item, role, q, now);
+          if (rec && pushAnomaly(rec)) pushed += 1;
+        });
+        return pushed;
+      }
+
+      // -----------------------------------------------------------------------
+      // 测试入口：非交易时段预览红/橙分级弹窗与带同赛道上下文的复制指令
+      //   window.testAnomalyAlert()            → 同时注入红 + 橙各一条
+      //   window.testAnomalyAlert("red")       → 仅红色
+      //   window.testAnomalyAlert("orange")    → 仅橙色
+      //   window.testAnomalyAlert({ qt, level }) → 指定标的
+      // -----------------------------------------------------------------------
+      function buildDemoRecord(src, role, level, qtOverride) {
+        const item = src || {
+          code: "SH515880", qt: "sh515880", name: "通信ETF国泰",
+          market: "CN", isEtf: true, sector: "OPTICS", cost: 0.809, shares: 10000
+        };
+        const qt = qtOverride || item.qt;
+        const q = QUOTE_CACHE[qt] || {};
+        const is20 = is20cmBoard(qt);
+        const prev = Number.isFinite(q.prevClose) && q.prevClose > 0 ? q.prevClose : (Number.isFinite(q.price) && q.price > 0 ? q.price / 1.04 : 10);
+        const price = Number.isFinite(q.price) && q.price > 0 ? q.price : prev * (level === 2 ? 1.062 : 1.031);
+        const high = Math.max(price * (level === 2 ? 1.045 : 1.022), Number.isFinite(q.high) ? q.high : 0);
+        const low = Math.min(price * (level === 2 ? 0.962 : 0.985), Number.isFinite(q.low) && q.low > 0 ? q.low : Infinity);
+        const now = new Date();
+        const t = tradedMinutes(now);
+        const phi = phiOf(t);
+        const prof = getVolProfile(qt);
+        const aDay = (high - low) / prev;
+        const kAmp = aDay / (prof.atr14Pct * phi);
+        const dPeak = (price - high) / prev;
+        const rTrough = (price - low) / prev;
+        const thetaRev = Math.max(is20 ? 0.038 : 0.025, 1.15 * prof.atr14Pct * phi);
+        const dayPct = ((price - prev) / prev) * 100;
+        const labels = level === 2
+          ? ["🔴 重度宽幅（突破历史振幅P90）", "⚠️ 冲高大幅回落"]
+          : ["🟠 中度宽幅异动", "⚡ 短时急拉（15分钟 +2.35%）"];
+        const levels = getQuantLevels(qt);
+        const chips = [];
+        if (levels && levels.highSellImpulse && Number.isFinite(levels.highSellImpulse.lowPrice) && high >= levels.highSellImpulse.lowPrice) {
+          chips.push("🎯 已触及高抛脉冲区");
+        }
+        if (levels && levels.goldenPit && Number.isFinite(levels.goldenPit.highPrice) && low <= levels.goldenPit.highPrice) {
+          chips.push("💎 已触及黄金/钻石坑区");
+        }
+        return {
+          id: `demo:${qt}:${level}:${Date.now()}`,
+          qt,
+          code: item.code || qt.toUpperCase(),
+          name: item.name || q.name || qt,
           role,
           roleLabel: role === "hold" ? "实盘持仓" : "狙击",
-          type: "SPIKE_UP",
-          label: "🚀 5分钟急拉 +3.8%",
-          cls: "up",
-          price: Number.isFinite(q.price) && q.price > 0 ? q.price : 3.88,
-          dayPct: 4.2,
-          windowPct: 3.8,
-          limitPct: src && is20cmBoard(src.qt) ? 0.20 : 0.10,
-          time: new Date(),
-          cost: (h && h.cost) || null,
-          shares: (h && h.shares) || null,
-          sector: (src && src.sector) || "OPTICS",
-          isEtf: (src && src.isEtf) || false
+          level,
+          sev: level === 2 ? 3 : 1,
+          type: level === 2 ? "AMP_RED" : "AMP_ORANGE",
+          label: labels[0],
+          allLabels: labels,
+          chips,
+          isDemo: true,
+          time: now,
+          price: Number(price.toFixed(is20 || item.isEtf ? 3 : 2)),
+          dayPct,
+          open: Number.isFinite(q.open) ? q.open : prev,
+          high: Number(high.toFixed(3)),
+          low: Number(low.toFixed(3)),
+          prevClose: Number(prev.toFixed(3)),
+          amplitudePct: aDay * 100,
+          aDay,
+          kAmp,
+          ampP90: getAmpP90(qt),
+          phi,
+          tradedMin: t,
+          atr14Pct: prof.atr14Pct,
+          ewma: prof.ewma,
+          volFallback: prof.isFallback,
+          dPeak,
+          rTrough,
+          thetaRev,
+          pulse: level === 2 ? null : { dtMin: 15, z: 2.86, kWin: 2.41, winAmp: 0.0235, ret: 0.0235 },
+          limitPct: is20 ? 19.0 : 9.5,
+          is20cm: is20,
+          cost: item.cost,
+          shares: item.shares,
+          sector: item.sector || "OTHER",
+          isEtf: !!item.isEtf
         };
-        pushAnomaly(demo, { bypassCooldown: true });
-        showToast("🧪 已注入一条测试异动，可预览弹窗与复制功能");
-        return "测试异动已注入（非真实行情，仅用于预览 UI 与复制内容）";
+      }
+
+      window.testAnomalyAlert = function (opt) {
+        let levels = [2, 1];
+        let qtOverride = null;
+        if (typeof opt === "string") {
+          const lv = opt.toLowerCase();
+          levels = lv === "red" ? [2] : (lv === "orange" ? [1] : [2, 1]);
+        } else if (opt && typeof opt === "object") {
+          if (opt.qt) qtOverride = opt.qt;
+          if (opt.level === 2 || opt.level === "red") levels = [2];
+          else if (opt.level === 1 || opt.level === "orange") levels = [1];
+        }
+        // 指定单标的时只注入一条（同 qt 会去重覆盖）
+        if (qtOverride && levels.length > 1) levels = [levels[0]];
+
+        // 演示槽位：优先取真实第 1 层标的，保证红/橙两条落在不同 qt 上，不会互相覆盖
+        const pool = [];
+        (state.holdings || []).forEach(h => {
+          if (h && h.qt && h.market !== "US" && !String(h.qt).startsWith("us")) pool.push({ item: h, role: "hold" });
+        });
+        (state.snipers || []).forEach(s => {
+          if (s && s.qt && s.market !== "US" && !String(s.qt).startsWith("us")) pool.push({ item: s, role: "snipe" });
+        });
+        (typeof BASE_TICKERS !== "undefined" ? BASE_TICKERS : []).forEach(t => {
+          if (pool.length >= 2) return;
+          if (t && t.qt && t.market !== "US" && !pool.some(p => p.item.qt === t.qt)) pool.push({ item: t, role: "snipe" });
+        });
+        if (pool.length === 0) pool.push({ item: null, role: "snipe" });
+
+        let n = 0;
+        levels.forEach((lv, i) => {
+          const slot = qtOverride ? pool[0] : pool[Math.min(i, pool.length - 1)];
+          if (pushAnomaly(buildDemoRecord(slot.item, slot.role, lv, qtOverride), { bypassCooldown: true })) n += 1;
+        });
+        showToast(`🧪 已注入 ${n} 条演示异动（红/橙分级），可点「📋 复制异动问询指令」验证同赛道上下文`);
+        return `已注入 ${n} 条演示异动（level: ${levels.map(l => (l === 2 ? "红" : "橙")).join("+")}）；非真实行情，仅用于预览 UI 与复制内容`;
       };
 
-      // 面板关闭/清空按钮
-      document.getElementById("anomaly-close").addEventListener("click", () => {
-        document.getElementById("anomaly-panel").classList.remove("show");
-      });
-      document.getElementById("anomaly-clear-all").addEventListener("click", clearAllAnomalies);
+      // 面板按钮绑定
+      const closeBtn = document.getElementById("anomaly-close");
+      const clearBtn = document.getElementById("anomaly-clear-all");
+      const collapseBtn = document.getElementById("anomaly-collapse");
+      if (closeBtn) {
+        closeBtn.addEventListener("click", () => {
+          panelDismissed = true;
+          document.getElementById("anomaly-panel").classList.remove("show");
+        });
+      }
+      if (clearBtn) clearBtn.addEventListener("click", clearAllAnomalies);
+      if (collapseBtn) {
+        collapseBtn.addEventListener("click", () => {
+          const panel = document.getElementById("anomaly-panel");
+          const collapsed = panel.classList.toggle("collapsed");
+          collapseBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+          collapseBtn.textContent = collapsed ? "▸" : "▾";
+        });
+      }
 
       // 暴露给自动盯盘 tick 与手动刷新调用
       window.__runAnomalyCheck = runAnomalyCheck;
+      window.__anomalyDebug = {
+        priceWindow,
+        cooldownMap,
+        lastShownMap,
+        activeAnomalies,
+        isCNTradingSession,
+        tradedMinutes,
+        phiOf,
+        getVolProfile,
+        getAmpP90,
+        getSectorPeers,
+        buildQueryPrompt
+      };
     })();
 
     window.addEventListener("load", () => {
@@ -7421,14 +7901,17 @@
         if (document.visibilityState === "visible") loadCloudIntel(false);
       }, 300000);
 
-      // 上班切回标签页时自动同步云端情报与实时股价（防 3 分钟内重复请求）
+      // 页面挂起/切后台：立即暂停自动轮询定时器；回前台自动恢复并随行情做实时评估
       document.addEventListener("visibilitychange", async () => {
-        if (document.visibilityState !== "visible") return;
+        if (document.visibilityState !== "visible") {
+          stopAutoQuoteWatch();
+          return;
+        }
+        if (isAutoWatchOn()) startAutoQuoteWatch();
         if (Date.now() - state.lastCloudCheck > 180000) {
           loadCloudIntel(false);
           await fetchLiveQuotes(false);
         }
-        // 回前台后做一次实时异动校验（若距上次检查超 3 分钟）
         if (window.__runAnomalyCheck) window.__runAnomalyCheck();
       });
 
