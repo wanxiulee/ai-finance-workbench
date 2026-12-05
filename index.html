@@ -1343,6 +1343,77 @@
       border: 1px dashed #f59e0b;
     }
 
+    /* 实盘流水联动：反T待接回 / 正T可T出 高亮行 */
+    .t-strat-row.t-linked {
+      background: #fff7ed;
+      border: 1px solid #fdba74;
+      color: #9a3412;
+      font-weight: 600;
+    }
+    .t-strat-row.t-linked.fwd {
+      background: #ecfdf5;
+      border: 1px solid #6ee7b7;
+      color: #065f46;
+    }
+    .t-strat-row.t-blocked {
+      background: #f8fafc;
+      border: 1px dashed var(--border-card);
+      color: var(--text-secondary);
+    }
+    .t-link-btn {
+      font-family: inherit; font-size: 10.8px; font-weight: 700; padding: 2px 8px;
+      border-radius: 999px; border: 1px solid var(--accent-border);
+      background: #ffffff; color: var(--accent); cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .t-link-btn:hover { background: var(--accent-bg); border-color: var(--accent); color: var(--accent-dark); }
+    .t-link-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+    /* 持仓卡底部「最近实操」轻量条 */
+    .last-trade-line {
+      margin-top: 6px; padding: 4px 8px; border-radius: 6px;
+      background: #f8fafc; border: 1px dashed var(--border-card);
+      font-size: 10.8px; color: var(--text-secondary);
+    }
+    .last-trade-line strong { color: var(--text-body); }
+
+    /* 实盘成交确认弹窗（原生 <dialog>） */
+    dialog.trade-dialog {
+      border: 1px solid var(--border-card); border-radius: 12px; padding: 0;
+      max-width: 440px; width: calc(100vw - 32px); color: var(--text-body);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.28);
+    }
+    dialog.trade-dialog::backdrop { background: rgba(15, 23, 42, 0.45); }
+    .trade-dialog-head {
+      padding: 12px 16px; border-bottom: 1px solid var(--border-light);
+      font-size: 14px; font-weight: 700; color: var(--accent);
+    }
+    .trade-dialog-body {
+      padding: 12px 16px; font-size: 12.6px; line-height: 1.7;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .trade-dialog-foot {
+      padding: 10px 16px; border-top: 1px solid var(--border-light);
+      display: flex; justify-content: flex-end; gap: 8px; background: var(--bg-subtle);
+    }
+
+    /* 实盘成交流水面板 */
+    .trade-log-row {
+      background: #ffffff; border: 1px solid var(--border-card); border-radius: 8px;
+      padding: 8px 12px; display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 8px; font-size: 12.2px;
+    }
+    .trade-log-row.is-latest { border-color: var(--accent-border); background: #f5f9ff; }
+    .trade-log-meta { display: flex; flex-direction: column; gap: 2px; }
+    .trade-log-side.buy { color: #c0392b; font-weight: 700; }
+    .trade-log-side.sell { color: #13733c; font-weight: 700; }
+    .trade-log-summary {
+      display: flex; flex-wrap: wrap; gap: 10px; font-size: 11.6px;
+      color: var(--text-secondary); padding: 6px 10px; border-radius: 7px; background: var(--bg-subtle);
+    }
+    .checkbox-row { display: flex; align-items: center; gap: 6px; font-size: 12.2px; color: var(--text-body); }
+    .checkbox-row input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; }
+
     /* 区间上/中/下沿快捷切换条 */
     .edge-switch-bar {
       display: flex;
@@ -1868,6 +1939,7 @@
         <div class="manage-tabs">
           <button type="button" class="m-tab active" data-mtab="HOLDINGS" id="mtab-holdings">💼 实盘持仓管理</button>
           <button type="button" class="m-tab" data-mtab="SNIPERS" id="mtab-snipers">🎯 准备介入·狙击池管理</button>
+          <button type="button" class="m-tab" data-mtab="TRADELOG" id="mtab-tradelog">📒 实盘成交流水</button>
         </div>
 
         <!-- 实盘持仓面板 -->
@@ -1966,6 +2038,60 @@
           <div class="field-label">当前准备介入·狙击池列表</div>
           <div class="manage-list" id="snipers-manage-list"></div>
         </div>
+
+        <!-- 实盘成交流水面板 -->
+        <div id="panel-tradelog" style="display:none;flex-direction:column;gap:10px;">
+          <div class="info-banner">
+            <strong>按日实盘成交记账：</strong>每笔成交精确到北京时间 <code>YYYY-MM-DD</code>，默认同步更新持仓与可用现金。补记前几天的历史单时，可勾选「仅补录流水，不改动当前持仓」。
+          </div>
+
+          <div class="manage-form-box">
+            <div style="font-size:12.5px;font-weight:700;color:var(--accent);">➕ 手动补录成交</div>
+            <div class="calc-row">
+              <div class="field-group">
+                <label class="field-label" for="tl-date-input">成交日期（北京时间）*</label>
+                <input type="date" class="input-sm num" id="tl-date-input">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="tl-code-input">证券代码 *</label>
+                <input type="text" class="input-sm num" id="tl-code-input" list="tl-code-datalist" placeholder="如 515880 或 SH515880">
+                <datalist id="tl-code-datalist"></datalist>
+              </div>
+            </div>
+            <div class="calc-row">
+              <div class="field-group">
+                <label class="field-label" for="tl-side-select">买卖方向 *</label>
+                <select class="filter-select" id="tl-side-select" style="width:100%;min-height:32px;">
+                  <option value="BUY">🟢 买入</option>
+                  <option value="SELL">🔴 卖出</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="tl-price-input">成交价（元）*</label>
+                <input type="number" step="0.001" min="0.001" class="input-sm num" id="tl-price-input" placeholder="如 0.462">
+              </div>
+              <div class="field-group">
+                <label class="field-label" for="tl-shares-input">成交数量（份/股）*</label>
+                <input type="number" step="100" min="1" class="input-sm num" id="tl-shares-input" placeholder="如 10000">
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="tl-note-input">备注（可选）</label>
+              <input type="text" class="input-sm" id="tl-note-input" placeholder="如：反T高抛 / 黄金坑低吸">
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <label class="checkbox-row" for="tl-logonly-check">
+                <input type="checkbox" id="tl-logonly-check">
+                <span>仅补录流水，不改动当前持仓（补记历史单用）</span>
+              </label>
+              <button type="button" class="btn btn-primary" id="btn-add-trade-log">✅ 入账</button>
+            </div>
+          </div>
+
+          <div class="trade-log-summary" id="trade-log-summary"></div>
+          <div class="field-label">成交流水（按日期倒序）</div>
+          <div class="manage-list" id="trade-log-list"></div>
+        </div>
       </div>
       <div class="modal-foot">
         <div style="display:flex;gap:7px;flex-wrap:wrap;">
@@ -1976,6 +2102,20 @@
       </div>
     </div>
   </div>
+
+  <!-- =========================================================================
+       弹窗：实盘成交入账确认（原生 <dialog>，自带 Esc 关闭与焦点陷阱）
+       ========================================================================= -->
+  <dialog class="trade-dialog" id="trade-confirm-dialog" aria-labelledby="trade-confirm-title">
+    <form method="dialog">
+      <div class="trade-dialog-head" id="trade-confirm-title">✅ 确认记为实盘成交</div>
+      <div class="trade-dialog-body num" id="trade-confirm-body"></div>
+      <div class="trade-dialog-foot">
+        <button type="submit" class="btn" value="cancel">取消</button>
+        <button type="submit" class="btn btn-primary" value="ok" id="btn-trade-confirm-ok">确认入账并更新持仓</button>
+      </div>
+    </form>
+  </dialog>
 
   <!-- =========================================================================
        弹窗 2：导入今日情报（支持复制给 Gem 的 JSON 指令 + 粘贴热更新）
@@ -2132,6 +2272,10 @@
       } catch (e) {}
     }
 
+    // 独立键：按日实盘成交流水（严禁并入 STORAGE_KEYS，保持既有键名/结构 100% 不变）
+    const TRADE_LOG_KEY = "ai_wb_v48_trade_log";
+    const TRADE_LOG_MAX = 100;
+
     // 启动时自动从 v45 / v43 迁移一次旧设置与 API Key
     (function migrateLegacyStorage() {
       try {
@@ -2203,6 +2347,11 @@
     function getTodayDateStr() {
       const d = getBeijingNow();
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
+
+    // 实盘成交流水统一使用的「北京时间今日」别名（YYYY-MM-DD）
+    function getBeijingTodayStr() {
+      return getTodayDateStr();
     }
 
     let toastTimer = null;
@@ -2592,6 +2741,613 @@
       return { list: [...map.values()], dropped };
     }
 
+    // -------------------------------------------------------------------------
+    // 按日实盘成交记账 · 自动更新持仓与现金 · 正T/反T 动态联动
+    // 独立 localStorage 键 ai_wb_v48_trade_log，绝不改动 STORAGE_KEYS 既有键名与结构
+    // -------------------------------------------------------------------------
+    const TRADE_FEE_MODEL = {
+      commissionRate: 0.00025,   // 万2.5 佣金（买卖双边）
+      commissionMinAbs: 5,       // 单笔佣金最低 5 元
+      stampDutySellRate: 0.0005  // 卖出印花税 0.05%（仅个股；ETF 免征）
+    };
+
+    // 单笔成交费用估算：佣金（最低 5 元）+ 个股卖出印花税
+    function estimateTradeFee(side, isEtf, grossAmount) {
+      const amt = Number.isFinite(grossAmount) && grossAmount > 0 ? grossAmount : 0;
+      const commission = Math.max(TRADE_FEE_MODEL.commissionMinAbs, amt * TRADE_FEE_MODEL.commissionRate);
+      const stamp = (!isEtf && side === "SELL") ? amt * TRADE_FEE_MODEL.stampDutySellRate : 0;
+      return Math.round((commission + stamp) * 100) / 100;
+    }
+
+    function sanitizeTradeRecord(raw) {
+      if (!raw || typeof raw !== "object") return null;
+      const code = String(raw.code || "").trim().toUpperCase();
+      const qt = String(raw.qt || "").trim().toLowerCase();
+      const date = String(raw.date || "").trim();
+      if (!code || !qt) return null;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
+      const side = raw.side === "SELL" ? "SELL" : (raw.side === "BUY" ? "BUY" : null);
+      if (!side) return null;
+      const price = toFiniteNumber(raw.price);
+      const shares = toFiniteNumber(raw.shares);
+      if (price === null || price <= 0) return null;
+      if (shares === null || shares <= 0) return null;
+      const fee = toFiniteNumber(raw.fee);
+      const rec = {
+        id: String(raw.id || "").trim() || `TL_${date}_${code}_${side}_${Date.now()}`,
+        date,
+        code,
+        qt,
+        name: String(raw.name || `标的 ${code}`),
+        isEtf: !!raw.isEtf,
+        sector: raw.sector || "OTHER",
+        side,
+        price,
+        shares,
+        fee: fee === null || fee < 0 ? 0 : fee,
+        note: typeof raw.note === "string" ? raw.note : ""
+      };
+      if (raw.snapshotBefore && typeof raw.snapshotBefore === "object") {
+        rec.snapshotBefore = raw.snapshotBefore;
+      }
+      return rec;
+    }
+
+    // 归一化流水：仅最近一次入账（数组第 0 条）保留成交前快照，用于无损撤销
+    function sanitizeTradeLog(arr) {
+      const kept = [];
+      let dropped = 0;
+      (Array.isArray(arr) ? arr : []).forEach(r => {
+        const rec = sanitizeTradeRecord(r);
+        if (rec) kept.push(rec); else dropped += 1;
+      });
+      kept.forEach((r, idx) => { if (idx !== 0) delete r.snapshotBefore; });
+      return { list: kept.slice(0, TRADE_LOG_MAX), dropped };
+    }
+
+    function persistTradeLog() {
+      const list = (state.tradeLog || []).slice(0, TRADE_LOG_MAX);
+      list.forEach((r, idx) => { if (idx !== 0 && r.snapshotBefore) delete r.snapshotBefore; });
+      state.tradeLog = list;
+      saveJSON(TRADE_LOG_KEY, list);
+    }
+
+    function getValidCash() {
+      const n = parseFloat(state.availableCash);
+      return Number.isFinite(n) && n >= 0 ? n : null;
+    }
+
+    function syncCashInputDisplay() {
+      const ci = document.getElementById("cash-input");
+      if (ci && ci !== document.activeElement) ci.value = state.availableCash == null ? "" : state.availableCash;
+    }
+
+    function takePortfolioSnapshot() {
+      return {
+        holdings: JSON.parse(JSON.stringify(state.holdings || [])),
+        snipers: JSON.parse(JSON.stringify(state.snipers || [])),
+        availableCash: state.availableCash
+      };
+    }
+
+    function restorePortfolioSnapshot(snap) {
+      if (!snap || typeof snap !== "object") return false;
+      state.holdings = sanitizeHoldingsList(snap.holdings).list;
+      state.snipers = sanitizeSnipersList(snap.snipers).list;
+      state.availableCash = snap.availableCash == null ? "" : snap.availableCash;
+      saveJSON(STORAGE_KEYS.holdings, state.holdings);
+      saveJSON(STORAGE_KEYS.snipers, state.snipers);
+      saveJSON(STORAGE_KEYS.cash, state.availableCash);
+      syncCashInputDisplay();
+      ensureQuoteSlots();
+      return true;
+    }
+
+    // 反T接回含费保本线：接回后总支出不超过卖出净所得（仅计买入佣金）
+    function solveBreakevenBuyPrice(netProceeds, shares) {
+      if (!(shares > 0) || !(netProceeds > 0)) return null;
+      let p = netProceeds / shares;
+      for (let i = 0; i < 12; i++) {
+        const amt = p * shares;
+        const fee = Math.max(TRADE_FEE_MODEL.commissionMinAbs, amt * TRADE_FEE_MODEL.commissionRate);
+        p = (netProceeds - fee) / shares;
+      }
+      return p > 0 ? p : null;
+    }
+
+    // 正T卖出含费净盈底线：卖出净所得不低于买入含费总支出（卖出佣金 + 个股印花税）
+    function solveBreakevenSellPrice(grossCost, shares, isEtf) {
+      if (!(shares > 0) || !(grossCost > 0)) return null;
+      let p = grossCost / shares;
+      for (let i = 0; i < 12; i++) {
+        const amt = p * shares;
+        const fee = Math.max(TRADE_FEE_MODEL.commissionMinAbs, amt * TRADE_FEE_MODEL.commissionRate)
+          + (isEtf ? 0 : amt * TRADE_FEE_MODEL.stampDutySellRate);
+        p = (grossCost + fee) / shares;
+      }
+      return p > 0 ? p : null;
+    }
+
+    // 「最近 2 个交易日」窗口：今天 + 流水里最近的一个历史成交日
+    function getRecentTradeWindowDates() {
+      const today = getBeijingTodayStr();
+      const set = new Set([today]);
+      let prev = "";
+      (state.tradeLog || []).forEach(r => {
+        if (r && r.date && r.date < today && r.date > prev) prev = r.date;
+      });
+      if (prev) set.add(prev);
+      return set;
+    }
+
+    // A 股 T+1 昨仓与正T/反T 联动状态
+    function getHoldingTradeState(code) {
+      const today = getBeijingTodayStr();
+      const h = (state.holdings || []).find(x => x.code === code);
+      const shares = h && Number.isFinite(h.shares) ? h.shares : 0;
+      const isEtf = h ? !!h.isEtf : true;
+      const windowDates = getRecentTradeWindowDates();
+
+      let todayBought = 0, todayBuyAmt = 0, todayBuyFee = 0;
+      let todaySold = 0;
+      let winSold = 0, winSoldAmt = 0, winSoldFee = 0, winBought = 0;
+
+      (state.tradeLog || []).forEach(r => {
+        if (!r || r.code !== code) return;
+        if (r.date === today) {
+          if (r.side === "BUY") {
+            todayBought += r.shares;
+            todayBuyAmt += r.shares * r.price;
+            todayBuyFee += r.fee || 0;
+          } else {
+            todaySold += r.shares;
+          }
+        }
+        if (windowDates.has(r.date)) {
+          if (r.side === "SELL") {
+            winSold += r.shares;
+            winSoldAmt += r.shares * r.price;
+            winSoldFee += r.fee || 0;
+          } else {
+            winBought += r.shares;
+          }
+        }
+      });
+
+      const sellableToday = Math.max(0, shares - todayBought);
+      const openRevTShares = Math.max(0, winSold - winBought);
+      const avgSellPrice = winSold > 0 ? winSoldAmt / winSold : 0;
+      const avgBuyPrice = todayBought > 0 ? todayBuyAmt / todayBought : 0;
+      const canTOut = Math.max(0, Math.min(todayBought, sellableToday));
+
+      let breakevenRebuy = null;
+      if (openRevTShares > 0 && avgSellPrice > 0) {
+        const feeShare = winSold > 0 ? winSoldFee * (openRevTShares / winSold) : 0;
+        breakevenRebuy = solveBreakevenBuyPrice(openRevTShares * avgSellPrice - feeShare, openRevTShares);
+      }
+      let breakevenSell = null;
+      if (todayBought > 0 && canTOut > 0 && avgBuyPrice > 0) {
+        const feeShare = todayBought > 0 ? todayBuyFee * (canTOut / todayBought) : 0;
+        breakevenSell = solveBreakevenSellPrice(canTOut * avgBuyPrice + feeShare, canTOut, isEtf);
+      }
+
+      return {
+        today, shares, isEtf,
+        todayBought, todaySold, sellableToday,
+        openRevTShares, avgSellPrice,
+        avgBuyPrice, canTOut,
+        breakevenRebuy, breakevenSell
+      };
+    }
+
+    // 试算一笔成交对持仓 / 狙击池 / 现金的影响（纯函数，不落盘）
+    function planTradeApplication(rec) {
+      const res = {
+        ok: false, error: "",
+        nextHoldings: null, nextSnipers: null, nextCash: null,
+        cashDelta: 0, cashInsufficient: false,
+        newShares: 0, newCost: 0,
+        removedFromSnipers: false, cleared: false
+      };
+      if (!rec) { res.error = "成交记录无效"; return res; }
+
+      const holdings = (state.holdings || []).map(x => ({ ...x }));
+      const snipers = (state.snipers || []).map(x => ({ ...x }));
+      const gross = rec.price * rec.shares;
+      const fee = Number.isFinite(rec.fee) && rec.fee > 0 ? rec.fee : 0;
+      const cash = getValidCash();
+      const today = getBeijingTodayStr();
+      const idx = holdings.findIndex(x => x.code === rec.code);
+
+      if (rec.side === "BUY") {
+        const totalCost = gross + fee;
+        if (idx !== -1) {
+          const h = holdings[idx];
+          const newShares = h.shares + rec.shares;
+          const newCost = (h.shares * h.cost + totalCost) / newShares;
+          holdings[idx] = { ...h, shares: newShares, cost: Number(newCost.toFixed(6)) };
+          res.newShares = newShares;
+          res.newCost = holdings[idx].cost;
+        } else {
+          const sIdx = snipers.findIndex(x => x.code === rec.code);
+          const base = sIdx !== -1 ? snipers[sIdx] : null;
+          const newRec = {
+            code: rec.code,
+            qt: rec.qt,
+            name: rec.name,
+            market: (base && base.market) || (rec.qt.startsWith("us") ? "US" : "CN"),
+            isEtf: !!rec.isEtf,
+            sector: rec.sector || (base && base.sector) || "OTHER",
+            shares: rec.shares,
+            cost: Number((totalCost / rec.shares).toFixed(6)),
+            isCustomPool: base ? !!base.isCustomPool : true
+          };
+          holdings.push(newRec);
+          if (sIdx !== -1) { snipers.splice(sIdx, 1); res.removedFromSnipers = true; }
+          res.newShares = rec.shares;
+          res.newCost = newRec.cost;
+        }
+        res.cashDelta = -totalCost;
+      } else {
+        if (idx === -1) {
+          res.error = `当前未持有 ${rec.name}（${rec.code}），无法卖出`;
+          return res;
+        }
+        const h = holdings[idx];
+        if (rec.shares > h.shares + 1e-9) {
+          res.error = `卖出 ${rec.shares} 份超过当前持仓 ${h.shares} 份`;
+          return res;
+        }
+        if (rec.date === today) {
+          const ts = getHoldingTradeState(rec.code);
+          if (rec.shares > ts.sellableToday + 1e-9) {
+            res.error = `今日可卖昨仓仅 ${ts.sellableToday} 份（T+1 锁定：今日已买入 ${ts.todayBought} 份），无法卖出 ${rec.shares} 份`;
+            return res;
+          }
+        }
+        const netProceeds = gross - fee;
+        const remShares = h.shares - rec.shares;
+        if (remShares <= 1e-9) {
+          holdings.splice(idx, 1);
+          res.cleared = true;
+          res.newShares = 0;
+          res.newCost = 0;
+        } else {
+          const remCost = Math.max(0, (h.shares * h.cost - netProceeds) / remShares);
+          holdings[idx] = { ...h, shares: remShares, cost: Number(remCost.toFixed(6)) };
+          res.newShares = remShares;
+          res.newCost = holdings[idx].cost;
+        }
+        res.cashDelta = netProceeds;
+      }
+
+      res.nextHoldings = holdings;
+      res.nextSnipers = snipers;
+      if (cash !== null) {
+        const next = cash + res.cashDelta;
+        res.cashInsufficient = next < 0;
+        res.nextCash = Math.max(0, Math.round(next * 100) / 100);
+      }
+      res.ok = true;
+      return res;
+    }
+
+    // 入账：更新持仓/狙击池/现金 + 写入流水（仅最新一笔保留成交前快照）
+    function commitTrade(rec, opt = {}) {
+      const logOnly = !!opt.logOnly;
+      let plan = null;
+      if (!logOnly) {
+        plan = planTradeApplication(rec);
+        if (!plan.ok) return { ok: false, error: plan.error };
+      }
+      const snapshot = logOnly ? null : takePortfolioSnapshot();
+      if (plan) {
+        state.holdings = sanitizeHoldingsList(plan.nextHoldings).list;
+        state.snipers = sanitizeSnipersList(plan.nextSnipers).list;
+        saveJSON(STORAGE_KEYS.holdings, state.holdings);
+        saveJSON(STORAGE_KEYS.snipers, state.snipers);
+        if (plan.nextCash !== null) {
+          state.availableCash = String(plan.nextCash);
+          saveJSON(STORAGE_KEYS.cash, state.availableCash);
+          syncCashInputDisplay();
+        }
+        ensureQuoteSlots();
+      }
+      const entry = { ...rec };
+      if (snapshot) entry.snapshotBefore = snapshot;
+      state.tradeLog = [entry, ...(state.tradeLog || [])].slice(0, TRADE_LOG_MAX);
+      persistTradeLog();
+      return { ok: true, plan, logOnly };
+    }
+
+    // 撤销：有成交前快照则无损回滚持仓/狙击池/现金，否则仅删除流水
+    function undoTradeRecord(id) {
+      const idx = (state.tradeLog || []).findIndex(r => r.id === id);
+      if (idx === -1) return { ok: false, error: "未找到该笔成交记录" };
+      const rec = state.tradeLog[idx];
+      const snap = rec.snapshotBefore;
+      state.tradeLog.splice(idx, 1);
+      const restored = !!(snap && restorePortfolioSnapshot(snap));
+      persistTradeLog();
+      return { ok: true, restored, record: rec };
+    }
+
+    function deleteTradeRecord(id) {
+      const before = (state.tradeLog || []).length;
+      state.tradeLog = (state.tradeLog || []).filter(r => r.id !== id);
+      if (state.tradeLog.length === before) return false;
+      persistTradeLog();
+      return true;
+    }
+
+    // 展示用：按日期倒序（同日保持入账先后）
+    function getTradeLogSorted() {
+      return (state.tradeLog || [])
+        .map((r, i) => ({ r, i }))
+        .sort((a, b) => (a.r.date === b.r.date ? a.i - b.i : (a.r.date < b.r.date ? 1 : -1)))
+        .map(x => x.r);
+    }
+
+    function getLatestTradeRecordForCode(code) {
+      return getTradeLogSorted().find(r => r.code === code) || null;
+    }
+
+    // 原生 <dialog> 确认框（不支持时降级到 window.confirm）
+    function confirmTradeDialog(html) {
+      return new Promise((resolve) => {
+        const dlg = document.getElementById("trade-confirm-dialog");
+        const body = document.getElementById("trade-confirm-body");
+        if (!dlg || !body || typeof dlg.showModal !== "function") {
+          const tmp = document.createElement("div");
+          tmp.innerHTML = html;
+          resolve(window.confirm(tmp.textContent || "确认入账？"));
+          return;
+        }
+        body.innerHTML = html;
+        const onClose = () => {
+          dlg.removeEventListener("close", onClose);
+          resolve(dlg.returnValue === "ok");
+        };
+        dlg.addEventListener("close", onClose);
+        dlg.returnValue = "cancel";
+        try {
+          dlg.showModal();
+        } catch (e) {
+          dlg.removeEventListener("close", onClose);
+          resolve(false);
+        }
+      });
+    }
+
+    // 从卡片计算器读取价格 / 100整数手股数 / 买卖方向，构造成交记录
+    function buildTradeRecordFromCalc(kind, code) {
+      const item = kind === "H"
+        ? (state.holdings || []).find(x => x.code === code)
+        : (state.snipers || []).find(x => x.code === code);
+      if (!item) return { error: "未找到该标的" };
+      const q = QUOTE_CACHE[item.qt] || {};
+      const digits = item.isEtf ? 3 : 2;
+      const curP = Number.isFinite(q.price) && q.price > 0 ? q.price : (item.cost || 0);
+
+      let side = "BUY";
+      let price = 0;
+      let shares = 0;
+      if (kind === "H") {
+        const c = getHoldingCalcState(code, 100);
+        side = c.mode === "SELL" ? "SELL" : "BUY";
+        price = parseFloat(c.price) > 0 ? parseFloat(c.price) : curP;
+        if (side === "SELL") {
+          shares = Math.floor((parseFloat(c.sellShares) || 0) / 100) * 100;
+        } else {
+          const amt = parseFloat(c.amount);
+          shares = price > 0 && Number.isFinite(amt) && amt > 0 ? Math.floor(amt / (price * 100)) * 100 : 0;
+        }
+      } else {
+        const c = getSniperCalcState(code);
+        price = parseFloat(c.buyPrice) > 0 ? parseFloat(c.buyPrice) : curP;
+        const budget = parseFloat(c.budget);
+        shares = price > 0 && Number.isFinite(budget) && budget > 0 ? Math.floor(budget / (price * 100)) * 100 : 0;
+      }
+
+      if (!(price > 0)) return { error: "请先在计算器填写有效的委托价格" };
+      if (!(shares >= 100)) return { error: "按 100 整数手折算后不足 1 手，请调整预算或卖出数量" };
+
+      const rec = {
+        id: `TL_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        date: getBeijingTodayStr(),
+        code: item.code,
+        qt: item.qt,
+        name: item.name,
+        isEtf: !!item.isEtf,
+        sector: item.sector || "OTHER",
+        side,
+        price,
+        shares,
+        fee: estimateTradeFee(side, !!item.isEtf, price * shares),
+        note: ""
+      };
+      return { rec, item, digits };
+    }
+
+    function handleRecordTradeFromCalc(kind, code) {
+      const built = buildTradeRecordFromCalc(kind, code);
+      if (built.error) { showToast(`❌ ${built.error}`); return; }
+      const { rec, digits } = built;
+      const plan = planTradeApplication(rec);
+      if (!plan.ok) { showToast(`❌ ${plan.error}`); return; }
+
+      const gross = rec.price * rec.shares;
+      const cashNow = getValidCash();
+      const feeNote = rec.isEtf
+        ? " · ETF 免印花税"
+        : (rec.side === "SELL" ? " · 含卖出印花税 0.05%" : "");
+      const lines = [
+        `📅 成交日期：<strong>${escapeHtml(rec.date)}</strong>（北京时间）`,
+        `🏷️ 标的：<strong>${escapeHtml(rec.name)}</strong>（${escapeHtml(rec.code)}）`,
+        `${rec.side === "SELL" ? "🔴 卖出" : "🟢 买入"} <strong>${rec.shares.toLocaleString("zh-CN")}</strong> 份/股 @ <strong>${rec.price.toFixed(digits)}</strong>（金额 ${formatMoney(gross)} 元）`,
+        `💸 估算费用：<strong>${rec.fee.toFixed(2)} 元</strong>（佣金最低 5 元${feeNote}）`,
+        plan.cleared
+          ? `📊 成交后：<strong>清仓</strong>（该标的移出实盘持仓）`
+          : `📊 成交后新成本：<strong>${plan.newCost.toFixed(digits)}</strong> · 持仓 <strong>${plan.newShares.toLocaleString("zh-CN")}</strong> 份`,
+        cashNow === null
+          ? `💰 可用现金：未填写，入账后不自动扣减`
+          : `💰 剩余现金：<strong>${formatMoney(plan.nextCash)} 元</strong>${plan.cashInsufficient ? ' <strong class="up">⚠️ 现金不足，已按 0 处理</strong>' : ""}`,
+        plan.removedFromSnipers ? `🚀 该标的将自动从狙击池转入实盘持仓` : ""
+      ].filter(Boolean);
+
+      confirmTradeDialog(lines.join("<br>")).then(ok => {
+        if (!ok) return;
+        const res = commitTrade(rec);
+        if (!res.ok) { showToast(`❌ ${res.error}`); return; }
+        renderAllQuoteViews(false);
+        showToast(`✅ 已记为实盘成交：${rec.name} ${rec.side === "SELL" ? "卖出" : "买入"} ${rec.shares.toLocaleString("zh-CN")} @${rec.price.toFixed(digits)}`);
+      });
+    }
+
+    function clearTradeLogForm() {
+      ["tl-code-input", "tl-price-input", "tl-shares-input", "tl-note-input"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "";
+      });
+      const chk = document.getElementById("tl-logonly-check");
+      if (chk) chk.checked = false;
+    }
+
+    function handleAddManualTrade() {
+      const dateEl = document.getElementById("tl-date-input");
+      const dateVal = ((dateEl && dateEl.value) || "").trim() || getBeijingTodayStr();
+      const rawCode = (document.getElementById("tl-code-input").value || "").trim();
+      const side = document.getElementById("tl-side-select").value === "SELL" ? "SELL" : "BUY";
+      const price = parseFloat(document.getElementById("tl-price-input").value);
+      const shares = parseFloat(document.getElementById("tl-shares-input").value);
+      const note = (document.getElementById("tl-note-input").value || "").trim();
+      const logOnly = !!document.getElementById("tl-logonly-check").checked;
+
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateVal)) { showToast("❌ 请选择有效的成交日期"); return; }
+      if (!Number.isFinite(price) || price <= 0) { showToast("❌ 请输入大于 0 的成交价"); return; }
+      if (!Number.isFinite(shares) || shares <= 0) { showToast("❌ 请输入大于 0 的成交数量"); return; }
+
+      const upper = rawCode.toUpperCase();
+      const exist = (state.holdings || []).find(x => x.code === upper)
+        || (state.snipers || []).find(x => x.code === upper);
+      let info;
+      try {
+        info = normalizeCnSymbol(rawCode, exist ? exist.name : "", exist ? exist.sector : "OTHER");
+      } catch (e) {
+        showToast(`❌ ${e.message}`);
+        return;
+      }
+
+      const rec = {
+        id: `TL_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        date: dateVal,
+        code: info.code,
+        qt: info.qt,
+        name: info.name,
+        isEtf: !!info.isEtf,
+        sector: info.sector || "OTHER",
+        side,
+        price,
+        shares,
+        fee: estimateTradeFee(side, !!info.isEtf, price * shares),
+        note
+      };
+
+      const res = commitTrade(rec, { logOnly });
+      if (!res.ok) { showToast(`❌ ${res.error}`); return; }
+      clearTradeLogForm();
+      renderTradeLogPanel();
+      renderManageLists();
+      renderAllQuoteViews(false);
+      showToast(logOnly
+        ? `📒 已补录流水（未改动持仓）：${rec.name} ${rec.date}`
+        : `✅ 已入账并更新持仓：${rec.name} ${rec.date}`);
+    }
+
+    function renderTradeLogPanel() {
+      const listEl = document.getElementById("trade-log-list");
+      const sumEl = document.getElementById("trade-log-summary");
+      const dateEl = document.getElementById("tl-date-input");
+      const dl = document.getElementById("tl-code-datalist");
+      if (dateEl && !dateEl.value) dateEl.value = getBeijingTodayStr();
+      if (dl) {
+        const items = [...(state.holdings || []), ...(state.snipers || [])];
+        dl.innerHTML = items.map(x => `<option value="${escapeHtml(x.code)}">${escapeHtml(x.name)}</option>`).join("");
+      }
+      if (!listEl) return;
+
+      const list = getTradeLogSorted();
+      const today = getBeijingTodayStr();
+      let todayBuy = 0;
+      let todaySell = 0;
+      list.forEach(r => {
+        if (r.date !== today) return;
+        if (r.side === "BUY") todayBuy += r.shares; else todaySell += r.shares;
+      });
+      if (sumEl) {
+        sumEl.innerHTML = `
+          <span>流水共 <strong>${list.length}</strong> 笔（最多保留 ${TRADE_LOG_MAX} 条）</span>
+          <span>今日买入 <strong>${todayBuy.toLocaleString("zh-CN")}</strong> 份</span>
+          <span>今日卖出 <strong>${todaySell.toLocaleString("zh-CN")}</strong> 份</span>
+        `;
+      }
+
+      if (list.length === 0) {
+        listEl.innerHTML = `<div class="empty-state" style="padding:14px;">暂无实盘成交记录。可在上方手动补录，或在卡片计算器点击「✅ 记为实盘成交」。</div>`;
+        return;
+      }
+
+      const snapHolder = list.find(r => r.snapshotBefore);
+      listEl.innerHTML = list.map((r, idx) => {
+        const digits = r.isEtf ? 3 : 2;
+        const canUndo = idx === 0 || (snapHolder && snapHolder.id === r.id);
+        return `
+          <div class="trade-log-row ${idx === 0 ? "is-latest" : ""}">
+            <div class="trade-log-meta">
+              <div class="num">
+                <strong>${escapeHtml(r.date)}</strong> · ${escapeHtml(r.name)} <span class="obs-code">(${escapeHtml(r.code)})</span>
+                <span class="trade-log-side ${r.side === "SELL" ? "sell" : "buy"}">${r.side === "SELL" ? "卖出" : "买入"} ${r.shares.toLocaleString("zh-CN")} @${r.price.toFixed(digits)}</span>
+              </div>
+              <div class="num" style="color:var(--text-secondary);">
+                金额 ${formatMoney(r.price * r.shares)} 元 · 费用 ${r.fee.toFixed(2)} 元${r.note ? " · 备注：" + escapeHtml(r.note) : ""}
+              </div>
+            </div>
+            <div class="manage-row-actions">
+              ${canUndo ? `<button type="button" class="btn-xs btn-accent-soft btn-tl-undo" data-id="${escapeHtml(r.id)}">↩️ 撤销此笔（恢复持仓）</button>` : ""}
+              <button type="button" class="btn-xs btn-warn-soft btn-tl-del" data-id="${escapeHtml(r.id)}">删除</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll(".btn-tl-undo").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const res = undoTradeRecord(btn.getAttribute("data-id"));
+          if (!res.ok) { showToast(`❌ ${res.error}`); return; }
+          renderTradeLogPanel();
+          renderManageLists();
+          renderAllQuoteViews(false);
+          showToast(res.restored ? "↩️ 已撤销该笔成交，持仓与现金已无损回滚" : "↩️ 已撤销该笔流水（该笔未改动持仓，无需回滚）");
+        });
+      });
+
+      listEl.querySelectorAll(".btn-tl-del").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!deleteTradeRecord(btn.getAttribute("data-id"))) return;
+          renderTradeLogPanel();
+          renderAllQuoteViews(false);
+          showToast("已删除该笔成交流水");
+        });
+      });
+    }
+
+    function openCalcDetailsFor(code, kind) {
+      const grid = document.getElementById("tier1-grid");
+      if (!grid) return;
+      const d = grid.querySelector(`details.calc-box[data-calc-id="${kind}_${code}"]`);
+      if (d) d.open = true;
+    }
+
     const state = {
       disciplineMode: "ALL",
       checkedTenets: new Set(loadJSON(STORAGE_KEYS.tenets, [])),
@@ -2622,6 +3378,7 @@
       quantPeriod: loadJSON("ai_wb_v46_quant_period", "2024-09-24"),
       diamondTrackMode: loadJSON("ai_wb_v48_diamond_track", "FIXED_640"),
       tradeContracts: loadJSON("ai_wb_v48_trade_contracts", {}),
+      tradeLog: loadJSON(TRADE_LOG_KEY, []),
       quantLoading: false,
       quantRefreshing: false,
       quantLastComputeMs: 0,
@@ -2644,6 +3401,18 @@
           console.warn(`[sanitize] 启动归一化：丢弃无效持仓 ${h.dropped} 条 / 无效狙击 ${s.dropped} 条`);
         }
       } catch (e) {}
+    })();
+
+    // 启动即归一化实盘成交流水（仅在确有变更时才回写独立键）
+    (function sanitizeInitialTradeLog() {
+      try {
+        const t = sanitizeTradeLog(state.tradeLog);
+        const changed = t.dropped > 0 || JSON.stringify(t.list) !== JSON.stringify(state.tradeLog);
+        state.tradeLog = t.list;
+        if (changed) saveJSON(TRADE_LOG_KEY, t.list);
+      } catch (e) {
+        state.tradeLog = [];
+      }
     })();
 
     // =========================================================================
@@ -3771,6 +4540,97 @@
       // =======================================================================
       // 3. v4.8 多因子精算区间映射 + 1年低点偏离诊断 + 反T/正T区间引擎
       // =======================================================================
+      // =======================================================================
+      // Q12 · 真实交易成本模型（个股含印花税/过户费，ETF 免印花税；佣金有 5 元下限）
+      // 做 T 价差与退出契约盈亏比必须按净口径校验，否则"做了 T 反而亏钱"。
+      // =======================================================================
+      const COST_MODEL = {
+        stampDutySellRate: 0.0005,   // 印花税 5bp：仅卖出单边、仅个股（ETF 免征）
+        commissionRate: 0.00025,     // 佣金 万2.5：买卖双边
+        commissionMinAbs: 5,         // 单笔佣金最低 5 元（小额单实际费率显著高于万2.5）
+        transferFeeRate: 0.00001,    // 过户费 0.1bp：买卖双边、仅个股
+        slippageRate: 0.0010         // 滑点 10bp：买卖双边
+      };
+
+      // 单笔往返总成本率（相对成交金额）。orderAmount 越小，5 元最低佣金折算的实际费率越高。
+      function calcRoundTripCostRate(isEtf, orderAmount) {
+        const amt = Number.isFinite(orderAmount) && orderAmount > 0 ? orderAmount : 0;
+        const commissionOneSide = amt > 0
+          ? Math.max(COST_MODEL.commissionMinAbs, amt * COST_MODEL.commissionRate)
+          : amt * COST_MODEL.commissionRate;
+        const commissionRateEff = amt > 0 ? commissionOneSide / amt : COST_MODEL.commissionRate;
+        const stampDuty = isEtf ? 0 : COST_MODEL.stampDutySellRate;
+        const transferFee = isEtf ? 0 : 2 * COST_MODEL.transferFeeRate;
+        const slippage = 2 * COST_MODEL.slippageRate;
+        const total = stampDuty + 2 * commissionRateEff + transferFee + slippage;
+        return {
+          isEtf: !!isEtf,
+          orderAmount: roundNum(amt, 2),
+          stampDutyRate: roundNum(stampDuty, 8),
+          commissionRateEff: roundNum(commissionRateEff, 8),
+          commissionOneSideAbs: roundNum(commissionOneSide, 2),
+          hitCommissionMin: amt > 0 && amt * COST_MODEL.commissionRate < COST_MODEL.commissionMinAbs,
+          transferFeeRate: roundNum(transferFee, 8),
+          slippageRate: roundNum(slippage, 8),
+          roundTripRate: roundNum(total, 8),
+          roundTripPctStr: formatPct(total, 3),
+          roundTripBp: roundNum(total * 10000, 2)
+        };
+      }
+
+      // =======================================================================
+      // Q8 · 盘中最大下探分布 r_low = (low - prevClose) / prevClose
+      // 黄金坑是"盘中限价买单"，成交条件是 low 触达而非收盘价到位；
+      // 用收盘对收盘(C2C)分位定挂单价会系统性高估触达概率（表现为挂单经常挂不到）。
+      // =======================================================================
+      function calcIntradayLowVaR95(bars) {
+        const recs = [];
+        const startIdx = bars.length > 1 ? 1 : 0;
+        for (let i = startIdx; i < bars.length; i++) {
+          const b = bars[i];
+          const pc = Number.isFinite(b.prevClose) && b.prevClose > 0 ? b.prevClose : null;
+          const low = Number.isFinite(b.low) ? b.low : null;
+          const rLow = pc && low !== null
+            ? safeDiv(low - pc, pc, 0)
+            : (Number.isFinite(b.pctChange) ? b.pctChange : 0);
+          recs.push({ date: b.date, rLow, low, prevClose: pc, close: b.close });
+        }
+        const sorted = recs.slice().sort((a, b) => a.rLow - b.rLow);
+        const qInfo = quantileSorted(sorted.map(x => x.rLow), 0.05);
+        const tail = [];
+        for (let i = 0; i < sorted.length; i++) {
+          if (sorted[i].rLow <= qInfo.value + 1e-12) tail.push(sorted[i]);
+        }
+        if (tail.length === 0 && sorted.length > 0) tail.push(sorted[0]);
+        const cvarVal = mean(tail.map(x => x.rLow));
+
+        return {
+          basis: "盘中最大下探 (low-prevClose)/prevClose",
+          sampleCount: sorted.length,
+          quantileExactIndex: qInfo.exactIndex,
+          var95Low: roundNum(qInfo.value, 6),
+          var95LowPct: formatPct(qInfo.value, 2),
+          cvar95Low: roundNum(cvarVal, 6),
+          cvar95LowPct: formatPct(cvarVal, 2),
+          tailCount: tail.length,
+          tailRatio: roundNum(safeDiv(tail.length, sorted.length, 0), 4),
+          worstLowDay: sorted.length > 0 ? {
+            date: sorted[0].date,
+            rLow: roundNum(sorted[0].rLow, 6),
+            rLowStr: formatPct(sorted[0].rLow, 2),
+            low: sorted[0].low,
+            prevClose: sorted[0].prevClose
+          } : null,
+          tailEvents: tail.slice(0, 6).map(ev => ({
+            date: ev.date,
+            rLow: roundNum(ev.rLow, 6),
+            rLowStr: formatPct(ev.rLow, 2),
+            low: ev.low,
+            prevClose: ev.prevClose
+          }))
+        };
+      }
+
       function computeQuantLevels(bars, options = {}) {
         const qtCode = options.qtCode || "unknown";
         const periodLabel = options.periodLabel || "自定义区间";
@@ -3795,15 +4655,17 @@
 
         const latestBar = bars[bars.length - 1];
         const liveP = Number.isFinite(options.livePrice) && options.livePrice > 0 ? options.livePrice : null;
-        const refClose = liveP || latestBar.close;
+        // Q11 · 日内锚点固定为昨收：盘中恒定，彻底消除"区间追着现价跑"。
+        // 离线/无昨收时安全回退到最后一根 K 线收盘价（已完成交易日的收盘，等价昨收语义）。
+        const optPrevClose = Number.isFinite(options.prevClose) && options.prevClose > 0 ? options.prevClose : null;
+        const anchorMode = optPrevClose ? "PREV_CLOSE" : "LAST_BAR_CLOSE";
+        const refClose = optPrevClose || latestBar.close;   // 4 档区间与反T/正T 的统一锚点
+        const liveRef = liveP || latestBar.close;           // 仅用于状态判断与展示，绝不参与定价
         const pDec = typeof options.priceDecimals === "number" ? options.priceDecimals : board.priceDecimals;
 
+        // Q11 · 结构波峰冻结为 K 线结构值，不因盘中现价刷新而漂移
         let activePeakPrice = swingAnalysis.activePeak;
         let activePeakDate = swingAnalysis.activePeakDate;
-        if (liveP && liveP > activePeakPrice) {
-          activePeakPrice = liveP;
-          activePeakDate = "盘中新高";
-        }
 
         // 近 1 年（250 交易日）真实盘中最低点（用于钻石坑客观偏离诊断）
         const refBarsFor1Y = diamondTrackMode === "FOLLOW_PERIOD" ? bars : fullBars.slice(Math.max(0, fullBars.length - 250));
@@ -3842,8 +4704,10 @@
         // ② 定制历史黄金坑区 [low(CVaR95) ~ high(VaR95)]
         // ---------------------------------------------------------------------
         const maxSingleDayDrop = board.limitPct * 0.98;
-        const varDrop = clamp(varInfo.var95, -maxSingleDayDrop, -0.015);
-        const cvarDrop = clamp(Math.min(cvarInfo.cvar95, varDrop - 0.006), -maxSingleDayDrop, -0.020);
+        // Q8 · 黄金坑改用"盘中最大下探"分布：限价买单成交条件是 low 触达，而非收盘价到位
+        const lowVarInfo = calcIntradayLowVaR95(bars);
+        const varDrop = clamp(lowVarInfo.var95Low, -maxSingleDayDrop, -0.015);
+        const cvarDrop = clamp(Math.min(lowVarInfo.cvar95Low, varDrop - 0.006), -maxSingleDayDrop, -0.020);
         let gHigh = roundNum(Math.max(0.001, Math.min(refClose * (1 + varDrop), amLow * 0.992)), pDec);
         let gLow = roundNum(Math.max(0.001, Math.min(refClose * (1 + cvarDrop), gHigh * 0.988)), pDec);
         const gMid = roundNum(0.5 * (gLow + gHigh), pDec);
@@ -3867,7 +4731,7 @@
         const pMedSquat = activePeakPrice * (1 + Math.min(-0.04, dMed));
         const pDeepSquat = activePeakPrice * (1 + Math.min(dMed - 0.015, dP75));
         const pRel = activePeakPrice * (1 + dCalib);
-        const alreadyInSquat = refClose <= pRel * 1.02;
+        const alreadyInSquat = liveRef <= pRel * 1.02;   // 状态判断用现价；定价一律用昨收锚
         const maxDiamondPrice = gLow * 0.980;
 
         // 严格区分“多谷真铁底 (troughCount >= 2)”与“单谷平台”，防止单谷高位截胡
@@ -3958,15 +4822,19 @@
         // ---------------------------------------------------------------------
         // ④ 定制高抛做 T 脉冲区 [low(保守兑现) ~ high(极端冲高)]
         // ---------------------------------------------------------------------
+        // Q8 · 高抛脉冲区对齐"盘中冲高幅度"（限价卖单成交条件是 high 触达）；
+        // Z 带上沿同步改按昨收锚点折算，保证整条区间口径一致。
+        const z15PctFromAnchor = safeDiv(zRsiInfo.z15UpperPrice - refClose, refClose, 0);
+        const z18PctFromAnchor = safeDiv(zRsiInfo.z18UpperPrice - refClose, refClose, 0);
         const consImpulsePct = clamp(
-          0.55 * Math.max(0.008, zRsiInfo.returnP85) + 0.45 * Math.max(0.008, zRsiInfo.z15PctFromClose),
+          0.55 * Math.max(0.008, zRsiInfo.intradaySurgeP85) + 0.45 * Math.max(0.008, z15PctFromAnchor),
           0.012,
           board.limitPct * 0.85
         );
         const extImpulsePct = clamp(
           Math.max(
             consImpulsePct + 0.008,
-            0.55 * Math.max(0.015, zRsiInfo.intradaySurgeP95) + 0.45 * Math.max(0.012, zRsiInfo.z18PctFromClose)
+            0.55 * Math.max(0.015, zRsiInfo.intradaySurgeP95) + 0.45 * Math.max(0.012, z18PctFromAnchor)
           ),
           0.020,
           board.limitPct * 0.98
@@ -3979,19 +4847,39 @@
         // ---------------------------------------------------------------------
         // ⑤ 反 T（主推）与正 T（风控门控）精算双向区间
         // ---------------------------------------------------------------------
+        // Q12 · 往返交易成本：做 T 的目标价差必须先覆盖成本，否则"做了 T 反而亏钱"
+        // 未指定金额时按标准费率估算（不套 5 元最低佣金）：区间是"通用参考线"，
+        // 若按 10 手小额折算，ETF 会因最低佣金把成本抬到 2%+，反而严重失真。
+        // 真实下单金额在 computeExitContractForBuy 中按用户输入精确折算。
+        const refOrderAmount = Number.isFinite(options.orderAmount) && options.orderAmount > 0 ? options.orderAmount : 0;
+        const costInfo = calcRoundTripCostRate(board.isEtf, refOrderAmount);
+        const costRate = costInfo.roundTripRate;
+        const costFloor = costRate * 1.5;   // 价差至少覆盖 1.5 倍往返成本，确保净收益为正
+
         const revTSellLow = sLow;
         const revTSellHigh = sHigh;
-        const revTMinSpread = Math.max(0.008, 0.60 * atrPctRef);
-        const revTMaxSpread = Math.max(0.016, 1.20 * atrPctRef);
+        const revTMinSpread = Math.max(0.008, 0.60 * atrPctRef, costFloor);
+        const revTMaxSpread = Math.max(0.016, 1.20 * atrPctRef, costFloor * 1.6);
         const revTRebuyHigh = roundNum(Math.min(amHigh, revTSellLow * (1 - revTMinSpread)), pDec);
         const revTRebuyLow = roundNum(Math.max(gLow, revTSellLow * (1 - revTMaxSpread)), pDec);
 
         const fwdTBuyHigh = amLow;
         const fwdTBuyLow = gHigh;
-        const fwdTMinGain = Math.max(0.010, 0.65 * atrPctRef);
-        const fwdTMaxGain = Math.max(0.020, 1.20 * atrPctRef);
+        const fwdTMinGain = Math.max(0.010, 0.65 * atrPctRef, costFloor);
+        const fwdTMaxGain = Math.max(0.020, 1.20 * atrPctRef, costFloor * 1.6);
         const fwdTSellLow = roundNum(fwdTBuyHigh * (1 + fwdTMinGain), pDec);
         const fwdTSellHigh = roundNum(fwdTBuyHigh * (1 + fwdTMaxGain), pDec);
+
+        // 净口径校验（最不利情形：反T 按卖下沿卖/接回上沿买；正T 按买上沿买/卖下沿卖）
+        const revTRebuyLowN = Math.min(revTRebuyLow, revTRebuyHigh);
+        const revTRebuyHighN = Math.max(revTRebuyLow, revTRebuyHigh);
+        const revTGrossSpread = safeDiv(revTSellLow - revTRebuyHighN, revTSellLow, 0);
+        const revTNetSpread = revTGrossSpread - costRate;
+        const fwdTBuyLowN = Math.min(fwdTBuyLow, fwdTBuyHigh);
+        const fwdTBuyHighN = Math.max(fwdTBuyLow, fwdTBuyHigh);
+        const fwdTGrossGain = safeDiv(fwdTSellLow - fwdTBuyHighN, fwdTBuyHighN, 0);
+        const fwdTNetGain = fwdTGrossGain - costRate;
+        const T_PLUS_1_NOTE = "T+1 制度：当日买入份额当日不可卖，正T 只能动用【昨日已持有份额】，且当日卖出量 ≤ 可用昨仓；反T 买回量 ≤ 当日已卖量。";
 
         // 硬止损参考（基于 1.5 × ATR14）
         const hardStop1_5ATRPrice = roundNum(Math.max(0.001, refClose - 1.5 * volInfo.atr14), pDec);
@@ -4006,13 +4894,18 @@
             endDate: latestBar.date,
             sampleCount: bars.length,
             fullScanDays: structBars.length,
-            latestClose: refClose,
+            latestClose: refClose,          // 兼容旧字段名，现语义为"日内锚点(昨收)"
+            anchorPrice: refClose,
+            anchorMode,
+            anchorModeLabel: anchorMode === "PREV_CLOSE" ? "日内轨（锚昨收·盘中恒定）" : "收盘轨（锚末根K线收盘）",
+            livePrice: liveRef,
             klineLastClose: latestBar.close,
             boardProfile: board
           },
           indicators: {
             var95: varInfo,
             cvar95: cvarInfo,
+            intradayLowVaR95: lowVarInfo,
             cdar90: cdarInfo,
             volatilityAndAtr14: volInfo,
             zScoreAndRsi14: zRsiInfo
@@ -4035,17 +4928,29 @@
             low1YDiagNote
           },
           tStrategy: {
+            costModel: costInfo,
             reverseT: {
               sellLow: revTSellLow,
               sellHigh: revTSellHigh,
-              rebuyLow: Math.min(revTRebuyLow, revTRebuyHigh),
-              rebuyHigh: Math.max(revTRebuyLow, revTRebuyHigh)
+              rebuyLow: revTRebuyLowN,
+              rebuyHigh: revTRebuyHighN,
+              grossSpreadPct: roundNum(revTGrossSpread, 6),
+              grossSpreadPctStr: formatPct(revTGrossSpread, 2),
+              netSpreadPct: roundNum(revTNetSpread, 6),
+              netSpreadPctStr: formatPct(revTNetSpread, 2),
+              coversCost: revTNetSpread > 0
             },
             forwardT: {
-              buyLow: Math.min(fwdTBuyLow, fwdTBuyHigh),
-              buyHigh: Math.max(fwdTBuyLow, fwdTBuyHigh),
+              buyLow: fwdTBuyLowN,
+              buyHigh: fwdTBuyHighN,
               sellLow: fwdTSellLow,
-              sellHigh: fwdTSellHigh
+              sellHigh: fwdTSellHigh,
+              grossGainPct: roundNum(fwdTGrossGain, 6),
+              grossGainPctStr: formatPct(fwdTGrossGain, 2),
+              netGainPct: roundNum(fwdTNetGain, 6),
+              netGainPctStr: formatPct(fwdTNetGain, 2),
+              coversCost: fwdTNetGain > 0,
+              tPlus1Note: T_PLUS_1_NOTE
             }
           },
           levels: {
@@ -4057,7 +4962,7 @@
               targetPrice: amMid,
               pctFromClose: roundNum(amMidPct, 6),
               pctFromCloseStr: formatPct(amMidPct, 2),
-              formula: "上沿 min(现价-0.35ATR, P25) ~ 下沿 min(MA10融合, P20)",
+              formula: "上沿 min(锚点-0.35ATR, P25) ~ 下沿 min(MA10融合, P20)（锚点=昨收）",
               usedMa10Blend: useMa10Blend
             },
             goldenPit: {
@@ -4069,7 +4974,7 @@
               pctFromClose: roundNum(gMidPct, 6),
               pctFromCloseStr: formatPct(gMidPct, 2),
               nearSupport: goldenNearSupport,
-              formula: "上沿 历史VaR95 ~ 下沿 肥尾期望CVaR95"
+              formula: "上沿 盘中下探VaR95 ~ 下沿 盘中下探CVaR95（口径：(low-昨收)/昨收）"
             },
             diamondPit: {
               tier: 3,
@@ -4105,7 +5010,7 @@
               targetPrice: sMid,
               pctFromClose: roundNum(sMidPct, 6),
               pctFromCloseStr: formatPct(sMidPct, 2),
-              formula: "下沿 P85/Z1.5保守兑现 ~ 上沿 P95冲高/Z1.8极端脉冲"
+              formula: "下沿 盘中冲高P85/Z1.5保守兑现 ~ 上沿 盘中冲高P95/Z1.8极端脉冲"
             },
             hardStop1_5ATR: {
               stopPrice: hardStop1_5ATRPrice,
@@ -4317,6 +5222,9 @@
         fetchQfqKline,
         calcHistoricalVaR95,
         calcCVaR95,
+        calcIntradayLowVaR95,
+        calcRoundTripCostRate,
+        COST_MODEL,
         calcCDaR90,
         calcVolatilityAndATR14,
         calcZScoreAndRSI14,
@@ -4363,6 +5271,8 @@
 
         const qLive = QUOTE_CACHE[item.qt] || {};
         const livePrice = Number.isFinite(qLive.price) && qLive.price > 0 ? qLive.price : null;
+        // Q11 · 传入昨收作为日内锚点；离线/无昨收时引擎自动回退到末根 K 线收盘
+        const prevClose = Number.isFinite(qLive.prevClose) && qLive.prevClose > 0 ? qLive.prevClose : null;
         const quantLevels = AStockQuantEngine.computeQuantLevels(sliced.bars, {
           qtCode: item.qt,
           periodLabel: sliced.periodLabel,
@@ -4371,6 +5281,7 @@
           isEtf: !!item.isEtf,
           swingK: AStockQuantEngine.DEFAULT_SWING_K,
           livePrice,
+          prevClose,
           priceDecimals: item.isEtf ? 3 : 2
         });
         const backtest = AStockQuantEngine.runPocketBacktest(sliced.bars, quantLevels);
@@ -5078,7 +5989,7 @@
       return state.calcInputs[`S_${code}`];
     }
 
-    function computeExitContractForBuy(buyPrice, tierKey, qRep, digits) {
+    function computeExitContractForBuy(buyPrice, tierKey, qRep, digits, opt = {}) {
       const atr14 = qRep ? qRep.quantLevels.indicators.volatilityAndAtr14.atr14 : buyPrice * 0.025;
       const lv = qRep ? qRep.quantLevels.levels : null;
       let targetLow, targetHigh, horizonText;
@@ -5100,14 +6011,30 @@
       const hardStop = Math.max(0.001, buyPrice - 1.5 * atr14);
       const rewardMid = 0.5 * (targetLow + targetHigh) - buyPrice;
       const risk = Math.max(0.0001, buyPrice - hardStop);
-      const rr = rewardMid / risk;
+      const rrGross = rewardMid / risk;
+
+      // Q12 · 往返交易成本：盈亏比改净口径 rr_net = (reward - c) / (risk + c)
+      const costInfo = (window.AStockQuantEngine && typeof window.AStockQuantEngine.calcRoundTripCostRate === "function")
+        ? window.AStockQuantEngine.calcRoundTripCostRate(!!opt.isEtf, opt.orderAmount)
+        : { roundTripRate: 0.003, roundTripPctStr: "0.300%", roundTripBp: 30, hitCommissionMin: false, isEtf: !!opt.isEtf };
+      const costRate = costInfo.roundTripRate;
+      const costAbs = buyPrice * costRate;
+      const rrNet = (rewardMid - costAbs) / (risk + costAbs);
 
       return {
         targetLow: Number(targetLow.toFixed(digits)),
         targetHigh: Number(targetHigh.toFixed(digits)),
         hardStop: Number(hardStop.toFixed(digits)),
-        rr: Number(rr.toFixed(2)),
-        isGoodRR: rr >= 1.5,
+        rr: Number(rrNet.toFixed(2)),          // 展示口径改为净盈亏比
+        rrGross: Number(rrGross.toFixed(2)),
+        rrNet: Number(rrNet.toFixed(2)),
+        isGoodRR: rrNet >= 1.5,
+        costRate: costRate,
+        costPctStr: costInfo.roundTripPctStr,
+        costBp: costInfo.roundTripBp,
+        costAbs: Number(costAbs.toFixed(digits)),
+        hitCommissionMin: !!costInfo.hitCommissionMin,
+        coversCost: rewardMid > costAbs,
         horizonText
       };
     }
@@ -5117,7 +6044,9 @@
       const q = QUOTE_CACHE[h.qt] || {};
       const digits = h.isEtf ? 3 : 2;
       const curP = Number.isFinite(q.price) && q.price > 0 ? q.price : h.cost;
-      const defaultSell = Math.max(100, Math.floor(h.shares * 0.25 / 100) * 100);
+      const tst = getHoldingTradeState(h.code);
+      const sellCap = Math.min(h.shares, tst.sellableToday);
+      const defaultSell = Math.max(100, Math.floor(tst.sellableToday * 0.25 / 100) * 100);
       const c = getHoldingCalcState(h.code, defaultSell);
       const st = getPortfolioStats();
       const qRep = state.quantReportMap[h.qt];
@@ -5147,7 +6076,10 @@
 
       if (c.mode === "ADD") {
         const addAmt = parseFloat(c.amount);
-        const exitPlan = computeExitContractForBuy(opP, c.activeTier || "GOLDEN", qRep, digits);
+        const exitPlan = computeExitContractForBuy(opP, c.activeTier || "GOLDEN", qRep, digits, {
+          isEtf: !!h.isEtf,
+          orderAmount: Number.isFinite(addAmt) && addAmt > 0 ? addAmt : 0
+        });
 
         if (Number.isFinite(addAmt) && addAmt > 0 && opP > 0) {
           const lots = Math.floor(addAmt / (opP * 100));
@@ -5173,9 +6105,10 @@
 
             lines.push(`
               <div class="exit-contract-box">
-                <div><strong>📋 买入前退出契约（先想好怎么卖，再出手）</strong> <span class="rr-pill ${exitPlan.isGoodRR ? "good" : "bad"}">盈亏比 ${exitPlan.rr} : 1 ${exitPlan.isGoodRR ? "✓ 赔率达标" : "⚠️ 赔率偏低(<1.5)"}</span></div>
+                <div><strong>📋 买入前退出契约（先想好怎么卖，再出手）</strong> <span class="rr-pill ${exitPlan.isGoodRR ? "good" : "bad"}">净盈亏比 ${exitPlan.rr} : 1 ${exitPlan.isGoodRR ? "✓ 赔率达标" : "⚠️ 赔率偏低(<1.5)"}</span> <span style="font-size:11px;color:var(--text-secondary);">（毛口径 ${exitPlan.rrGross} : 1）</span></div>
                 <div>🎯 预期卖出区：<strong>${exitPlan.targetLow.toFixed(digits)} ~ ${exitPlan.targetHigh.toFixed(digits)}</strong> · ⏱️ 周期：${escapeHtml(exitPlan.horizonText)}</div>
                 <div>🛑 硬止损防线(1.5×ATR14)：<strong>${exitPlan.hardStop.toFixed(digits)}</strong>（新增仓位最大亏损 <strong class="down">${formatMoney(stopLossAmt, true)} 元</strong>）</div>
+                <div>💸 往返交易成本：<strong>${exitPlan.costPctStr}</strong>（约 ${exitPlan.costBp}bp${exitPlan.hitCommissionMin ? " · 已触发 5 元最低佣金" : " · 按标准费率，未计 5 元最低佣金"}）${exitPlan.coversCost ? "" : ' · <strong class="up">⚠️ 预期收益覆盖不了成本</strong>'}</div>
               </div>
             `);
           } else {
@@ -5191,7 +6124,7 @@
         const rawSellSh = parseFloat(c.sellShares);
         const sellLots = Number.isFinite(rawSellSh) && rawSellSh > 0 ? Math.floor(rawSellSh / 100) : 0;
         const sellSh = sellLots * 100;
-        if (sellSh > 0 && sellSh <= h.shares && opP > 0) {
+        if (sellSh > 0 && sellSh <= sellCap && opP > 0) {
           const cashBack = sellSh * opP;
           const remShares = h.shares - sellSh;
           const remCostBase = h.shares * h.cost - cashBack;
@@ -5209,6 +6142,8 @@
           }
         } else if (rawSellSh > h.shares) {
           lines.push(`➖ 计划卖出数量超过当前持仓（${h.shares}），请调低卖出数量。`);
+        } else if (sellSh > sellCap) {
+          lines.push(`🔒 T+1 锁定：今日可卖昨仓仅 <strong>${tst.sellableToday}</strong> 份（今日已买入 ${tst.todayBought} 份），请调低至 ≤ ${Math.floor(sellCap / 100) * 100} 份。`);
         }
       }
 
@@ -5237,10 +6172,16 @@
 
       const oneLotCost = buyP * 100;
       const maxLotsByCash = st.hasCash ? Math.floor(st.cashNum / oneLotCost) : null;
-      const exitPlan = computeExitContractForBuy(buyP, c.activeTier || "GOLDEN", qRep, digits);
+      const exitPlan = computeExitContractForBuy(buyP, c.activeTier || "GOLDEN", qRep, digits, {
+        isEtf: !!s.isEtf,
+        orderAmount: Number.isFinite(budget) && budget > 0 ? budget : 0
+      });
       const customStop = parseFloat(c.stopPrice);
       const effectiveStop = Number.isFinite(customStop) && customStop > 0 && customStop < buyP ? customStop : exitPlan.hardStop;
-      const effRR = Number(((0.5 * (exitPlan.targetLow + exitPlan.targetHigh) - buyP) / Math.max(0.0001, buyP - effectiveStop)).toFixed(2));
+      // Q12 · 自定义止损下的净盈亏比（同样扣除往返成本）
+      const effReward = 0.5 * (exitPlan.targetLow + exitPlan.targetHigh) - buyP;
+      const effCostAbs = buyP * exitPlan.costRate;
+      const effRR = Number(((effReward - effCostAbs) / Math.max(0.0001, (buyP - effectiveStop) + effCostAbs)).toFixed(2));
 
       const lines = [];
       lines.push(`🎫 <strong>1 手(100股/份)起买门槛：${formatMoney(oneLotCost)} 元</strong>${st.hasCash ? `（可用现金 ${formatMoney(st.cashNum)} 元，最多可买 <strong>${maxLotsByCash} 手</strong>）` : ""}`);
@@ -5273,9 +6214,10 @@
 
       lines.push(`
         <div class="exit-contract-box">
-          <div><strong>📋 买入前退出契约（先想好怎么卖，再出手）</strong> <span class="rr-pill ${effRR >= 1.5 ? "good" : "bad"}">盈亏比 ${effRR} : 1 ${effRR >= 1.5 ? "✓ 赔率达标" : "⚠️ 赔率偏低(<1.5)"}</span></div>
+          <div><strong>📋 买入前退出契约（先想好怎么卖，再出手）</strong> <span class="rr-pill ${effRR >= 1.5 ? "good" : "bad"}">净盈亏比 ${effRR} : 1 ${effRR >= 1.5 ? "✓ 赔率达标" : "⚠️ 赔率偏低(<1.5)"}</span> <span style="font-size:11px;color:var(--text-secondary);">（毛口径 ${exitPlan.rrGross} : 1）</span></div>
           <div>🎯 预期卖出区：<strong>${exitPlan.targetLow.toFixed(digits)} ~ ${exitPlan.targetHigh.toFixed(digits)}</strong> · ⏱️ 周期：${escapeHtml(exitPlan.horizonText)}</div>
           <div>🛑 硬止损防线：<strong>${effectiveStop.toFixed(digits)}</strong>（触发最大亏损 <strong class="down">${formatMoney(lossAmt, true)} 元 / ${stopPct.toFixed(2)}%</strong>）</div>
+          <div>💸 往返交易成本：<strong>${exitPlan.costPctStr}</strong>（约 ${exitPlan.costBp}bp${exitPlan.hitCommissionMin ? " · 已触发 5 元最低佣金" : " · 按标准费率，未计 5 元最低佣金"}）${exitPlan.coversCost ? "" : ' · <strong class="up">⚠️ 预期收益覆盖不了成本</strong>'}</div>
         </div>
       `);
 
@@ -5351,15 +6293,63 @@
         : "";
 
       // 反T / 正T 区间模块（仅实盘持仓卡片展示）
+      const costM = ts.costModel || { roundTripPctStr: "—", roundTripBp: 0, hitCommissionMin: false };
+
+      // 实盘流水联动：反T待接回 / 正T可T出（仅实盘持仓卡）
+      let revTLinkHtml = "";
+      let fwdTLinkHtml = "";
+      let rebuyHighShown = ts.reverseT.rebuyHigh;
+      let fwdSellLowShown = ts.forwardT.sellLow;
+      if (kind === "H") {
+        const tst = getHoldingTradeState(item.code);
+        if (tst.openRevTShares > 0 && tst.breakevenRebuy) {
+          rebuyHighShown = Math.min(ts.reverseT.rebuyHigh, tst.breakevenRebuy);
+          revTLinkHtml = `
+            <div class="t-strat-row t-linked">
+              <span>🔁 待接回 <strong>${tst.openRevTShares.toLocaleString("zh-CN")}</strong> 份（卖均价 ${tst.avgSellPrice.toFixed(digits)}）· 含费保本线 ≤ <strong>${tst.breakevenRebuy.toFixed(digits)}</strong></span>
+              <button type="button" class="t-link-btn btn-fill-revt-rebuy" data-code="${escapeHtml(item.code)}" data-shares="${tst.openRevTShares}" data-price="${rebuyHighShown.toFixed(digits)}">代入反T接回</button>
+            </div>
+          `;
+        }
+        if (tst.sellableToday < 100) {
+          fwdTLinkHtml = `
+            <div class="t-strat-row t-blocked">
+              <span>🔒 今日无可用昨仓（T+1 锁定），暂不可正T卖出</span>
+            </div>
+          `;
+        } else if (tst.todayBought > 0 && tst.canTOut >= 100 && tst.breakevenSell) {
+          fwdSellLowShown = Math.max(ts.forwardT.sellLow, tst.breakevenSell);
+          fwdTLinkHtml = `
+            <div class="t-strat-row t-linked fwd">
+              <span>⚡ 今日已低吸 <strong>${tst.todayBought.toLocaleString("zh-CN")}</strong> 份（买均价 ${tst.avgBuyPrice.toFixed(digits)}）· 可T出 <strong>${tst.canTOut.toLocaleString("zh-CN")}</strong> 份 · 含费净盈底线 ≥ <strong>${tst.breakevenSell.toFixed(digits)}</strong></span>
+              <button type="button" class="t-link-btn btn-fill-fwd-t-sell" data-code="${escapeHtml(item.code)}" data-shares="${tst.canTOut}" data-price="${fwdSellLowShown.toFixed(digits)}">代入正T卖出</button>
+            </div>
+          `;
+        }
+      }
+      const rebuyInverted = rebuyHighShown < ts.reverseT.rebuyLow - 1e-9;
+      const fwdInverted = fwdSellLowShown > ts.forwardT.sellHigh + 1e-9;
+
       const tStrategyHtml = kind === "H" ? `
         <div class="t-strat-box num">
           <div class="t-strat-row rev-t">
             <span><strong>🔄 反T(主推·不加敞口)</strong>：先卖 <strong>${ts.reverseT.sellLow.toFixed(digits)}~${ts.reverseT.sellHigh.toFixed(digits)}</strong></span>
-            <span>→ 接回 <strong class="down">${ts.reverseT.rebuyLow.toFixed(digits)}~${ts.reverseT.rebuyHigh.toFixed(digits)}</strong></span>
+            <span>→ 接回 <strong class="down">${ts.reverseT.rebuyLow.toFixed(digits)}~${rebuyHighShown.toFixed(digits)}</strong>${rebuyInverted ? ' <strong class="up">⚠️ 保本线已低于量化下沿，优先保本</strong>' : ""}</span>
+            <span>净价差 <strong class="${ts.reverseT.coversCost ? "up" : "down"}">${ts.reverseT.netSpreadPctStr}</strong>${ts.reverseT.coversCost ? "" : ' <strong class="up">⚠️ 覆盖不了成本</strong>'}</span>
           </div>
+          ${revTLinkHtml}
           <div class="t-strat-row fwd-t ${isHighConc ? "gated" : ""}">
             <span><strong>⚡ 正T(${isHighConc ? "高集中度门控" : "早盘急杀辅用"})</strong>：低吸 <strong>${ts.forwardT.buyLow.toFixed(digits)}~${ts.forwardT.buyHigh.toFixed(digits)}</strong></span>
-            <span>→ 14:30前T出 <strong class="up">${ts.forwardT.sellLow.toFixed(digits)}~${ts.forwardT.sellHigh.toFixed(digits)}</strong></span>
+            <span>→ 14:30前T出 <strong class="up">${fwdSellLowShown.toFixed(digits)}~${ts.forwardT.sellHigh.toFixed(digits)}</strong>${fwdInverted ? ' <strong class="up">⚠️ 净盈底线已高于量化上沿，勿硬做</strong>' : ""}</span>
+            <span>净收益 <strong class="${ts.forwardT.coversCost ? "up" : "down"}">${ts.forwardT.netGainPctStr}</strong>${ts.forwardT.coversCost ? "" : ' <strong class="up">⚠️ 覆盖不了成本</strong>'}</span>
+          </div>
+          ${fwdTLinkHtml}
+          <div class="t-strat-row" style="font-size:11px;color:var(--text-secondary);">
+            <span>💸 往返成本 <strong>${costM.roundTripPctStr}</strong>（约 ${costM.roundTripBp}bp${costM.hitCommissionMin ? " · 已触发5元最低佣金" : ""}）</span>
+            <span>🧭 区间锚点：<strong>${escapeHtml(ql.meta.anchorModeLabel || "昨收")}</strong></span>
+          </div>
+          <div class="t-strat-row" style="font-size:11px;color:#b45309;">
+            <span>⚠️ ${escapeHtml(ts.forwardT.tPlus1Note || "")}</span>
           </div>
         </div>
       ` : "";
@@ -5464,6 +6454,10 @@
               <div class="q-kv-item">
                 <span class="q-kv-k">条件尾部期望 CVaR95 / ES</span>
                 <span class="q-kv-v down">${ind.cvar95.cvar95Pct} (尾部 ${ind.cvar95.tailCount}日 · ${ind.cvar95.tailSeverityRatio}x肥尾)</span>
+              </div>
+              <div class="q-kv-item">
+                <span class="q-kv-k">盘中下探分布 VaR95/CVaR95（黄金坑定价口径）</span>
+                <span class="q-kv-v down">${ind.intradayLowVaR95 ? `${ind.intradayLowVaR95.var95LowPct} / ${ind.intradayLowVaR95.cvar95LowPct} (尾部 ${ind.intradayLowVaR95.tailCount}日 · 最深 ${ind.intradayLowVaR95.worstLowDay ? ind.intradayLowVaR95.worstLowDay.rLowStr + " (" + ind.intradayLowVaR95.worstLowDay.date + ")" : "—"})` : "—"}</span>
               </div>
               <div class="q-kv-item">
                 <span class="q-kv-k">结构轨反转门槛 δ (平衡档 k=${sw.k})</span>
@@ -5604,8 +6598,15 @@
         const secId = h.sector || "OTHER";
         const currentSecPct = st.totalMv > 0 ? ((st.sectorMvMap[secId] || 0) / st.totalMv) * 100 : 0;
         const breakeven = curP > 0 && h.cost > curP ? `+${(((h.cost - curP) / curP) * 100).toFixed(1)}%` : "已盈利";
-        const defaultSell = Math.max(100, Math.floor(h.shares * 0.25 / 100) * 100);
+        const tstH = getHoldingTradeState(h.code);
+        const defaultSell = Math.max(100, Math.floor(tstH.sellableToday * 0.25 / 100) * 100);
         const c = getHoldingCalcState(h.code, defaultSell);
+        const lastTrade = getLatestTradeRecordForCode(h.code);
+        const lastTradeHtml = lastTrade ? `
+            <div class="last-trade-line num">
+              最近实操：<strong>${escapeHtml(lastTrade.date)}</strong> ${lastTrade.side === "SELL" ? "卖" : "买"} <strong>${lastTrade.shares.toLocaleString("zh-CN")}</strong> @${lastTrade.price.toFixed(digits)}${lastTrade.note ? ` · ${escapeHtml(lastTrade.note)}` : ""}
+            </div>
+          ` : "";
 
         const sellReasonsHtml = c.mode === "SELL" ? `
           <div class="sell-reason-wrap">
@@ -5682,11 +6683,13 @@
                 </div>
                 ${sellReasonsHtml}
                 <div class="calc-out num" id="calc-out-holding-${escapeHtml(h.code)}">${computeHoldingCalcHtml(h)}</div>
-                <div style="display:flex;justify-content:flex-end;">
+                <div style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;">
                   <button type="button" class="btn-xs btn-accent-soft btn-lock-contract" data-kind="H" data-code="${escapeHtml(h.code)}">📌 锁定本笔交易契约</button>
+                  <button type="button" class="btn-xs btn-record-trade" data-kind="H" data-code="${escapeHtml(h.code)}">✅ 记为实盘成交</button>
                 </div>
               </div>
             </details>
+            ${lastTradeHtml}
 
             <div class="t1-foot">
               <span>${escapeHtml(q.ts || "待直连刷新")}</span>
@@ -5775,8 +6778,9 @@
                   <input type="number" step="0.001" class="input-sm num calc-input" data-kind="S" data-code="${escapeHtml(s.code)}" data-field="stopPrice" value="${escapeHtml(c.stopPrice)}" placeholder="${defaultAtrStop || "自动按 1.5×ATR14 校准"}">
                 </div>
                 <div class="calc-out num" id="calc-out-sniper-${escapeHtml(s.code)}">${computeSniperCalcHtml(s)}</div>
-                <div style="display:flex;justify-content:flex-end;">
+                <div style="display:flex;justify-content:flex-end;gap:6px;flex-wrap:wrap;">
                   <button type="button" class="btn-xs btn-accent-soft btn-lock-contract" data-kind="S" data-code="${escapeHtml(s.code)}">📌 锁定本笔狙击退出契约</button>
+                  <button type="button" class="btn-xs btn-record-trade" data-kind="S" data-code="${escapeHtml(s.code)}">✅ 记为实盘成交</button>
                 </div>
               </div>
             </details>
@@ -5923,17 +6927,23 @@
                 summary: `委托价 ${opP.toFixed(digits)} 计划卖出 ${c.sellShares} 份/股 · 归因：${reasonObj.label}`
               };
             } else {
-              const exitPlan = computeExitContractForBuy(opP, c.activeTier || "GOLDEN", qRep, digits);
+              const exitPlan = computeExitContractForBuy(opP, c.activeTier || "GOLDEN", qRep, digits, {
+                isEtf: !!item.isEtf,
+                orderAmount: 0
+              });
               record = {
                 side: "BUY",
                 createdAt: nowStr,
-                summary: `买入价 ${opP.toFixed(digits)} → 目标卖出区 ${exitPlan.targetLow.toFixed(digits)}~${exitPlan.targetHigh.toFixed(digits)} | 硬止损 ${exitPlan.hardStop.toFixed(digits)} | 盈亏比 ${exitPlan.rr}:1 | ${exitPlan.horizonText}`
+                summary: `买入价 ${opP.toFixed(digits)} → 目标卖出区 ${exitPlan.targetLow.toFixed(digits)}~${exitPlan.targetHigh.toFixed(digits)} | 硬止损 ${exitPlan.hardStop.toFixed(digits)} | 净盈亏比 ${exitPlan.rr}:1（毛 ${exitPlan.rrGross}） | 往返成本 ${exitPlan.costPctStr} | ${exitPlan.horizonText}`
               };
             }
           } else {
             const c = getSniperCalcState(code);
             const buyP = parseFloat(c.buyPrice) > 0 ? parseFloat(c.buyPrice) : curP;
-            const exitPlan = computeExitContractForBuy(buyP, c.activeTier || "GOLDEN", qRep, digits);
+            const exitPlan = computeExitContractForBuy(buyP, c.activeTier || "GOLDEN", qRep, digits, {
+              isEtf: !!item.isEtf,
+              orderAmount: 0
+            });
             const stopP = parseFloat(c.stopPrice) > 0 ? parseFloat(c.stopPrice) : exitPlan.hardStop;
             record = {
               side: "BUY",
@@ -5966,6 +6976,63 @@
         });
       });
 
+      // ✅ 记为实盘成交：读取计算器价格/100整数手/方向 → 确认 → 入账并自动更新持仓
+      grid.querySelectorAll(".btn-record-trade").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          handleRecordTradeFromCalc(btn.getAttribute("data-kind"), btn.getAttribute("data-code"));
+        });
+      });
+
+      // 🔁 代入反T接回（买入模式）
+      grid.querySelectorAll(".btn-fill-revt-rebuy").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const code = btn.getAttribute("data-code");
+          const h = (state.holdings || []).find(x => x.code === code);
+          if (!h) return;
+          const digits = h.isEtf ? 3 : 2;
+          const price = parseFloat(btn.getAttribute("data-price"));
+          const shares = Math.floor((parseFloat(btn.getAttribute("data-shares")) || 0) / 100) * 100;
+          if (!(price > 0) || shares < 100) {
+            showToast("待接回数量不足 1 手（100 整数手），无法代入");
+            return;
+          }
+          const c = getHoldingCalcState(code, 100);
+          c.mode = "ADD";
+          c.price = price.toFixed(digits);
+          c.amount = String(Math.round(price * shares));
+          renderTier1(false);
+          openCalcDetailsFor(code, "H");
+          showToast(`🔁 已代入反T接回：${shares.toLocaleString("zh-CN")} 份 @${c.price}（买入模式）`);
+        });
+      });
+
+      // ⚡ 代入正T卖出（卖出模式）
+      grid.querySelectorAll(".btn-fill-fwd-t-sell").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const code = btn.getAttribute("data-code");
+          const h = (state.holdings || []).find(x => x.code === code);
+          if (!h) return;
+          const digits = h.isEtf ? 3 : 2;
+          const price = parseFloat(btn.getAttribute("data-price"));
+          const shares = Math.floor((parseFloat(btn.getAttribute("data-shares")) || 0) / 100) * 100;
+          if (!(price > 0) || shares < 100) {
+            showToast("可T出数量不足 1 手（100 整数手），无法代入");
+            return;
+          }
+          const c = getHoldingCalcState(code, 100);
+          c.mode = "SELL";
+          c.sellReason = "HIT_TARGET";
+          c.price = price.toFixed(digits);
+          c.sellShares = String(shares);
+          renderTier1(false);
+          openCalcDetailsFor(code, "H");
+          showToast(`⚡ 已代入正T卖出：${shares.toLocaleString("zh-CN")} 份 @${c.price}`);
+        });
+      });
+
       // 快捷预设按钮
       grid.querySelectorAll(".btn-calc-preset").forEach(btn => {
         btn.addEventListener("click", (e) => {
@@ -5988,9 +7055,14 @@
               c.mode = "ADD";
               c.amount = String(Math.floor(stNow.cashNum * 0.20));
             } else if (action === "SELL_25") {
+              const tst = getHoldingTradeState(code);
+              if (tst.sellableToday < 100) {
+                showToast(`🔒 今日可卖昨仓仅 ${tst.sellableToday} 份（T+1 锁定），无法反T卖出`);
+                return;
+              }
               c.mode = "SELL";
               c.sellReason = "REV_T";
-              c.sellShares = String(Math.max(100, Math.floor(h.shares * 0.25 / 100) * 100));
+              c.sellShares = String(Math.max(100, Math.floor(tst.sellableToday * 0.25 / 100) * 100));
             }
             renderTier1(false);
           } else {
@@ -6384,8 +7456,11 @@
       state.manageTab = tab;
       document.getElementById("mtab-holdings").classList.toggle("active", tab === "HOLDINGS");
       document.getElementById("mtab-snipers").classList.toggle("active", tab === "SNIPERS");
+      document.getElementById("mtab-tradelog").classList.toggle("active", tab === "TRADELOG");
       document.getElementById("panel-holdings").style.display = tab === "HOLDINGS" ? "flex" : "none";
       document.getElementById("panel-snipers").style.display = tab === "SNIPERS" ? "flex" : "none";
+      document.getElementById("panel-tradelog").style.display = tab === "TRADELOG" ? "flex" : "none";
+      if (tab === "TRADELOG") renderTradeLogPanel();
     }
 
     function renderManageLists() {
@@ -6499,6 +7574,7 @@
       }
 
       renderManageLists();
+      renderTradeLogPanel();
       openModal(manageModal);
     }
 
@@ -6875,6 +7951,7 @@
         },
         local_holdings: state.holdings,
         local_snipers: state.snipers,
+        trade_log: state.tradeLog,
         base_pool: BASE_TICKERS
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" });
@@ -6901,6 +7978,8 @@
     document.querySelectorAll(".m-tab").forEach(btn => {
       btn.addEventListener("click", () => switchManageTab(btn.getAttribute("data-mtab")));
     });
+
+    document.getElementById("btn-add-trade-log").addEventListener("click", handleAddManualTrade);
 
     document.getElementById("h-preset-select").addEventListener("change", (e) => {
       const tk = BASE_BY_CODE[e.target.value];
@@ -7007,10 +8086,11 @@
       const backup = JSON.stringify({
         availableCash: state.availableCash,
         holdings: state.holdings,
-        snipers: state.snipers
+        snipers: state.snipers,
+        tradeLog: state.tradeLog
       });
       copyTextSafe(backup).then(ok => {
-        showToast(ok ? "📤 已复制持仓与狙击池备份字符串，可发到手机/家用电脑恢复" : "⚠️ 复制失败，请手动选择文本复制");
+        showToast(ok ? "📤 已复制持仓、狙击池与实盘流水备份字符串，可发到手机/家用电脑恢复" : "⚠️ 复制失败，请手动选择文本复制");
       });
     });
 
@@ -7049,18 +8129,27 @@
         state.holdings = nextHoldings;
         state.snipers = nextSnipers;
         if (parsed.availableCash !== undefined) state.availableCash = parsed.availableCash;
+        // 向下兼容：旧备份不含 tradeLog 时保持本机现有流水不变
+        let droppedT = 0;
+        if (parsed.tradeLog !== undefined) {
+          if (!Array.isArray(parsed.tradeLog)) throw new Error("tradeLog 字段必须是数组");
+          const rt = sanitizeTradeLog(parsed.tradeLog);
+          state.tradeLog = rt.list;
+          droppedT = rt.dropped;
+          saveJSON(TRADE_LOG_KEY, state.tradeLog);
+        }
         saveJSON(STORAGE_KEYS.holdings, state.holdings);
         saveJSON(STORAGE_KEYS.snipers, state.snipers);
         saveJSON(STORAGE_KEYS.cash, state.availableCash);
         ensureQuoteSlots();
         renderManageLists();
+        renderTradeLogPanel();
         renderAllQuoteViews(false);
         // 同步静态现金输入框的显示值（避免重建后丢失回填）
-        const _ci = document.getElementById("cash-input");
-        if (_ci && _ci !== document.activeElement) _ci.value = state.availableCash || "";
+        syncCashInputDisplay();
         fetchLiveQuotes(false);
-        const warnTxt = (droppedH || droppedS) ? `（已自动剔除无效记录：持仓 ${droppedH} 条 / 狙击 ${droppedS} 条）` : "";
-        showToast(`✅ 已成功恢复跨设备持仓与狙击池数据${warnTxt}`);
+        const warnTxt = (droppedH || droppedS || droppedT) ? `（已自动剔除无效记录：持仓 ${droppedH} 条 / 狙击 ${droppedS} 条 / 流水 ${droppedT} 条）` : "";
+        showToast(`✅ 已成功恢复跨设备持仓、狙击池与实盘流水数据${warnTxt}`);
       } catch (e) {
         showToast(`❌ 备份格式无效：${e && e.message ? e.message : "请检查是否完整粘贴"}`);
       }
