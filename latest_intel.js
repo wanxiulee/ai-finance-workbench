@@ -1,9 +1,9 @@
 /* =========================================================================
  * AI 硬科技财经情报工作台 · 最新情报包
  * 由阶段二闭环流程生成（采集 raw_digest.txt → 多空辩论审计 → 写入本文件）
- * 班次名：08:50 盘前定调；实际采集 2026-12-15 08:59:49（周二盘前，A股未开盘）。
+ * 班次名：08:50 盘前定调；实际采集 2026-12-15 09:07:37（周二盘前，A股未开盘）。
  * 口径：A股为 12/14 周一收盘（前收基准，成交额真实非零）；美股为隔夜 12/14 周一收盘定稿；
- *       国内电报为 12/15 07:41 至 08:46；全部数据来自本次 raw_digest.txt。
+ *       国内电报为 12/15 08:04 至 08:46；全部数据来自本次 raw_digest.txt。
  * 数据来源：腾讯行情(48) / 财联社电报(20) / 新浪7x24(50) / 东财7x24(0) / 海外RSS(16)
  * 合规：688 标的仅作产业风向标，交易敞口一律映射 ETF 或观察池非 688 龙头。
  * 免责声明：本文件为研究记录，不构成任何个股买入建议。
@@ -12,7 +12,7 @@
 window.__LATEST_INTEL__ = {
   "dateStr": "2026-12-15",
   "dateLabel": "2026-12-15 08:50 盘前定调 (DeepSeek-V4.1-Flash)",
-  "generatedAt": "2026-12-15T08:59:49+08:00",
+  "generatedAt": "2026-12-15T09:07:37+08:00",
   "isLiveAi": true,
 
   "pulse": [
@@ -117,14 +117,14 @@ window.__LATEST_INTEL__ = {
       "priority": "P1",
       "grade": "C",
       "discType": "TREND",
-      "discTag": "🤖 AI应用与智能体：谷歌Gemini智能体落地、苹果推迟手表AI功能，A股缺直接标的只作观察",
-      "title": "财联社 08:46：谷歌推出 Gemini AI 智能体、个人智能体成头部厂商核心赛道；07:41 苹果因隐私无限期推迟手表AI对话；科大讯飞 +0.91%",
-      "fact": "财联社 12/15 08:46:39 电报解读：谷歌推出 Gemini AI 智能体，个人智能体已成为头部 AI 厂商战略布局的核心赛道，这家公司已发布多智能体协作系统。财联社 12/15 07:41:39：苹果公司周一宣布，因隐私问题担忧，无限期推迟智能手表上的 Siri Recap 和 Live Rewind 功能，原计划随 watchOS 27.3 更新在本周发布。raw_digest.txt 12/14 收盘：sz002230 科大讯飞 35.46(+0.91%，7.40亿)。海外一手：Google AI Blog《Search Live adds new visual responses for your voice conversations》、OpenAI News《Meet Skydive》《Preserving human understanding in the age of superintelligence》、NVIDIA Blog《What Should Companies Invest in When AI Models Keep Getting Better?》，原文链接见附录。",
+      "discTag": "🤖 AI应用与智能体：谷歌Gemini智能体落地、个人智能体成头部厂商核心赛道，A股缺直接标的只作观察",
+      "title": "财联社 08:46：谷歌推出 Gemini AI 智能体、个人智能体成头部厂商核心赛道；科大讯飞 +0.91%",
+      "fact": "财联社 12/15 08:46:39 电报解读：谷歌推出 Gemini AI 智能体，个人智能体已成为头部 AI 厂商战略布局的核心赛道，这家公司已发布多智能体协作系统。raw_digest.txt 12/14 收盘：sz002230 科大讯飞 35.46(+0.91%，7.40亿)。海外一手：Google AI Blog《Search Live adds new visual responses for your voice conversations》《Playground is expanding to more countries and languages around the world》、OpenAI News《Meet Skydive》《Preserving human understanding in the age of superintelligence》、NVIDIA Blog《What Should Companies Invest in When AI Models Keep Getting Better?》，原文链接见附录。",
       "mapping": "AI 应用/智能体为叙事主线，A股缺直接映射标的，观察池【科大讯飞 002230】只观察不追高；交易敞口仍为【通信ETF国泰 515880】【科创半导体ETF华夏 588170】，不据海外模型/博客标题新增 A股仓位。",
-      "action": "①智能体赛道叙事强化但属海外厂商进展，A股映射有限，按题材情绪不按业绩处理；②祖训一：周二若 AI 应用票因 Gemini 消息一致高开，不追、活跃仓高抛；③苹果推迟手表 AI 反映隐私/体验约束仍在，AI 终端落地节奏有不确定性，不据此看空全链；④祖训三：尾盘无消息急拉按诱多处理、不过夜。",
-      "counterView": "反方挑刺：Gemini 智能体与多智能体协作代表 AI 应用商业化方向，对算力需求是增量；苹果推迟属单一功能的隐私权衡，不改变 AI 终端大势。但 A股相关票 12/14 涨幅有限、资金未一致买单，叙事难直接兑现。证伪点：若周二科大讯飞放量转强且 AI 应用板块出现涨停梯队，则题材可升级、追高禁令可放松；若冲高回落则按概念一日游处理。",
+      "action": "①智能体赛道叙事强化但属海外厂商进展，A股映射有限，按题材情绪不按业绩处理；②祖训一：周二若 AI 应用票因 Gemini 消息一致高开，不追、活跃仓高抛；③海外模型迭代与 A股标的缺乏直接业务对应，不据标题追概念；④祖训三：尾盘无消息急拉按诱多处理、不过夜。",
+      "counterView": "反方挑刺：Gemini 智能体与多智能体协作代表 AI 应用商业化方向，对算力需求是增量；但 A股相关票 12/14 涨幅有限、资金未一致买单，叙事难直接兑现，且谷歌智能体为海外进展、A股缺纯正标的。证伪点：若周二科大讯飞放量转强且 AI 应用板块出现涨停梯队，则题材可升级、追高禁令可放松；若冲高回落则按概念一日游处理。",
       "mappedCodes": ["SZ002230", "SH515880", "SH588170"],
-      "sourceLabel": "财联社 12/15 08:46:39 与 07:41:39 电报 + raw_digest.txt 12/14 收盘（科大讯飞）+ 海外 RSS 原文链接",
+      "sourceLabel": "财联社 12/15 08:46:39 电报 + raw_digest.txt 12/14 收盘（科大讯飞）+ 海外 RSS 原文链接",
       "url": "https://openai.com/index/preserving-human-understanding"
     },
     {
