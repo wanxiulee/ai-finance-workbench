@@ -230,9 +230,9 @@
     .switch input:checked + .slider::before { transform: translateX(16px); }
 
     /* =========================================================================
-       2. 首屏：1分钟极速脉搏（3列）
+       2. 首屏：1分钟极速脉搏（顶部全宽总纲 + 下方左右双列风险/国内硬变量）
        ========================================================================= */
-    .pulse-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 14px; }
+    .pulse-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
 
     .pulse-card {
       background: var(--bg-card);
@@ -242,8 +242,13 @@
       padding: 13px 15px;
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 7px;
       box-shadow: var(--shadow-sm);
+    }
+    .pulse-card.pulse-hero {
+      grid-column: 1 / -1;
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 65%);
+      border-top-width: 4px;
     }
     .pulse-card.policy { border-top-color: var(--up-red); }
     .pulse-card.macro { border-top-color: var(--accent); }
@@ -253,7 +258,49 @@
     .pulse-card.policy .pulse-eyebrow { color: var(--up-red-dark); }
     .pulse-card.macro .pulse-eyebrow { color: var(--accent); }
     .pulse-card.risk .pulse-eyebrow { color: #b45309; }
-    .pulse-title { font-size: 14.5px; font-weight: 700; color: var(--text-primary); }
+    .pulse-title { font-size: 14.5px; font-weight: 700; color: var(--text-primary); line-height: 1.45; }
+    .pulse-ticker-chips { display: flex; flex-wrap: wrap; gap: 5px; }
+    .pulse-chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11.5px; font-weight: 600; padding: 2px 7px; border-radius: 5px;
+      background: var(--bg-subtle); border: 1px solid var(--border-light); color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
+    }
+    .pulse-chip.up { background: var(--up-bg); border-color: var(--up-border); color: var(--up-red-dark); }
+    .pulse-chip.down { background: var(--down-bg); border-color: var(--down-border); color: var(--down-green-text); }
+    .pulse-bullets {
+      list-style: none; padding: 0; margin: 0;
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .pulse-bullets li {
+      position: relative; padding-left: 12px;
+      font-size: 12.4px; color: var(--text-body); line-height: 1.55;
+    }
+    .pulse-bullets li::before {
+      content: "•"; position: absolute; left: 0; top: 0; color: var(--accent); font-weight: 700;
+    }
+    .pulse-card.risk .pulse-bullets li::before { color: #d97706; }
+    .pulse-card.policy .pulse-bullets li::before { color: var(--up-red); }
+    .pulse-bullets .hl-up { color: var(--up-red-dark); font-weight: 700; }
+    .pulse-bullets .hl-down { color: var(--down-green-text); font-weight: 700; }
+    .pulse-bullets .hl-warn { color: #b45309; font-weight: 700; }
+    .pulse-bullets .hl-tag {
+      display: inline-block; padding: 0 4px; border-radius: 4px;
+      background: var(--accent-bg); color: var(--accent-dark); font-weight: 600; font-size: 11.5px;
+    }
+    .pulse-bullets .hl-key {
+      display: inline-block; padding: 0 5px; border-radius: 4px; margin-right: 4px;
+      background: #fef3c7; color: #92400e; font-weight: 700; font-size: 11.5px;
+    }
+    .pulse-more {
+      border-top: 1px dashed var(--border-light); padding-top: 6px; margin-top: 2px;
+    }
+    .pulse-more summary {
+      cursor: pointer; font-size: 11.8px; font-weight: 600; color: var(--accent);
+      list-style: none; user-select: none;
+    }
+    .pulse-more summary::-webkit-details-marker { display: none; }
+    .pulse-more[open] summary { margin-bottom: 6px; }
     .pulse-desc { font-size: 12.6px; color: var(--text-body); line-height: 1.56; }
 
     /* =========================================================================
@@ -300,6 +347,9 @@
     }
     .d-tab.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
 
+    .discipline-box.is-collapsed .tenet-grid { display: none; }
+    .discipline-box.is-collapsed .discipline-header { margin-bottom: 0; }
+
     .tenet-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
     .tenet-item {
       border: 1px solid var(--border-light); background: var(--bg-subtle); border-radius: 8px;
@@ -314,6 +364,118 @@
     .rule-tag { display: inline-block; font-size: 10.5px; font-weight: 700; padding: 1px 5px; border-radius: 4px; margin-right: 4px; }
     .rule-sell { background: var(--up-bg); color: var(--up-red-dark); border: 1px solid var(--up-border); }
     .rule-buy { background: var(--accent-bg); color: var(--accent); border: 1px solid var(--accent-border); }
+
+    /* 三大祖训动态亮灯与个股卡片内联提醒 + 狙击补位推荐 */
+    .tenet-phase-badge {
+      font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+      background: #eff6ff; color: var(--accent-dark); border: 1px solid var(--accent-border);
+    }
+    .tenet-phase-badge.warn { background: var(--warn-bg); color: #b45309; border-color: var(--warn-border); }
+    .tenet-live-hits { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .tenet-hit-chip {
+      font-family: inherit; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 5px;
+      border: 1px solid var(--warn-border); background: var(--warn-bg); color: #92400e; cursor: pointer;
+    }
+    .tenet-hit-chip.lv-red { border-color: #fda4af; background: #fff1f2; color: #be123c; }
+    .tenet-hit-chip:hover { filter: brightness(0.96); }
+
+    .t1-tenet-alerts { display: flex; flex-direction: column; gap: 5px; margin: 2px 0; }
+    .t1-tenet-alert {
+      font-size: 11.3px; line-height: 1.45; padding: 6px 8px; border-radius: 6px;
+      border: 1px solid var(--warn-border); border-left: 3px solid #d97706;
+      background: #fffbeb; color: #78350f;
+    }
+    .t1-tenet-alert.lv-red {
+      border-color: #fda4af; border-left-color: #e11d48;
+      background: #fff1f2; color: #881337;
+    }
+    .t1-tenet-alert strong { font-weight: 700; }
+
+    .sniper-suggest-bar {
+      grid-column: 1 / -1;
+      background: var(--bg-subtle); border: 1px dashed var(--accent-border); border-radius: 10px;
+      padding: 11px 14px; display: flex; flex-direction: column; gap: 8px;
+    }
+    .sniper-suggest-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+      font-size: 12.2px; color: var(--text-body);
+    }
+    .sniper-suggest-list { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sniper-suggest-chip {
+      background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 8px;
+      padding: 7px 10px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 12px;
+    }
+    .sniper-suggest-meta { display: flex; flex-direction: column; gap: 2px; }
+    .sniper-suggest-reason { font-size: 11px; color: var(--text-secondary); }
+
+    /* 近期买卖成本观察条 & 未来事件倒计时条 */
+    .recent-trade-strip {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px;
+      background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 7px;
+      padding: 6px 9px; font-size: 11.3px; color: var(--text-secondary);
+    }
+    .recent-trade-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .recent-trade-cell .rt-label { font-size: 10.5px; color: var(--text-secondary); }
+    .recent-trade-cell .rt-val { font-weight: 700; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .t1-event-pill {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 5px 8px; border-radius: 6px; font-size: 11.2px; line-height: 1.4;
+      background: #f0f9ff; border: 1px solid #bae6fd; color: #0369a1;
+      cursor: pointer; text-align: left; width: 100%; font-family: inherit;
+    }
+    .t1-event-pill:hover { background: #e0f2fe; }
+    .t1-event-pill.urgent { background: #fff7ed; border-color: #fed7aa; color: #c2410c; }
+
+    /* 近期催化与未来事件雷达 */
+    .events-box {
+      background: var(--bg-card); border: 1px solid var(--border-card); border-left: 4px solid #0284c7;
+      border-radius: var(--radius); padding: 12px 15px; margin-bottom: 14px; box-shadow: var(--shadow-sm);
+    }
+    .events-box.is-collapsed .events-body { display: none; }
+    .events-head {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .events-title-wrap { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .events-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .events-controls { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .events-body { margin-top: 10px; display: flex; flex-direction: column; gap: 10px; }
+    .events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 9px; }
+    .event-card {
+      background: var(--bg-subtle); border: 1px solid var(--border-light); border-radius: 8px;
+      padding: 9px 11px; display: flex; flex-direction: column; gap: 5px; font-size: 12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .event-card.highlight { border-color: #0284c7; box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.16); }
+    .event-card.urgent { border-left: 3px solid #ea580c; background: #fffaf5; }
+    .event-card-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .event-countdown {
+      font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 4px;
+      background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd;
+    }
+    .event-countdown.urgent { background: #ffedd5; color: #c2410c; border-color: #fed7aa; }
+    .event-conf {
+      font-size: 10.5px; font-weight: 600; padding: 1px 5px; border-radius: 4px;
+      background: var(--bg-card); border: 1px solid var(--border-card); color: var(--text-secondary);
+    }
+    .event-conf.confirmed { color: #15803d; border-color: #bbf7d0; background: #f0fdf4; }
+    .event-card-title { font-weight: 700; color: var(--text-primary); font-size: 12.6px; line-height: 1.4; }
+    .event-card-meta { font-size: 11.4px; color: var(--text-body); line-height: 1.48; }
+    .event-card-tactic { font-size: 11.3px; color: #92400e; background: #fffbeb; border: 1px solid #fde68a; border-radius: 5px; padding: 4px 7px; line-height: 1.45; }
+    .event-card-foot { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 5px; font-size: 11px; color: var(--text-secondary); }
+    .event-form-box {
+      background: #f8fafc; border: 1px dashed var(--accent-border); border-radius: 8px;
+      padding: 10px 12px; display: none; flex-direction: column; gap: 8px;
+    }
+    .event-form-box.open { display: flex; }
+
+    /* 做T流水统计窗口胶囊 */
+    .t-window-wrap { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .t-win-btn {
+      font-family: inherit; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px;
+      border: 1px solid var(--border-card); background: var(--bg-card); color: var(--text-secondary); cursor: pointer;
+    }
+    .t-win-btn.active { background: var(--accent); border-color: var(--accent); color: #ffffff; }
 
     /* =========================================================================
        通用分区头
@@ -694,22 +856,55 @@
        9. 弹窗系统（导入弹窗 + AI设置/测Key弹窗 + 动态持仓/狙击管理弹窗）
        ========================================================================= */
     .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48);
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.35);
       display: none; align-items: center; justify-content: center; padding: 14px; z-index: 1000;
     }
     .modal-backdrop.open { display: flex; }
+    /* 非遮挡可拖拽悬浮模式（管理持仓与狙击池专用，不阻塞底层查看实时持仓与情报） */
+    .modal-backdrop.floating-modal {
+      background: transparent;
+      pointer-events: none;
+    }
+    .modal-backdrop.floating-modal .modal-panel {
+      pointer-events: auto;
+      box-shadow: 0 22px 54px rgba(15, 23, 42, 0.28), 0 0 0 1px rgba(37, 99, 235, 0.28);
+    }
 
     .modal-panel {
       background: var(--bg-card); border: 1px solid var(--border-card); border-radius: 12px;
       width: 100%; max-width: 700px; max-height: 90vh; display: flex; flex-direction: column;
       overflow: hidden; box-shadow: 0 18px 42px rgba(15, 23, 42, 0.22);
     }
+    .modal-panel.is-positioned {
+      position: fixed;
+      margin: 0;
+    }
 
     .modal-head {
-      padding: 14px 18px; border-bottom: 1px solid var(--border-light);
+      padding: 12px 16px; border-bottom: 1px solid var(--border-light);
       display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
-    .modal-head h2 { font-size: 15.5px; font-weight: 700; }
+    .modal-head.draggable-head {
+      cursor: grab;
+      user-select: none;
+      touch-action: none;
+      background: var(--bg-subtle);
+    }
+    .modal-head.draggable-head.is-dragging {
+      cursor: grabbing;
+    }
+    .modal-head h2 { font-size: 15px; font-weight: 700; min-width: 0; }
+    .modal-head-tools { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .modal-drag-hint {
+      font-size: 11px; color: var(--text-secondary); padding: 2px 6px;
+      border-radius: 4px; background: var(--bg-card); border: 1px solid var(--border-light);
+      white-space: nowrap;
+    }
+    .modal-reset-pos {
+      font-family: inherit; font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 5px;
+      border: 1px solid var(--border-card); background: var(--bg-card); color: var(--text-secondary); cursor: pointer;
+    }
+    .modal-reset-pos:hover { color: var(--accent); border-color: var(--accent-border); }
     .modal-close {
       background: none; border: none; font-size: 20px; line-height: 1;
       color: var(--text-secondary); cursor: pointer; padding: 4px 8px; border-radius: 6px;
@@ -775,6 +970,17 @@
 
     .flash-live { animation: liveFlash 0.65s ease; }
     @keyframes liveFlash { 0% { background-color: #eef5ff; } 100% { background-color: #ffffff; } }
+
+    .locate-flash {
+      animation: locatePulse 1.5s ease;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.38), 0 10px 26px rgba(37, 99, 235, 0.18) !important;
+      border-color: var(--accent) !important;
+    }
+    @keyframes locatePulse {
+      0% { box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.45); }
+      50% { box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35); }
+      100% { box-shadow: 0 0 0 0 rgba(37, 99, 235, 0); }
+    }
 
     /* =========================================================================
        10. 响应式适配
@@ -1719,6 +1925,51 @@
         max-width: none;
         margin: 0 auto;
       }
+      .modal-drag-hint { display: none; }
+    }
+
+    /* =========================================================================
+       14. 三大祖训按需触发悬浮提醒窗（手动刷新股价时弹出，与右下角异动面板错位）
+       ========================================================================= */
+    .tenet-alert-panel {
+      position: fixed;
+      right: 16px;
+      top: 16px;
+      width: 380px;
+      max-width: calc(100vw - 24px);
+      max-height: 62vh;
+      display: none;
+      flex-direction: column;
+      background: var(--bg-card);
+      border: 1px solid var(--warn-border);
+      border-top: 3px solid #d97706;
+      border-radius: 12px;
+      box-shadow: 0 14px 40px rgba(15, 23, 42, 0.22);
+      z-index: 1450;
+      overflow: hidden;
+    }
+    .tenet-alert-panel.show { display: flex; }
+    .tenet-alert-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 10px 13px; border-bottom: 1px solid var(--border-light); background: #fffbeb;
+    }
+    .tenet-alert-title { font-size: 13px; font-weight: 700; color: #92400e; display: flex; align-items: center; gap: 6px; }
+    .tenet-alert-body {
+      padding: 10px 12px; overflow-y: auto; overscroll-behavior: contain;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .tenet-alert-row {
+      border: 1px solid var(--border-light); border-radius: 8px; padding: 8px 10px;
+      background: var(--bg-subtle); display: flex; flex-direction: column; gap: 4px; font-size: 12px;
+    }
+    .tenet-alert-row.lv-red { border-color: #fda4af; background: #fff1f2; }
+    .tenet-alert-row-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .tenet-alert-foot {
+      padding: 8px 12px; border-top: 1px solid var(--border-light); background: var(--bg-subtle);
+      display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--text-secondary);
+    }
+    @media (max-width: 768px) {
+      .tenet-alert-panel { right: 12px; left: 12px; top: 12px; width: auto; max-width: none; }
     }
   </style>
 </head>
@@ -1769,19 +2020,95 @@
     <section class="pulse-grid" id="pulse-grid" aria-label="1分钟极速脉搏"></section>
 
     <!-- 3. A股三大祖训买卖纪律交互自查条 -->
-    <section class="discipline-box" aria-label="A股三大祖训买卖纪律引擎">
+    <section class="discipline-box" id="discipline-box" aria-label="A股三大祖训买卖纪律引擎">
       <div class="discipline-header">
         <div class="discipline-title-wrap">
           <span class="discipline-title">🧭 A股三大祖训 · 盘前/盘中买卖纪律自查条</span>
           <span class="check-progress" id="check-progress">自查进度：0 / 3</span>
         </div>
         <div class="discipline-tabs" id="discipline-tabs">
-          <button type="button" class="d-tab active" data-mode="ALL">全部展开</button>
+          <button type="button" class="d-tab active" data-mode="ALL" id="btn-tenets-all" title="点击可展开全部；再次点击全部收起">全部展开 ▾</button>
           <button type="button" class="d-tab" data-mode="SELL">卖出纪律</button>
           <button type="button" class="d-tab" data-mode="BUY">买入纪律</button>
         </div>
       </div>
       <div class="tenet-grid" id="tenet-grid"></div>
+    </section>
+
+    <!-- 3.5 近期催化与未来事件雷达（本周/本月/上下游重磅节点，联动正反T与持仓决策） -->
+    <section class="events-box" id="events-section" aria-label="近期催化与未来事件雷达">
+      <div class="events-head">
+        <div class="events-title-wrap">
+          <span class="events-title">📅 近期催化与未来事件雷达</span>
+          <span class="check-progress" id="events-summary-badge">本周/本月节点</span>
+        </div>
+        <div class="events-controls">
+          <button type="button" class="t-win-btn active" data-evfilter="ALL">全部近期</button>
+          <button type="button" class="t-win-btn" data-evfilter="WEEK">本周(7日)</button>
+          <button type="button" class="t-win-btn" data-evfilter="MONTH">本月(30日)</button>
+          <button type="button" class="t-win-btn" data-evfilter="MINE">仅看持仓/狙击</button>
+          <button type="button" class="btn-xs btn-accent-soft" id="btn-toggle-event-form">➕ 登记事件</button>
+          <button type="button" class="btn-xs" id="btn-toggle-events-collapse">▾ 收起</button>
+        </div>
+      </div>
+      <div class="events-body" id="events-body">
+        <div class="event-form-box" id="event-form-box">
+          <div style="font-size:12px;font-weight:700;color:var(--accent);">➕ 登记未来关注事件（仅存本机浏览器，自动联动相关持仓/狙击卡倒计时）</div>
+          <div class="calc-row">
+            <div class="field-group">
+              <label class="field-label" for="ev-date-input">事件日期 *</label>
+              <input type="date" class="input-sm num" id="ev-date-input">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="ev-cat-select">事件分类</label>
+              <select class="filter-select" id="ev-cat-select" style="width:100%;min-height:32px;">
+                <option value="峰会发布">峰会 / 产品发布</option>
+                <option value="财报CapEx">财报 / CapEx指引</option>
+                <option value="业绩信披">业绩预告 / 官方信披</option>
+                <option value="宏观政策">宏观 / 议息政策</option>
+                <option value="个股节点">个股里程碑 / 股东大会</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="ev-sector-select">影响赛道</label>
+              <select class="filter-select" id="ev-sector-select" style="width:100%;min-height:32px;">
+                <option value="OPTICS">光通信与算力网络 (含通信ETF/锐捷)</option>
+                <option value="OSAT">先进封测与晶圆 (含科创半导体ETF)</option>
+                <option value="MEMORY">存储与HBM</option>
+                <option value="POWER">液冷/电源/AIDC</option>
+                <option value="PCB">服务器与PCB(昇腾)</option>
+                <option value="ROBOT">机器人与国产模型</option>
+                <option value="ALL">全硬科技主线通用</option>
+              </select>
+            </div>
+          </div>
+          <div class="calc-row">
+            <div class="field-group">
+              <label class="field-label" for="ev-title-input">事件名称 *</label>
+              <input type="text" class="input-sm" id="ev-title-input" placeholder="如：微软财报及 2027 AI CapEx 指引 / 锐捷网络临时股东大会">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="ev-codes-input">直连标的（逗号分隔6位代码，可选）</label>
+              <input type="text" class="input-sm num" id="ev-codes-input" placeholder="如 301165,515880">
+            </div>
+          </div>
+          <div class="calc-row">
+            <div class="field-group">
+              <label class="field-label" for="ev-impact-input">上下游传导说明（可选）</label>
+              <input type="text" class="input-sm" id="ev-impact-input" placeholder="如：若云厂资本开支超预期，利好光模块与交换机产业链">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="ev-tactic-input">正T/反T/仓位预案（可选）</label>
+              <input type="text" class="input-sm" id="ev-tactic-input" placeholder="如：事件前分歧低吸潜伏，兑现日高开按祖训一逢高反T">
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn-xs" id="btn-cancel-event-form">取消</button>
+            <button type="button" class="btn-xs btn-primary" id="btn-save-custom-event">💾 保存事件</button>
+          </div>
+        </div>
+        <div class="events-grid" id="events-grid"></div>
+      </div>
     </section>
 
     <!-- 4. 第1层：全动态实战交易与持仓驾驶舱 -->
@@ -1925,11 +2252,15 @@
   <!-- =========================================================================
        弹窗 1：动态持仓与狙击池管理中心（支持池内快捷选 + 任意池外新股/ETF输入）
        ========================================================================= -->
-  <div class="modal-backdrop" id="manage-modal" role="dialog" aria-modal="true" aria-labelledby="manage-modal-title">
+  <div class="modal-backdrop floating-modal" id="manage-modal" role="dialog" aria-labelledby="manage-modal-title">
     <div class="modal-panel">
-      <div class="modal-head">
+      <div class="modal-head draggable-head">
         <h2 id="manage-modal-title">✏️ 动态持仓与狙击池管理中心（仅存本机浏览器）</h2>
-        <button type="button" class="modal-close" id="btn-close-manage" aria-label="关闭">&times;</button>
+        <div class="modal-head-tools">
+          <span class="modal-drag-hint">✥ 拖动标题栏可移动</span>
+          <button type="button" class="modal-reset-pos" data-reset-modal="manage-modal" title="恢复弹窗居中">⌖ 居中</button>
+          <button type="button" class="modal-close" id="btn-close-manage" aria-label="关闭">&times;</button>
+        </div>
       </div>
       <div class="modal-body">
         <div class="info-banner">
@@ -2046,15 +2377,19 @@
           </div>
 
           <div class="manage-form-box">
-            <div style="font-size:12.5px;font-weight:700;color:var(--accent);">➕ 手动补录成交</div>
+            <div style="font-size:12.5px;font-weight:700;color:var(--accent);" id="tl-form-title">➕ 手动补录成交</div>
+            <div class="field-group">
+              <label class="field-label" for="tl-code-preset">快捷选择标的（狙击池置顶 / 实盘持仓 / 44只核心池，选中自动填入代码与参考价）</label>
+              <select class="filter-select" id="tl-code-preset" style="width:100%;min-height:32px;"></select>
+            </div>
             <div class="calc-row">
               <div class="field-group">
                 <label class="field-label" for="tl-date-input">成交日期（北京时间）*</label>
                 <input type="date" class="input-sm num" id="tl-date-input">
               </div>
               <div class="field-group">
-                <label class="field-label" for="tl-code-input">证券代码 *</label>
-                <input type="text" class="input-sm num" id="tl-code-input" list="tl-code-datalist" placeholder="如 515880 或 SH515880">
+                <label class="field-label" for="tl-code-input">证券代码（可从上方下拉选，或手输任意6位代码）*</label>
+                <input type="text" class="input-sm num" id="tl-code-input" list="tl-code-datalist" placeholder="如 515880、301165 或 SH515880">
                 <datalist id="tl-code-datalist"></datalist>
               </div>
             </div>
@@ -2122,9 +2457,13 @@
        ========================================================================= -->
   <div class="modal-backdrop" id="import-modal" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
     <div class="modal-panel">
-      <div class="modal-head">
+      <div class="modal-head draggable-head">
         <h2 id="import-modal-title">📋 手动导入今日情报（兼容 Google Gem 一键热更新）</h2>
-        <button type="button" class="modal-close" id="btn-close-import" aria-label="关闭">&times;</button>
+        <div class="modal-head-tools">
+          <span class="modal-drag-hint">✥ 可拖动</span>
+          <button type="button" class="modal-reset-pos" data-reset-modal="import-modal" title="恢复弹窗居中">⌖ 居中</button>
+          <button type="button" class="modal-close" id="btn-close-import" aria-label="关闭">&times;</button>
+        </div>
       </div>
       <div class="modal-body">
         <div class="info-banner">
@@ -2153,9 +2492,13 @@
        ========================================================================= -->
   <div class="modal-backdrop" id="ai-modal" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
     <div class="modal-panel">
-      <div class="modal-head">
+      <div class="modal-head draggable-head">
         <h2 id="ai-modal-title">🤖 Gemini 4 联网情报直连引擎 & API Key 双项测试</h2>
-        <button type="button" class="modal-close" id="btn-close-ai" aria-label="关闭">&times;</button>
+        <div class="modal-head-tools">
+          <span class="modal-drag-hint">✥ 可拖动</span>
+          <button type="button" class="modal-reset-pos" data-reset-modal="ai-modal" title="恢复弹窗居中">⌖ 居中</button>
+          <button type="button" class="modal-close" id="btn-close-ai" aria-label="关闭">&times;</button>
+        </div>
       </div>
       <div class="modal-body">
         <div class="info-banner">
@@ -2241,6 +2584,19 @@
       </div>
     </div>
     <div class="anomaly-list" id="anomaly-list"></div>
+  </aside>
+
+  <!-- 三大祖训按需触发悬浮提醒窗（手动刷新实时股价有触发时弹出，60s 自动轮询不弹窗） -->
+  <aside class="tenet-alert-panel" id="tenet-alert-panel" role="region" aria-live="polite" aria-label="三大祖训实时触发提醒">
+    <div class="tenet-alert-head">
+      <span class="tenet-alert-title" id="tenet-alert-title">🧭 三大祖训触发提醒</span>
+      <button type="button" class="anomaly-close" id="btn-close-tenet-alert" aria-label="关闭三大祖训提醒">×</button>
+    </div>
+    <div class="tenet-alert-body" id="tenet-alert-body"></div>
+    <div class="tenet-alert-foot">
+      <span id="tenet-alert-phase">仅手动刷新实时行情时按需弹窗</span>
+      <button type="button" class="btn-xs" id="btn-dismiss-tenet-alert">知道了</button>
+    </div>
   </aside>
 
   <script>
@@ -2741,6 +3097,74 @@
       return { list: [...map.values()], dropped };
     }
 
+    // 持仓与狙击池彻底互斥：凡已进入实盘持仓的标的，自动从狙击池剔除
+    function pruneHeldFromSnipers() {
+      const heldCodes = new Set((state.holdings || []).map(h => h.code));
+      const before = state.snipers || [];
+      const removed = [];
+      const next = [];
+      before.forEach(s => {
+        if (s && heldCodes.has(s.code)) removed.push(s.code);
+        else if (s) next.push(s);
+      });
+      if (removed.length > 0) {
+        state.snipers = next;
+        saveJSON(STORAGE_KEYS.snipers, state.snipers);
+      }
+      return removed;
+    }
+
+    // 狙击股转入持仓后，按「避开重仓赛道 + 情报关联 + 未大幅高开」生成候选补位推荐（纯客观筛选，非买入建议）
+    function getSuggestedSniperCandidates(limit = 3) {
+      const heldSet = new Set((state.holdings || []).map(h => h.code));
+      const snipeSet = new Set((state.snipers || []).map(s => s.code));
+      const st = getPortfolioStats();
+      const intelList = getActiveIntelBundle().intelList || [];
+
+      const pool = BASE_TICKERS.filter(t =>
+        t && t.canTrade && t.market === "CN" && !t.code.startsWith("SH688") && !heldSet.has(t.code) && !snipeSet.has(t.code)
+      );
+
+      const scored = pool.map(t => {
+        const q = QUOTE_CACHE[t.qt] || {};
+        const secWeight = st.totalMv > 0 ? ((st.sectorMvMap[t.sector] || 0) / st.totalMv) * 100 : 0;
+        const intelHits = intelList.filter(n => (n.mappedCodes || []).includes(t.code)).length;
+        const pct = Number.isFinite(q.pct) ? q.pct : null;
+
+        let score = 0;
+        const reasons = [];
+        if (st.totalMv > 0 && secWeight < 20) {
+          score += 3;
+          reasons.push("赛道分散");
+        } else if (st.totalMv > 0 && secWeight >= 50) {
+          score -= 2;
+        }
+        if (intelHits > 0) {
+          score += Math.min(3, intelHits);
+          reasons.push(`情报${intelHits}条`);
+        }
+        if (pct !== null) {
+          if (pct <= 1.5 && pct >= -4.5) {
+            score += 2;
+            reasons.push("未高开追涨");
+          } else if (pct > 4.0) {
+            score -= 3;
+            reasons.push("日内偏高慎追");
+          }
+        }
+        if (t.isEtf) score += 1;
+        return {
+          ticker: t,
+          q,
+          score,
+          reason: reasons.join(" · ") || (SECTOR_LABEL_MAP[t.sector] || "核心观察池")
+        };
+      });
+
+      scored.sort((a, b) => b.score - a.score);
+      return scored.slice(0, limit);
+    }
+
     // -------------------------------------------------------------------------
     // 按日实盘成交记账 · 自动更新持仓与现金 · 正T/反T 动态联动
     // 独立 localStorage 键 ai_wb_v48_trade_log，绝不改动 STORAGE_KEYS 既有键名与结构
@@ -2868,6 +3292,16 @@
       return p > 0 ? p : null;
     }
 
+    // 按北京时间返回 N 天前的 YYYY-MM-DD 字符串
+    function getDateDaysAgoStr(daysAgo) {
+      const bj = getBeijingNow();
+      bj.setDate(bj.getDate() - Math.max(0, daysAgo | 0));
+      const y = bj.getFullYear();
+      const m = String(bj.getMonth() + 1).padStart(2, "0");
+      const d = String(bj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
     // 「最近 2 个交易日」窗口：今天 + 流水里最近的一个历史成交日
     function getRecentTradeWindowDates() {
       const today = getBeijingTodayStr();
@@ -2880,20 +3314,25 @@
       return set;
     }
 
-    // A 股 T+1 昨仓与正T/反T 联动状态
-    function getHoldingTradeState(code) {
+    // A 股 T+1 昨仓与正T/反T 联动状态（含近7/14/30天波段筹码成本与自动回退统计）
+    function getHoldingTradeState(code, reqWindowDays) {
       const today = getBeijingTodayStr();
       const h = (state.holdings || []).find(x => x.code === code);
       const shares = h && Number.isFinite(h.shares) ? h.shares : 0;
       const isEtf = h ? !!h.isEtf : true;
       const windowDates = getRecentTradeWindowDates();
+      const reqDays = [7, 14, 30].includes(Number(reqWindowDays))
+        ? Number(reqWindowDays)
+        : ([7, 14, 30].includes(Number(state.tWindowDays)) ? Number(state.tWindowDays) : 7);
 
       let todayBought = 0, todayBuyAmt = 0, todayBuyFee = 0;
       let todaySold = 0;
       let winSold = 0, winSoldAmt = 0, winSoldFee = 0, winBought = 0;
+      const codeLogs = [];
 
       (state.tradeLog || []).forEach(r => {
         if (!r || r.code !== code) return;
+        codeLogs.push(r);
         if (r.date === today) {
           if (r.side === "BUY") {
             todayBought += r.shares;
@@ -2931,12 +3370,82 @@
         breakevenSell = solveBreakevenSellPrice(canTOut * avgBuyPrice + feeShare, canTOut, isEtf);
       }
 
+      // 按日期倒序梳理近期买入与最近卖出
+      const sortedLogs = codeLogs.slice().sort((a, b) => (a.date < b.date ? 1 : (a.date > b.date ? -1 : 0)));
+      const lastBuyRec = sortedLogs.find(r => r.side === "BUY") || null;
+      const lastSellRec = sortedLogs.find(r => r.side === "SELL") || null;
+
+      // 统计近期买入筹码（默认 reqDays，若默认 7 天无买入则自动回退到近 14 天或最近 1 笔买入）
+      let recentBuyScopeLabel = `近${reqDays}日`;
+      const cutoffPrimary = getDateDaysAgoStr(reqDays - 1);
+      let buyWindowLogs = sortedLogs.filter(r => r.side === "BUY" && r.date >= cutoffPrimary);
+      if (buyWindowLogs.length === 0 && reqDays < 14) {
+        const cutoff14 = getDateDaysAgoStr(13);
+        const logs14 = sortedLogs.filter(r => r.side === "BUY" && r.date >= cutoff14);
+        if (logs14.length > 0) {
+          buyWindowLogs = logs14;
+          recentBuyScopeLabel = "近14日(回退)";
+        }
+      }
+      if (buyWindowLogs.length === 0 && lastBuyRec) {
+        buyWindowLogs = sortedLogs.filter(r => r.side === "BUY" && r.date === lastBuyRec.date);
+        recentBuyScopeLabel = `最近(${lastBuyRec.date.slice(5)})`;
+      }
+
+      let recentBuyShares = 0, recentBuyAmt = 0, recentBuyFee = 0;
+      buyWindowLogs.forEach(r => {
+        recentBuyShares += r.shares;
+        recentBuyAmt += r.shares * r.price;
+        recentBuyFee += r.fee || 0;
+      });
+      const recentBuyAvg = recentBuyShares > 0 ? recentBuyAmt / recentBuyShares : 0;
+      // 近期可优先正T卖出的筹码数量：不能超过今日可卖昨仓 sellableToday，且取 100 整数手
+      const recentSellableLot = Math.floor(Math.min(recentBuyShares, sellableToday) / 100) * 100;
+      let recentBuyBreakevenSell = null;
+      if (recentSellableLot >= 100 && recentBuyAvg > 0) {
+        const feeShare = recentBuyShares > 0 ? recentBuyFee * (recentSellableLot / recentBuyShares) : 0;
+        recentBuyBreakevenSell = solveBreakevenSellPrice(recentSellableLot * recentBuyAvg + feeShare, recentSellableLot, isEtf);
+      }
+
+      // 统计选定窗口内的卖出均价与未接回净卖出量（用于跨日反T参考）
+      const sellWindowLogs = sortedLogs.filter(r => r.side === "SELL" && r.date >= cutoffPrimary);
+      let recentSellShares = 0, recentSellAmt = 0, recentSellFee = 0;
+      sellWindowLogs.forEach(r => {
+        recentSellShares += r.shares;
+        recentSellAmt += r.shares * r.price;
+        recentSellFee += r.fee || 0;
+      });
+      const recentSellAvg = recentSellShares > 0 ? recentSellAmt / recentSellShares : 0;
+      const buyInPrimaryShares = sortedLogs
+        .filter(r => r.side === "BUY" && r.date >= cutoffPrimary)
+        .reduce((s, r) => s + r.shares, 0);
+      const recentNetSoldShares = Math.floor(Math.max(0, recentSellShares - buyInPrimaryShares) / 100) * 100;
+      let recentSellBreakevenRebuy = null;
+      if (recentNetSoldShares >= 100 && recentSellAvg > 0) {
+        const feeShare = recentSellShares > 0 ? recentSellFee * (recentNetSoldShares / recentSellShares) : 0;
+        recentSellBreakevenRebuy = solveBreakevenBuyPrice(recentNetSoldShares * recentSellAvg - feeShare, recentNetSoldShares);
+      }
+
       return {
         today, shares, isEtf,
         todayBought, todaySold, sellableToday,
         openRevTShares, avgSellPrice,
         avgBuyPrice, canTOut,
-        breakevenRebuy, breakevenSell
+        breakevenRebuy, breakevenSell,
+        // 近期买卖批次与成本观测字段
+        reqWindowDays: reqDays,
+        recentBuyScopeLabel,
+        recentBuyCount: buyWindowLogs.length,
+        recentBuyShares,
+        recentBuyAvg,
+        recentSellableLot,
+        recentBuyBreakevenSell,
+        lastBuyRec,
+        lastSellRec,
+        recentSellShares,
+        recentSellAvg,
+        recentNetSoldShares,
+        recentSellBreakevenRebuy
       };
     }
 
@@ -2961,6 +3470,7 @@
 
       if (rec.side === "BUY") {
         const totalCost = gross + fee;
+        const sIdx = snipers.findIndex(x => x.code === rec.code);
         if (idx !== -1) {
           const h = holdings[idx];
           const newShares = h.shares + rec.shares;
@@ -2968,8 +3478,9 @@
           holdings[idx] = { ...h, shares: newShares, cost: Number(newCost.toFixed(6)) };
           res.newShares = newShares;
           res.newCost = holdings[idx].cost;
+          // 无论此前是否已在持仓中，买入成交后同步清除狙击池残留，确保严格互斥
+          if (sIdx !== -1) { snipers.splice(sIdx, 1); res.removedFromSnipers = true; }
         } else {
-          const sIdx = snipers.findIndex(x => x.code === rec.code);
           const base = sIdx !== -1 ? snipers[sIdx] : null;
           const newRec = {
             code: rec.code,
@@ -3050,6 +3561,10 @@
           state.availableCash = String(plan.nextCash);
           saveJSON(STORAGE_KEYS.cash, state.availableCash);
           syncCashInputDisplay();
+        }
+        if (plan.removedFromSnipers) {
+          state.lastPromotedSniper = { code: rec.code, name: rec.name, at: Date.now() };
+          state.dismissedSniperSuggest = false;
         }
         ensureQuoteSlots();
       }
@@ -3255,13 +3770,51 @@
 
       const res = commitTrade(rec, { logOnly });
       if (!res.ok) { showToast(`❌ ${res.error}`); return; }
+      // 即使勾选「仅补录流水」，若该股已在实盘持仓中，也清理其狙击池残留
+      if (logOnly && rec.side === "BUY") pruneHeldFromSnipers();
       clearTradeLogForm();
       renderTradeLogPanel();
       renderManageLists();
       renderAllQuoteViews(false);
       showToast(logOnly
         ? `📒 已补录流水（未改动持仓）：${rec.name} ${rec.date}`
-        : `✅ 已入账并更新持仓：${rec.name} ${rec.date}`);
+        : `✅ 已入账并更新持仓：${rec.name} ${rec.date}${res.plan && res.plan.removedFromSnipers ? "（已自动移出狙击池）" : ""}`);
+    }
+
+    function populateTradeLogPresetSelect(preserveVal = "") {
+      const sel = document.getElementById("tl-code-preset");
+      if (!sel) return;
+      const snipers = state.snipers || [];
+      const holdings = state.holdings || [];
+      const seen = new Set();
+      const parts = [`<option value="">-- 可选：快捷选择标的（狙击池 / 持仓 / 44只核心池）--</option>`];
+
+      if (snipers.length > 0) {
+        parts.push(`<optgroup label="🎯 当前狙击池（买入后自动转为实盘持仓）">`);
+        snipers.forEach(s => {
+          seen.add(s.code);
+          parts.push(`<option value="${escapeHtml(s.code)}">🎯 ${escapeHtml(s.name)} (${escapeHtml(s.code)}) [狙击股]</option>`);
+        });
+        parts.push(`</optgroup>`);
+      }
+      if (holdings.length > 0) {
+        parts.push(`<optgroup label="💼 当前实盘持仓">`);
+        holdings.forEach(h => {
+          seen.add(h.code);
+          parts.push(`<option value="${escapeHtml(h.code)}">💼 ${escapeHtml(h.name)} (${escapeHtml(h.code)}) [持仓]</option>`);
+        });
+        parts.push(`</optgroup>`);
+      }
+      const coreRest = BASE_TICKERS.filter(t => t.canTrade && !seen.has(t.code));
+      if (coreRest.length > 0) {
+        parts.push(`<optgroup label="📌 44只核心观察池">`);
+        coreRest.forEach(t => {
+          parts.push(`<option value="${escapeHtml(t.code)}">${escapeHtml(t.name)} (${escapeHtml(t.code)}) · ${escapeHtml(SECTOR_LABEL_MAP[t.sector] || "重点")}</option>`);
+        });
+        parts.push(`</optgroup>`);
+      }
+      sel.innerHTML = parts.join("");
+      if (preserveVal) sel.value = preserveVal;
     }
 
     function renderTradeLogPanel() {
@@ -3269,9 +3822,11 @@
       const sumEl = document.getElementById("trade-log-summary");
       const dateEl = document.getElementById("tl-date-input");
       const dl = document.getElementById("tl-code-datalist");
+      const presetEl = document.getElementById("tl-code-preset");
       if (dateEl && !dateEl.value) dateEl.value = getBeijingTodayStr();
+      if (presetEl) populateTradeLogPresetSelect(presetEl.value || "");
       if (dl) {
-        const items = [...(state.holdings || []), ...(state.snipers || [])];
+        const items = [...(state.snipers || []), ...(state.holdings || [])];
         dl.innerHTML = items.map(x => `<option value="${escapeHtml(x.code)}">${escapeHtml(x.name)}</option>`).join("");
       }
       if (!listEl) return;
@@ -3348,8 +3903,108 @@
       if (d) d.open = true;
     }
 
+    const EVENTS_CUSTOM_KEY = "ai_wb_v48_custom_events";
+    const EVENTS_COLLAPSED_KEY = "ai_wb_v48_events_collapsed";
+    const TENETS_COLLAPSED_KEY = "ai_wb_v48_tenets_collapsed";
+    const T_WINDOW_KEY = "ai_wb_v48_t_window_days";
+
+    // 内置上下游硬科技与宏观催化日历骨架（区分 CONFIRMED 确期 与 WINDOW 窗口，不编造精确日）
+    const BUILTIN_UPCOMING_EVENTS = [
+      {
+        id: "EV_CES_2027",
+        date: "2027-01-05",
+        endDate: "2027-01-08",
+        title: "CES 2027 全球消费电子展（NVIDIA / AMD 主题演讲）",
+        category: "峰会发布",
+        confidence: "CONFIRMED",
+        sectors: ["OPTICS", "OSAT", "ROBOT", "PCB"],
+        mappedCodes: ["SH515880", "SZ301165", "SH588170", "SH562500", "NVDA", "AMD"],
+        impact: "纵向定调 2027 AI 算力芯片、端侧硬件与人形机器人新品节奏，间接催化光互连与交换机需求预期。",
+        tactic: "会前若情绪温和可持仓/低吸博弈；演讲落地次日若 A 股大幅高开，按祖训一逢高做T防一致兑现。",
+        source: "CES 官方日程"
+      },
+      {
+        id: "EV_A_ANNUAL_PREVIEW_2026",
+        date: "2027-01-20",
+        endDate: "2027-01-31",
+        title: "A股 2026 年报业绩预告强制披露密集窗口（1/31 截止）",
+        category: "业绩信披",
+        confidence: "CONFIRMED",
+        sectors: ["ALL"],
+        mappedCodes: ["SH515880", "SH588170", "SZ301165", "SZ300308", "SZ300502"],
+        impact: "1月31日为创业板/主板预增预减强制披露关口，资金会避开业绩不确定高估个股、向光模块等高景气龙头集中。",
+        tactic: "个股若未披露预告前出现莫名急跌或放量滞涨需警惕业绩雷；持仓 ETF 可规避单票黑天鹅。",
+        source: "沪深交易所信披规则"
+      },
+      {
+        id: "EV_FOMC_2027_01",
+        date: "2027-01-27",
+        endDate: "2027-01-28",
+        title: "美联储 2027 年首次 FOMC 议息会议窗口",
+        category: "宏观政策",
+        confidence: "WINDOW",
+        sectors: ["ALL"],
+        mappedCodes: ["SH515880", "SH588170", "NVDA", "AVGO"],
+        impact: "影响美债收益率与全球高估值硬科技风险偏好，决议偏鹰易引发外围科技股估值波动。",
+        tactic: "议息前夜降低加仓频率；若因外围利率扰动引发早盘情绪急杀，按祖训三观察承接低吸。",
+        source: "美联储议息常规窗口"
+      },
+      {
+        id: "EV_MAG7_CAPEX_2027Q1",
+        date: "2027-01-28",
+        endDate: "2027-02-06",
+        title: "北美云巨头（MSFT / GOOGL / META / AMZN）财报及 2027 AI CapEx 指引窗口",
+        category: "财报CapEx",
+        confidence: "WINDOW",
+        sectors: ["OPTICS", "POWER", "PCB", "MEMORY"],
+        mappedCodes: ["SH515880", "SZ301165", "SZ300308", "SZ300502", "SZ300394", "SZ002837", "MSFT", "GOOGL"],
+        impact: "最核心纵向风向标：北美云厂资本开支指引直接决定 800G/1.6T 光模块、交换机（锐捷）与电源液冷全年订单能见度。",
+        tactic: "若云厂集体上修 CapEx，A股高开按祖训一做T不追高；若 CapEx 放缓不及预期，果断减仓或清仓破位仓位。",
+        source: "美股财报季窗口"
+      },
+      {
+        id: "EV_NVDA_EARNINGS_202702",
+        date: "2027-02-24",
+        title: "英伟达（NVDA）季度财报与下季毛利率/出货指引窗口",
+        category: "财报CapEx",
+        confidence: "WINDOW",
+        sectors: ["OPTICS", "OSAT", "POWER", "PCB", "MEMORY"],
+        mappedCodes: ["SH515880", "SH588170", "SZ301165", "SZ300308", "NVDA", "TSM"],
+        impact: "全球 AI 硬件总锚，直接决定算力硬件主线是延续主升还是进入业绩真空期调整。",
+        tactic: "财报前不宜重仓单押高波动个股；财报公布后看市场反应而非单纯数字，高开低走坚决兑现。",
+        source: "美股财报季窗口"
+      },
+      {
+        id: "EV_NVDA_GTC_2027",
+        date: "2027-03-16",
+        endDate: "2027-03-20",
+        title: "NVIDIA GTC 2027 开发者大会（算力/网络/液冷下一代路线图）",
+        category: "峰会发布",
+        confidence: "WINDOW",
+        sectors: ["OPTICS", "POWER", "PCB", "ROBOT"],
+        mappedCodes: ["SH515880", "SZ301165", "SZ002837", "SH562500", "NVDA"],
+        impact: "重点关注 CPO 共封装光学、新一代以太网/NVLink 交换架构、全液冷机柜及物理AI机器人进展。",
+        tactic: "大会前 1~2 周题材预热期逢分歧低吸；主题演讲当日谨防兑现回落，不追高。",
+        source: "NVIDIA 年度大会窗口"
+      },
+      {
+        id: "EV_OFC_2027",
+        date: "2027-03-21",
+        endDate: "2027-03-25",
+        title: "OFC 2027 美国光纤通信大会（直击 1.6T / CPO / OCS / 空芯光纤）",
+        category: "峰会发布",
+        confidence: "WINDOW",
+        sectors: ["OPTICS"],
+        mappedCodes: ["SH515880", "SZ301165", "SZ300308", "SZ300502", "SZ300394", "SH601869", "LITE", "COHR"],
+        impact: "光通信产业链全年最重要技术盛会，直接横向/纵向影响通信ETF与光器件、交换机估值催化。",
+        tactic: "会前若光通信板块连续大涨，落地时优先借脉冲反T降本；若新技术验证超预期且放量突破前高可留底仓。",
+        source: "OFC 年度大会窗口"
+      }
+    ];
+
     const state = {
       disciplineMode: "ALL",
+      tenetsCollapsed: !!loadJSON(TENETS_COLLAPSED_KEY, false),
       checkedTenets: new Set(loadJSON(STORAGE_KEYS.tenets, [])),
       availableCash: loadJSON(STORAGE_KEYS.cash, ""),
       privacyMask: !!loadJSON(STORAGE_KEYS.privacy, false),
@@ -3375,6 +4030,14 @@
       calcInputs: {},
       manageTab: "HOLDINGS",
       convertFromSniperCode: null,
+      lastPromotedSniper: null,
+      dismissedSniperSuggest: false,
+      tenetSignals: { phase: null, items: [], byCode: {}, byTenet: {} },
+      tWindowDays: [7, 14, 30].includes(Number(loadJSON(T_WINDOW_KEY, 7))) ? Number(loadJSON(T_WINDOW_KEY, 7)) : 7,
+      eventsFilter: "ALL",
+      eventsCollapsed: !!loadJSON(EVENTS_COLLAPSED_KEY, false),
+      customEvents: loadJSON(EVENTS_CUSTOM_KEY, []),
+      highlightEventId: null,
       quantPeriod: loadJSON("ai_wb_v46_quant_period", "2024-09-24"),
       diamondTrackMode: loadJSON("ai_wb_v48_diamond_track", "FIXED_640"),
       tradeContracts: loadJSON("ai_wb_v48_trade_contracts", {}),
@@ -3386,19 +4049,23 @@
     };
 
     // 启动即归一化：防御历史脏数据导致渲染崩溃（仅在确有变更时才回写 localStorage）
+    // 同时执行持仓与狙击池互斥清洗，彻底避免同一只标的既在持仓又在狙击池重复显示
     (function sanitizeInitialPortfolio() {
       try {
         const h = sanitizeHoldingsList(state.holdings);
         const s = sanitizeSnipersList(state.snipers);
-        const changed = h.dropped > 0 || s.dropped > 0 ||
+        const heldSet = new Set(h.list.map(x => x.code));
+        const prunedSnipers = s.list.filter(x => !heldSet.has(x.code));
+        const prunedCount = s.list.length - prunedSnipers.length;
+        const changed = h.dropped > 0 || s.dropped > 0 || prunedCount > 0 ||
           JSON.stringify(h.list) !== JSON.stringify(state.holdings) ||
-          JSON.stringify(s.list) !== JSON.stringify(state.snipers);
+          JSON.stringify(prunedSnipers) !== JSON.stringify(state.snipers);
         state.holdings = h.list;
-        state.snipers = s.list;
+        state.snipers = prunedSnipers;
         if (changed) {
           saveJSON(STORAGE_KEYS.holdings, state.holdings);
           saveJSON(STORAGE_KEYS.snipers, state.snipers);
-          console.warn(`[sanitize] 启动归一化：丢弃无效持仓 ${h.dropped} 条 / 无效狙击 ${s.dropped} 条`);
+          console.warn(`[sanitize] 启动归一化：丢弃无效持仓 ${h.dropped} 条 / 无效狙击 ${s.dropped} 条 / 互斥剔除已持仓狙击 ${prunedCount} 条`);
         }
       } catch (e) {}
     })();
@@ -5407,10 +6074,28 @@
           </button>
         </div>
         <div class="qp-right">
+          <div class="t-window-wrap" title="选择正T/反T近期实盘流水统计天数">
+            <span class="qp-title" style="font-size:11px;">做T流水窗口：</span>
+            ${[7, 14, 30].map(d => `
+              <button type="button" class="t-win-btn ${state.tWindowDays === d ? "active" : ""}" data-twindow="${d}">近${d}天</button>
+            `).join("")}
+          </div>
           <span class="${statusCls}">${statusText}</span>
           <button type="button" class="btn-xs" id="btn-refresh-kline">🔄 刷新640日K</button>
         </div>
       `;
+
+      bar.querySelectorAll(".t-win-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const days = Number(btn.getAttribute("data-twindow"));
+          if (![7, 14, 30].includes(days) || state.tWindowDays === days) return;
+          state.tWindowDays = days;
+          saveJSON(T_WINDOW_KEY, days);
+          renderQuantPeriodBar();
+          renderTier1(false);
+          showToast(`⚡ 已切换正T/反T近期实盘参考窗口至「近 ${days} 天」`);
+        });
+      });
 
       bar.querySelectorAll(".qp-tab").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -5562,6 +6247,7 @@
               payload.isLiveAi = true;
               state.cloudIntel = payload;
               renderPulseAndBadges();
+              renderEventsRadar();
               renderTier1(false);
               renderIntelAndAppendix();
               if (isManual) {
@@ -5785,6 +6471,122 @@
     // =========================================================================
     // 8. 页面渲染模块
     // =========================================================================
+    // 从脉搏文本中抽离报价胶囊，拆分语义要点并做关键数值高亮，消除大段纯文本挤压
+    function extractPulseChipsAndTitle(title, desc) {
+      const chips = [];
+      const seen = new Set();
+      const combined = `${title || ""} ${desc || ""}`;
+      // 匹配如: AMD 454.45(+9.30%) / 锐捷网络301165报86.00(+14.59%) / 通信ETF515880报0.432(+2.61%)
+      const rx = /([\u4e00-\u9fa5A-Za-z0-9\-]+?(?:\d{6})?)\s*(?:报)?\s*(\d+(?:\.\d+)?)\s*\(([+\-]?\d+(?:\.\d+)?%)\)/g;
+      let m;
+      while ((m = rx.exec(combined)) !== null) {
+        let name = m[1].replace(/^(?:为|及|与|、|，|：|:|；|—)+/, "").trim();
+        name = name.replace(/^(?:A股\d+\/\d+竞价一致高开[—\-]*|隔夜美股\d+\/\d+收盘全线暴涨[：:]*|美股|或)/, "").trim();
+        const price = m[2];
+        const pct = m[3];
+        if (!name || name.length > 16) continue;
+        const key = `${name}:${pct}`;
+        if (seen.has(key)) continue;
+        seen.add(key);
+        const cls = pct.startsWith("-") ? "down" : (pct.startsWith("+") || parseFloat(pct) > 0 ? "up" : "");
+        chips.push({ label: `${name} ${price}`, pct, cls });
+        if (chips.length >= 16) break;
+      }
+
+      // 精炼主标题：若原文过长（带大量顿号报价），截取主要总结句
+      let shortTitle = String(title || "").trim();
+      if (shortTitle.length > 68) {
+        const colonIdx = shortTitle.search(/[：:；;]/);
+        if (colonIdx > 8 && colonIdx < 54 && chips.length >= 3) {
+          shortTitle = shortTitle.slice(0, colonIdx) + "（核心报价见下方胶囊）";
+        } else {
+          const cutParts = shortTitle.split(/[；;]/);
+          if (cutParts[0].length >= 18 && cutParts[0].length <= 68) {
+            shortTitle = cutParts[0];
+          }
+        }
+      }
+      return { shortTitle, chips };
+    }
+
+    function splitPulseBullets(desc) {
+      const raw = String(desc || "").trim();
+      if (!raw) return [];
+      const normalized = raw
+        .replace(/([。；;])\s*/g, "$1\n")
+        .replace(/\s*(结论[：:]|口径关键[：:]|口径[：:]|纪律演示[—\-]*|祖训[一二三][：:]|[①②③④⑤])/g, "\n$1");
+      const lines = normalized.split("\n").map(s => s.trim()).filter(s => s.length >= 3);
+      // 合并过短的前缀行（如单独的 "结论："）
+      const merged = [];
+      lines.forEach(line => {
+        if (merged.length > 0 && /^(结论[：:]|口径[：:]|口径关键[：:]|[①②③④⑤])$/.test(merged[merged.length - 1])) {
+          merged[merged.length - 1] += " " + line;
+        } else {
+          merged.push(line);
+        }
+      });
+      return merged;
+    }
+
+    function highlightPulseText(text) {
+      let esc = escapeHtml(text || "");
+      esc = esc.replace(/(结论[：:]|口径关键[：:]|口径[：:]|祖训[一二三][：:])/g, '<span class="hl-key">$1</span>');
+      esc = esc.replace(/【([^】]+)】/g, '<span class="hl-tag">【$1】</span>');
+      esc = esc.replace(/(\+\d+(?:\.\d+)?%)/g, '<span class="hl-up">$1</span>');
+      esc = esc.replace(/(-\d+(?:\.\d+)?%)/g, '<span class="hl-down">$1</span>');
+      esc = esc.replace(/(严禁追高|严禁竞价追高|严禁高开追买|诱多|一致性预期杀|预期一致杀|高开就跑|果断减|减仓窗口)/g, '<span class="hl-warn">$1</span>');
+      return esc;
+    }
+
+    function formatPulseCardHtml(p, isHero) {
+      const { shortTitle, chips } = extractPulseChipsAndTitle(p.title, p.desc);
+      const bullets = splitPulseBullets(p.desc);
+      // 若标题过长且被精炼了，把完整原标题也收录到展开区第一条，绝不丢原文信息
+      const titleTruncated = shortTitle !== String(p.title || "").trim();
+      const headChips = chips.slice(0, isHero ? 8 : 6);
+      const tailChips = chips.slice(isHero ? 8 : 6);
+
+      // 优先展示含「结论/祖训/两融/份额/公告/直采」的核心要点前 2~3 条
+      const priorityIdx = [];
+      const normalIdx = [];
+      bullets.forEach((b, i) => {
+        if (/结论|祖训|严禁|核心|两融|份额|公告|保真|直采/.test(b)) priorityIdx.push(i);
+        else normalIdx.push(i);
+      });
+      const frontLimit = isHero ? 3 : 2;
+      const pickedIndices = [...priorityIdx, ...normalIdx].slice(0, frontLimit);
+      const pickedSet = new Set(pickedIndices);
+      const frontBullets = bullets.filter((_, i) => pickedSet.has(i));
+      const restBullets = bullets.filter((_, i) => !pickedSet.has(i));
+
+      const chipsHtml = headChips.length > 0
+        ? `<div class="pulse-ticker-chips">${headChips.map(c => `<span class="pulse-chip ${c.cls}">${escapeHtml(c.label)} <strong>${escapeHtml(c.pct)}</strong></span>`).join("")}</div>`
+        : "";
+      const frontHtml = frontBullets.length > 0
+        ? `<ul class="pulse-bullets">${frontBullets.map(b => `<li>${highlightPulseText(b)}</li>`).join("")}</ul>`
+        : (p.desc ? `<p class="pulse-desc">${escapeHtml(p.desc)}</p>` : "");
+
+      const hasMore = titleTruncated || restBullets.length > 0 || tailChips.length > 0;
+      const moreHtml = hasMore ? `
+        <details class="pulse-more">
+          <summary>展开完整推演与明细（${restBullets.length + (titleTruncated ? 1 : 0)} 项）▾</summary>
+          ${titleTruncated ? `<div style="font-size:11.6px;color:var(--text-secondary);margin-bottom:6px;line-height:1.5;"><strong>完整标题：</strong>${highlightPulseText(p.title)}</div>` : ""}
+          ${tailChips.length > 0 ? `<div class="pulse-ticker-chips" style="margin-bottom:6px;">${tailChips.map(c => `<span class="pulse-chip ${c.cls}">${escapeHtml(c.label)} <strong>${escapeHtml(c.pct)}</strong></span>`).join("")}</div>` : ""}
+          ${restBullets.length > 0 ? `<ul class="pulse-bullets">${restBullets.map(b => `<li>${highlightPulseText(b)}</li>`).join("")}</ul>` : ""}
+        </details>
+      ` : "";
+
+      return `
+        <article class="pulse-card ${escapeHtml(p.style || "macro")} ${isHero ? "pulse-hero" : ""}">
+          <span class="pulse-eyebrow">${escapeHtml(p.eyebrow)}</span>
+          <div class="pulse-title">${highlightPulseText(shortTitle)}</div>
+          ${chipsHtml}
+          ${frontHtml}
+          ${moreHtml}
+        </article>
+      `;
+    }
+
     function renderPulseAndBadges() {
       const b = getActiveIntelBundle();
       const badge = document.getElementById("intel-source-badge");
@@ -5795,19 +6597,288 @@
         `5分钟分级情报流（${b.dateLabel} · 共 ${b.intelList.length} 条）`;
 
       const pulseGrid = document.getElementById("pulse-grid");
-      const cards = Array.isArray(b.pulse) && b.pulse.length > 0 ? b.pulse : DEFAULT_INTEL_BUNDLE.pulse;
-      pulseGrid.innerHTML = cards.slice(0, 3).map(p => `
-        <article class="pulse-card ${escapeHtml(p.style || "macro")}">
-          <span class="pulse-eyebrow">${escapeHtml(p.eyebrow)}</span>
-          <div class="pulse-title">${escapeHtml(p.title)}</div>
-          <p class="pulse-desc">${escapeHtml(p.desc)}</p>
-        </article>
-      `).join("");
+      const rawCards = (Array.isArray(b.pulse) && b.pulse.length > 0 ? b.pulse : DEFAULT_INTEL_BUNDLE.pulse).slice(0, 3);
+      // 排列顺序优化：1) 顶部全宽总纲(macro/首张)；2) 左下优先展示风险与祖训(risk)；3) 右下国内硬变量(policy)
+      const heroCard = rawCards.find(c => c.style === "macro") || rawCards[0];
+      const others = rawCards.filter(c => c !== heroCard);
+      const riskCard = others.find(c => c.style === "risk");
+      const restCards = others.filter(c => c !== riskCard);
+      const ordered = [heroCard, ...(riskCard ? [riskCard] : []), ...restCards].filter(Boolean);
+
+      pulseGrid.innerHTML = ordered.map((p, idx) => formatPulseCardHtml(p, idx === 0)).join("");
+    }
+
+    // =========================================================================
+    // 8.2 A股三大祖训 · 盘前/盘中/尾盘实时纪律评估引擎（纯前端0成本）
+    // =========================================================================
+    function getCNMarketPhase(now) {
+      const d = now || getBeijingNow();
+      const day = d.getDay();
+      if (day === 0 || day === 6) {
+        return { id: "AFTER_HOURS", label: "休市复盘口径", isLiveSession: false };
+      }
+      const mins = d.getHours() * 60 + d.getMinutes();
+      if (mins >= 9 * 60 + 15 && mins < 9 * 60 + 30) {
+        return { id: "PRE_OPEN", label: "盘前竞价 09:15-09:30", isLiveSession: true };
+      }
+      if (mins >= 9 * 60 + 30 && mins < 10 * 60 + 30) {
+        return { id: "MORNING_EARLY", label: "早盘 09:30-10:30", isLiveSession: true };
+      }
+      if (mins >= 10 * 60 + 30 && mins < 14 * 60 + 30) {
+        return { id: "INTRADAY", label: "盘中 10:30-14:30", isLiveSession: true };
+      }
+      if (mins >= 14 * 60 + 30 && mins <= 15 * 60 + 2) {
+        return { id: "LATE_SESSION", label: "尾盘 14:30-15:00", isLiveSession: true };
+      }
+      return { id: "AFTER_HOURS", label: "盘后复盘口径", isLiveSession: false };
+    }
+
+    function is20cmTickerQt(qt) {
+      const c = String(qt || "").toLowerCase();
+      return c.startsWith("sz30") || c.startsWith("sh688") || c.startsWith("sh689") || c.startsWith("sh588") || c.startsWith("bj");
+    }
+
+    // 评估单只标的（持仓/狙击）是否命中三大祖训，返回命中的提醒数组
+    function evaluateTickerTenets(item, role, q, phase, opts = {}) {
+      if (!item || !q || item.market === "US" || String(item.qt || "").startsWith("us")) return [];
+      const price = Number.isFinite(q.price) && q.price > 0 ? q.price : null;
+      const prev = Number.isFinite(q.prevClose) && q.prevClose > 0 ? q.prevClose : null;
+      if (!price || !prev) return [];
+
+      const is20 = is20cmTickerQt(item.qt);
+      const dayPct = Number.isFinite(q.pct) ? q.pct : ((price - prev) / prev) * 100;
+      const hasOpen = Number.isFinite(q.open) && q.open > 0;
+      const hasHigh = Number.isFinite(q.high) && q.high > 0;
+      const hasLow = Number.isFinite(q.low) && q.low > 0;
+      const openPct = hasOpen ? ((q.open - prev) / prev) * 100 : dayPct;
+      const highPct = hasHigh ? ((q.high - prev) / prev) * 100 : dayPct;
+      const drawdownFromHighPct = hasHigh ? ((q.high - price) / prev) * 100 : 0;
+      const reboundFromLowPct = hasLow ? ((price - q.low) / prev) * 100 : 0;
+
+      const gapHighThresh = is20 ? 4.0 : 2.5;
+      const earlyDropThresh = is20 ? -4.5 : -2.8;
+      const pullbackThresh = is20 ? 3.5 : 2.2;
+      const lateSurgeThresh = is20 ? 4.5 : 3.0;
+      const phaseId = (phase && phase.id) || "INTRADAY";
+      const isHold = role === "hold";
+
+      const alerts = [];
+
+      // 祖训一：高开就跑 / 预期一致杀（盘前竞价、早盘、或盘后复盘有效；盘中若显著高开低走亦提示）
+      const effOpenPct = phaseId === "PRE_OPEN" ? dayPct : openPct;
+      const isGapHigh = effOpenPct >= gapHighThresh;
+      const isHighOpenFade = hasOpen && openPct >= gapHighThresh * 0.6 && price < q.open && (q.open - price) / prev * 100 >= (is20 ? 1.5 : 1.0);
+      if (isGapHigh || isHighOpenFade) {
+        const level = (effOpenPct >= gapHighThresh * 1.6 || isHighOpenFade) ? "red" : "orange";
+        const tag = phaseId === "PRE_OPEN"
+          ? `竞价高开 ${effOpenPct >= 0 ? "+" : ""}${effOpenPct.toFixed(2)}%`
+          : (isHighOpenFade
+            ? `高开 ${openPct.toFixed(2)}% 后跌破开盘价`
+            : `早盘高开 +${openPct.toFixed(2)}%`);
+        alerts.push({
+          tenetId: "tenet-1",
+          tenetShort: "祖训一",
+          chipLabel: isHighOpenFade ? "🧭 祖训一·高开低走一致杀" : "🧭 祖训一·大幅高开",
+          level,
+          reason: tag,
+          advice: isHold
+            ? `${tag}，进入祖训一兑现窗口，活跃仓可按高抛区逢高做T降本，防抢跑砸盘。`
+            : `${tag}，严禁集合竞价或早盘追买，耐心等回踩均线或分歧承接。`
+        });
+      }
+
+      // 祖训二：三日(三波)冲高不破前高必回落
+      const kEntry = opts.klineEntry || (typeof AStockQuantEngine !== "undefined" ? AStockQuantEngine.KLINE_MEMORY_CACHE.get(`${item.qt}_640`) : null);
+      let hit3DayStall = false;
+      let stallDetail = "";
+      if (kEntry && kEntry.isRealKline && Array.isArray(kEntry.fullBars) && kEntry.fullBars.length >= 22) {
+        const bars = kEntry.fullBars;
+        const win = bars.slice(-22, -3);
+        const prevHigh = win.reduce((mx, b) => Math.max(mx, b.high || 0), 0);
+        if (prevHigh > 0) {
+          const recent3 = bars.slice(-3);
+          const nearCount = recent3.filter(b => b.high >= prevHigh * 0.985 && b.close <= prevHigh * 1.005).length;
+          const todayHigh = hasHigh ? q.high : price;
+          if (nearCount >= 2 && todayHigh >= prevHigh * 0.985 && price < prevHigh * 0.998) {
+            hit3DayStall = true;
+            stallDetail = `近3日多次上攻前高 ${prevHigh.toFixed(item.isEtf ? 3 : 2)} 受阻`;
+          }
+        }
+      }
+      const isIntradayPullback = hasHigh && highPct >= (is20 ? 3.5 : 2.2) && drawdownFromHighPct >= pullbackThresh;
+      if (hit3DayStall || isIntradayPullback) {
+        const reason = hit3DayStall
+          ? (isIntradayPullback ? `${stallDetail}且日高回落 ${drawdownFromHighPct.toFixed(2)}%` : stallDetail)
+          : `日高 +${highPct.toFixed(2)}% 后回落 ${drawdownFromHighPct.toFixed(2)}%`;
+        alerts.push({
+          tenetId: "tenet-2",
+          tenetShort: "祖训二",
+          chipLabel: "🧭 祖训二·冲高受阻回落",
+          level: (hit3DayStall && isIntradayPullback) ? "red" : "orange",
+          reason,
+          advice: isHold
+            ? `${reason}，多头动能衰减，持仓坚决按祖训二逢高减仓做T。`
+            : `${reason}，压力位受阻，放弃右侧追买，等回踩支撑下沿。`
+        });
+      }
+
+      // 祖训三（早盘）：早盘急跌不慌割（兼顾连续3日破MA20止损校验）
+      if (phaseId === "MORNING_EARLY" || (phaseId === "AFTER_HOURS" && dayPct <= earlyDropThresh)) {
+        const dropFromOpenPct = hasOpen ? ((price - q.open) / prev) * 100 : dayPct;
+        if (dayPct <= earlyDropThresh || dropFromOpenPct <= earlyDropThresh) {
+          let brokeMa20ThreeDays = false;
+          if (kEntry && kEntry.isRealKline && Array.isArray(kEntry.fullBars) && kEntry.fullBars.length >= 23) {
+            const bars = kEntry.fullBars;
+            const checkIndices = [bars.length - 3, bars.length - 2, bars.length - 1];
+            brokeMa20ThreeDays = checkIndices.every(idx => {
+              const slice20 = bars.slice(idx - 19, idx + 1);
+              const ma20 = slice20.reduce((s, b) => s + b.close, 0) / slice20.length;
+              return bars[idx].close < ma20 * 0.995;
+            });
+          }
+          const reason = `早盘急杀 ${dayPct.toFixed(2)}%`;
+          alerts.push({
+            tenetId: "tenet-3",
+            tenetShort: "祖训三",
+            chipLabel: brokeMa20ThreeDays ? "🧭 祖训三·连续破位警戒" : "🧭 祖训三·早盘急杀观察",
+            level: brokeMa20ThreeDays ? "red" : "orange",
+            reason,
+            advice: isHold
+              ? (brokeMa20ThreeDays
+                ? `${reason}且已连续3日低于20日均线，若逻辑破坏需按祖训三核查止损。`
+                : `${reason}，非逻辑破坏切忌恐慌割肉，观察承接后再决策。`)
+              : `${reason}，先观察分时承接力度，落入量化低吸区再分批介入。`
+          });
+        }
+      }
+
+      // 祖训三（尾盘）：14:30后尾盘急拉非奸即盗
+      if (phaseId === "LATE_SESSION" || (phaseId === "AFTER_HOURS" && reboundFromLowPct >= lateSurgeThresh && dayPct >= (is20 ? 2.5 : 1.5))) {
+        const pulseWindow = opts.latePulsePct;
+        const hitLateSurge = (Number.isFinite(pulseWindow) && pulseWindow >= (is20 ? 2.5 : 1.5)) ||
+          (phaseId === "LATE_SESSION" && reboundFromLowPct >= lateSurgeThresh && drawdownFromHighPct <= 0.8 && dayPct > 0);
+        if (hitLateSurge) {
+          const reason = `尾盘快速拉升（自日低反弹 +${reboundFromLowPct.toFixed(2)}%）`;
+          alerts.push({
+            tenetId: "tenet-3",
+            tenetShort: "祖训三",
+            chipLabel: "🧭 祖训三·尾盘急拉防诱多",
+            level: "orange",
+            reason,
+            advice: isHold
+              ? `${reason}，14:30后无新催化偷袭按诱多处理，可借脉冲减仓。`
+              : `${reason}，尾盘急拉非奸即盗，严禁此时追高接飞刀。`
+          });
+        }
+      }
+
+      return alerts;
+    }
+
+    function evaluateTenetSignalsForAll(opts = {}) {
+      const now = opts.now || getBeijingNow();
+      const phase = getCNMarketPhase(now);
+      const heldSet = new Set((state.holdings || []).map(h => h.code));
+      const targets = [];
+      (state.holdings || []).forEach(h => {
+        if (h && h.qt && h.market !== "US" && !String(h.qt).startsWith("us")) targets.push({ item: h, role: "hold" });
+      });
+      (state.snipers || []).forEach(s => {
+        if (s && s.qt && !heldSet.has(s.code) && s.market !== "US" && !String(s.qt).startsWith("us")) targets.push({ item: s, role: "snipe" });
+      });
+
+      const items = [];
+      const byCode = {};
+      const byTenet = { "tenet-1": [], "tenet-2": [], "tenet-3": [] };
+
+      targets.forEach(({ item, role }) => {
+        const q = QUOTE_CACHE[item.qt] || {};
+        const alerts = evaluateTickerTenets(item, role, q, phase);
+        if (alerts.length > 0) {
+          byCode[item.code] = alerts;
+          alerts.forEach(a => {
+            const rec = {
+              code: item.code,
+              name: item.name || q.name || item.code,
+              role,
+              roleLabel: role === "hold" ? "实盘持仓" : "狙击股",
+              dayPct: Number.isFinite(q.pct) ? q.pct : null,
+              price: Number.isFinite(q.price) ? q.price : null,
+              isEtf: !!item.isEtf,
+              isLive: !!q.isLive,
+              ...a
+            };
+            items.push(rec);
+            if (byTenet[a.tenetId]) byTenet[a.tenetId].push(rec);
+          });
+        }
+      });
+
+      state.tenetSignals = { phase, items, byCode, byTenet };
+      if (opts.showPopup && items.length > 0) {
+        renderTenetAlertPanel(state.tenetSignals, true);
+      }
+      return state.tenetSignals;
+    }
+
+    function renderTenetAlertPanel(sig, openNow = false) {
+      const panel = document.getElementById("tenet-alert-panel");
+      const body = document.getElementById("tenet-alert-body");
+      const titleEl = document.getElementById("tenet-alert-title");
+      const phaseEl = document.getElementById("tenet-alert-phase");
+      if (!panel || !body) return;
+      const items = (sig && sig.items) || [];
+      if (items.length === 0) {
+        panel.classList.remove("show");
+        return;
+      }
+      if (titleEl) titleEl.textContent = `🧭 三大祖训实时提醒（命中 ${items.length} 项）`;
+      if (phaseEl && sig.phase) phaseEl.textContent = `当前时段：${sig.phase.label} · 仅手动刷新弹窗`;
+
+      body.innerHTML = items.map(it => {
+        const digits = it.isEtf ? 3 : 2;
+        const pTxt = Number.isFinite(it.price) ? it.price.toFixed(digits) : "—";
+        const pctTxt = Number.isFinite(it.dayPct) ? `${it.dayPct >= 0 ? "+" : ""}${it.dayPct.toFixed(2)}%` : "—";
+        return `
+          <div class="tenet-alert-row ${it.level === "red" ? "lv-red" : ""}">
+            <div class="tenet-alert-row-top">
+              <div>
+                <strong>${escapeHtml(it.name)}</strong>
+                <span class="obs-code num">(${escapeHtml(it.code)})</span>
+                <span class="anomaly-role-tag ${it.role === "hold" ? "anomaly-role-hold" : "anomaly-role-snipe"}">${escapeHtml(it.roleLabel)}</span>
+              </div>
+              <span class="num" style="font-weight:700;color:${(it.dayPct || 0) >= 0 ? "var(--up-red-dark)" : "var(--down-green-text)"};">${pTxt} (${pctTxt})</span>
+            </div>
+            <div><strong style="color:${it.level === "red" ? "#be123c" : "#b45309"};">[${escapeHtml(it.tenetShort)}]</strong> ${escapeHtml(it.advice)}</div>
+            <div style="display:flex;justify-content:flex-end;">
+              <button type="button" class="btn-xs btn-tenet-locate" data-code="${escapeHtml(it.code)}">🎯 定位该股</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      body.querySelectorAll(".btn-tenet-locate").forEach(btn => {
+        btn.addEventListener("click", () => {
+          scrollToTickerCard(btn.getAttribute("data-code"));
+        });
+      });
+      if (openNow) panel.classList.add("show");
     }
 
     function renderTenets() {
+      const box = document.getElementById("discipline-box");
       const grid = document.getElementById("tenet-grid");
+      const allBtn = document.getElementById("btn-tenets-all");
       const mode = state.disciplineMode;
+      const sig = state.tenetSignals || { phase: getCNMarketPhase(), items: [], byTenet: {} };
+      const phase = sig.phase || getCNMarketPhase();
+
+      if (box) box.classList.toggle("is-collapsed", !!state.tenetsCollapsed);
+      if (allBtn) {
+        allBtn.textContent = state.tenetsCollapsed ? "全部展开 ▸" : "全部展开 ▾";
+        allBtn.classList.toggle("active", !state.tenetsCollapsed && mode === "ALL");
+      }
+
       grid.innerHTML = TENETS.map(t => {
         const checked = state.checkedTenets.has(t.id);
         let body = "";
@@ -5817,12 +6888,17 @@
         if (mode === "ALL" || mode === "BUY") {
           body += `<div class="tenet-rule-block"><span class="rule-tag rule-buy">买入</span>${escapeHtml(t.buyText)}</div>`;
         }
+        const hits = (sig.byTenet && sig.byTenet[t.id]) || [];
+        const hitsHtml = hits.length > 0
+          ? `<div class="tenet-live-hits">${hits.map(h => `<button type="button" class="tenet-hit-chip ${h.level === "red" ? "lv-red" : ""}" data-code="${escapeHtml(h.code)}" title="${escapeHtml(h.advice)}">${h.level === "red" ? "🔴" : "🟠"} ${escapeHtml(h.name)}(${h.role === "hold" ? "持" : "狙"})</button>`).join("")}</div>`
+          : "";
         return `
           <label class="tenet-item ${checked ? "checked" : ""}" for="${t.id}">
             <input type="checkbox" class="tenet-checkbox" id="${t.id}" ${checked ? "checked" : ""}>
             <div class="tenet-content">
               <div class="tenet-head">${escapeHtml(t.title)}</div>
               ${body}
+              ${hitsHtml}
             </div>
           </label>
         `;
@@ -5830,7 +6906,9 @@
 
       const cnt = state.checkedTenets.size;
       const prog = document.getElementById("check-progress");
-      prog.textContent = cnt === TENETS.length ? `✅ 已完成全部 ${cnt}/3 项纪律自查` : `自查进度：${cnt} / 3`;
+      const hitTotal = (sig.items || []).length;
+      const phaseTxt = `🕒 ${phase.label}${hitTotal > 0 ? ` · ${hitTotal}条触发` : " · 暂无触发"}`;
+      prog.textContent = cnt === TENETS.length ? `✅ 已完成 ${cnt}/3 项自查 · ${phaseTxt}` : `自查 ${cnt}/3 · ${phaseTxt}`;
       prog.className = `check-progress ${cnt === TENETS.length ? "done" : ""}`;
 
       grid.querySelectorAll(".tenet-checkbox").forEach(cb => {
@@ -5839,6 +6917,176 @@
           else state.checkedTenets.delete(e.target.id);
           saveJSON(STORAGE_KEYS.tenets, [...state.checkedTenets]);
           renderTenets();
+        });
+      });
+
+      grid.querySelectorAll(".tenet-hit-chip").forEach(chip => {
+        chip.addEventListener("click", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          scrollToTickerCard(chip.getAttribute("data-code"));
+        });
+      });
+    }
+
+    // =========================================================================
+    // 8.3 近期催化与未来事件雷达引擎（合并内置权威节点 + 云端/公告节点 + 本机自定义）
+    // =========================================================================
+    function getEventDaysLeft(dateStr) {
+      if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return 9999;
+      const todayStr = getBeijingTodayStr();
+      const t0 = Date.parse(`${todayStr}T00:00:00+08:00`);
+      const t1 = Date.parse(`${dateStr}T00:00:00+08:00`);
+      if (!Number.isFinite(t0) || !Number.isFinite(t1)) return 9999;
+      return Math.round((t1 - t0) / 86400000);
+    }
+
+    function getMergedUpcomingEvents() {
+      const bundle = getActiveIntelBundle();
+      const bundleEvs = Array.isArray(bundle.upcomingEvents) ? bundle.upcomingEvents : [];
+      const customEvs = Array.isArray(state.customEvents) ? state.customEvents : [];
+
+      const rawAll = [
+        ...customEvs.map(e => ({ ...e, isCustom: true, confidence: e.confidence || "CUSTOM" })),
+        ...bundleEvs.map(e => ({ ...e, isCustom: false })),
+        ...BUILTIN_UPCOMING_EVENTS.map(e => ({ ...e, isCustom: false }))
+      ];
+
+      const map = new Map();
+      rawAll.forEach(ev => {
+        if (!ev || !ev.title || !ev.date) return;
+        const key = ev.id || `${ev.date}:${ev.title}`;
+        if (map.has(key)) return;
+        const daysLeft = getEventDaysLeft(ev.date);
+        const endDaysLeft = ev.endDate ? getEventDaysLeft(ev.endDate) : daysLeft;
+        // 自动隐藏结束超过 2 天的过期事件
+        if (endDaysLeft < -2) return;
+        map.set(key, {
+          ...ev,
+          id: ev.id || key,
+          daysLeft,
+          endDaysLeft,
+          sectors: Array.isArray(ev.sectors) ? ev.sectors : ["ALL"],
+          mappedCodes: Array.isArray(ev.mappedCodes) ? ev.mappedCodes : []
+        });
+      });
+
+      return [...map.values()].sort((a, b) => a.daysLeft - b.daysLeft);
+    }
+
+    function getEventsForTicker(item, maxDays = 35) {
+      if (!item) return [];
+      return getMergedUpcomingEvents().filter(ev => {
+        if (ev.daysLeft < -1 || ev.daysLeft > maxDays) return false;
+        if (ev.mappedCodes.includes(item.code)) return true;
+        if (ev.sectors.includes("ALL")) return true;
+        return !!(item.sector && ev.sectors.includes(item.sector));
+      });
+    }
+
+    function formatCountdownBadge(daysLeft, endDaysLeft) {
+      if (daysLeft < 0 && endDaysLeft >= 0) return { text: "🔥 进行中", urgent: true };
+      if (daysLeft < 0) return { text: `已过去 ${Math.abs(daysLeft)}天`, urgent: false };
+      if (daysLeft === 0) return { text: "🔥 今日落地", urgent: true };
+      if (daysLeft <= 7) return { text: `⏰ T-${daysLeft}天`, urgent: true };
+      return { text: `📅 T-${daysLeft}天`, urgent: false };
+    }
+
+    function renderTickerEventPillHtml(item) {
+      const evs = getEventsForTicker(item, 35);
+      if (evs.length === 0) return "";
+      const top = evs[0];
+      const badge = formatCountdownBadge(top.daysLeft, top.endDaysLeft);
+      const extraCnt = evs.length > 1 ? ` (+${evs.length - 1}项)` : "";
+      return `
+        <button type="button" class="t1-event-pill ${badge.urgent ? "urgent" : ""}" data-event-id="${escapeHtml(top.id)}" title="点击定位并展开近期催化事件详情">
+          <span><strong>${escapeHtml(badge.text)}</strong> · ${escapeHtml(top.date.slice(5))} ${escapeHtml(top.title)}${escapeHtml(extraCnt)}</span>
+          <span style="flex-shrink:0;font-weight:700;">看预案 →</span>
+        </button>
+      `;
+    }
+
+    function renderEventsRadar() {
+      const box = document.getElementById("events-section");
+      const grid = document.getElementById("events-grid");
+      const badgeEl = document.getElementById("events-summary-badge");
+      const collapseBtn = document.getElementById("btn-toggle-events-collapse");
+      if (!box || !grid) return;
+
+      box.classList.toggle("is-collapsed", !!state.eventsCollapsed);
+      if (collapseBtn) collapseBtn.textContent = state.eventsCollapsed ? "▸ 展开" : "▾ 收起";
+
+      const allEvs = getMergedUpcomingEvents();
+      const weekCnt = allEvs.filter(e => e.daysLeft >= -1 && e.daysLeft <= 7).length;
+      const monthCnt = allEvs.filter(e => e.daysLeft >= -1 && e.daysLeft <= 30).length;
+      if (badgeEl) {
+        badgeEl.textContent = `7日内 ${weekCnt} 项 · 30日内 ${monthCnt} 项 · 共 ${allEvs.length} 项`;
+      }
+
+      const mineItems = [...(state.holdings || []), ...(state.snipers || [])];
+      const mineCodes = new Set(mineItems.map(x => x.code));
+      const mineSectors = new Set(mineItems.map(x => x.sector).filter(Boolean));
+
+      const filtered = allEvs.filter(ev => {
+        if (state.eventsFilter === "WEEK") return ev.daysLeft <= 7;
+        if (state.eventsFilter === "MONTH") return ev.daysLeft <= 30;
+        if (state.eventsFilter === "MINE") {
+          return ev.sectors.includes("ALL") ||
+            ev.mappedCodes.some(c => mineCodes.has(c)) ||
+            ev.sectors.some(s => mineSectors.has(s));
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;padding:12px;">当前筛选下暂无未来事件，可切换至「全部近期」或点右上角「➕ 登记事件」手动补充。</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(ev => {
+        const badge = formatCountdownBadge(ev.daysLeft, ev.endDaysLeft);
+        const confText = ev.confidence === "CONFIRMED" ? "✅ 官方确期" : (ev.confidence === "CUSTOM" ? "✏️ 本机登记" : "🕒 预计窗口");
+        const confCls = ev.confidence === "CONFIRMED" ? "confirmed" : "";
+        const dateTxt = ev.endDate ? `${ev.date} ~ ${ev.endDate.slice(5)}` : ev.date;
+
+        const affectedMine = mineItems.filter(it =>
+          ev.mappedCodes.includes(it.code) || ev.sectors.includes("ALL") || (it.sector && ev.sectors.includes(it.sector))
+        );
+        const affTags = affectedMine.slice(0, 4).map(it => `<span class="hl-tag">${escapeHtml(it.name)}</span>`).join(" ");
+        const isHl = state.highlightEventId === ev.id ? "highlight" : "";
+
+        return `
+          <article class="event-card ${badge.urgent ? "urgent" : ""} ${isHl}" data-ev-id="${escapeHtml(ev.id)}">
+            <div class="event-card-top">
+              <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                <span class="event-countdown ${badge.urgent ? "urgent" : ""}">${escapeHtml(badge.text)}</span>
+                <span class="num" style="font-weight:700;color:var(--text-primary);">${escapeHtml(dateTxt)}</span>
+                <span class="event-conf ${confCls}">${escapeHtml(confText)}</span>
+              </div>
+              <span class="obs-code">${escapeHtml(ev.category || "催化")}</span>
+            </div>
+            <div class="event-card-title">${escapeHtml(ev.title)}</div>
+            ${ev.impact ? `<div class="event-card-meta"><strong>传导：</strong>${escapeHtml(ev.impact)}</div>` : ""}
+            ${ev.tactic ? `<div class="event-card-tactic"><strong>🧭 预案：</strong>${escapeHtml(ev.tactic)}</div>` : ""}
+            <div class="event-card-foot">
+              <div>${affTags ? `关联持仓/狙击：${affTags}` : `赛道：${escapeHtml(ev.sectors.join("/"))}`}</div>
+              <div style="display:flex;gap:6px;align-items:center;">
+                <span>来源：${escapeHtml(ev.source || "公开日程")}</span>
+                ${ev.isCustom ? `<button type="button" class="btn-xs btn-warn-soft btn-del-custom-event" data-id="${escapeHtml(ev.id)}">删除</button>` : ""}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      grid.querySelectorAll(".btn-del-custom-event").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-id");
+          state.customEvents = (state.customEvents || []).filter(x => x.id !== id);
+          saveJSON(EVENTS_CUSTOM_KEY, state.customEvents);
+          renderEventsRadar();
+          renderTier1(false);
+          showToast("已删除该条自定义事件");
         });
       });
     }
@@ -6310,7 +7558,16 @@
               <button type="button" class="t-link-btn btn-fill-revt-rebuy" data-code="${escapeHtml(item.code)}" data-shares="${tst.openRevTShares}" data-price="${rebuyHighShown.toFixed(digits)}">代入反T接回</button>
             </div>
           `;
+        } else if (tst.recentNetSoldShares >= 100 && tst.recentSellBreakevenRebuy) {
+          rebuyHighShown = Math.min(ts.reverseT.rebuyHigh, tst.recentSellBreakevenRebuy);
+          revTLinkHtml = `
+            <div class="t-strat-row t-linked">
+              <span>🔁 近${tst.reqWindowDays}日净卖出 <strong>${tst.recentNetSoldShares.toLocaleString("zh-CN")}</strong> 份（卖均价 ${tst.recentSellAvg.toFixed(digits)}）· 含费保本接回 ≤ <strong>${tst.recentSellBreakevenRebuy.toFixed(digits)}</strong></span>
+              <button type="button" class="t-link-btn btn-fill-revt-rebuy" data-code="${escapeHtml(item.code)}" data-shares="${tst.recentNetSoldShares}" data-price="${rebuyHighShown.toFixed(digits)}">代入反T接回</button>
+            </div>
+          `;
         }
+
         if (tst.sellableToday < 100) {
           fwdTLinkHtml = `
             <div class="t-strat-row t-blocked">
@@ -6323,6 +7580,14 @@
             <div class="t-strat-row t-linked fwd">
               <span>⚡ 今日已低吸 <strong>${tst.todayBought.toLocaleString("zh-CN")}</strong> 份（买均价 ${tst.avgBuyPrice.toFixed(digits)}）· 可T出 <strong>${tst.canTOut.toLocaleString("zh-CN")}</strong> 份 · 含费净盈底线 ≥ <strong>${tst.breakevenSell.toFixed(digits)}</strong></span>
               <button type="button" class="t-link-btn btn-fill-fwd-t-sell" data-code="${escapeHtml(item.code)}" data-shares="${tst.canTOut}" data-price="${fwdSellLowShown.toFixed(digits)}">代入正T卖出</button>
+            </div>
+          `;
+        } else if (tst.recentBuyShares > 0 && tst.recentSellableLot >= 100 && tst.recentBuyBreakevenSell) {
+          fwdSellLowShown = Math.max(ts.forwardT.sellLow, tst.recentBuyBreakevenSell);
+          fwdTLinkHtml = `
+            <div class="t-strat-row t-linked fwd">
+              <span>⚡ 近期筹码正T建议：${escapeHtml(tst.recentBuyScopeLabel)}买 <strong>${tst.recentBuyShares.toLocaleString("zh-CN")}</strong> 份（均价 <strong>${tst.recentBuyAvg.toFixed(digits)}</strong>）· 含费净盈 ≥ <strong>${tst.recentBuyBreakevenSell.toFixed(digits)}</strong>，优先T出这 <strong>${tst.recentSellableLot.toLocaleString("zh-CN")}</strong> 份锁利降本</span>
+              <button type="button" class="t-link-btn btn-fill-fwd-t-sell" data-code="${escapeHtml(item.code)}" data-shares="${tst.recentSellableLot}" data-price="${fwdSellLowShown.toFixed(digits)}">代入正T卖出</button>
             </div>
           `;
         }
@@ -6561,10 +7826,24 @@
       `;
     }
 
+    function renderTenetInlineAlertsHtml(code) {
+      const byCode = (state.tenetSignals && state.tenetSignals.byCode) || {};
+      const alerts = byCode[code] || [];
+      if (alerts.length === 0) return "";
+      const phaseLabel = (state.tenetSignals && state.tenetSignals.phase && state.tenetSignals.phase.label) || "实时纪律";
+      return `<div class="t1-tenet-alerts">${alerts.map(a => `
+        <div class="t1-tenet-alert ${a.level === "red" ? "lv-red" : ""}">
+          <strong>🧭 ${escapeHtml(a.tenetShort)}（${escapeHtml(phaseLabel)}）：</strong>${escapeHtml(a.advice)}
+        </div>
+      `).join("")}</div>`;
+    }
+
     function renderTier1(withFlash = false) {
       const grid = document.getElementById("tier1-grid");
       const holdings = state.holdings || [];
-      const snipers = state.snipers || [];
+      const heldSet = new Set(holdings.map(h => h.code));
+      // 渲染兜底互斥：确保已进入持仓的标的绝不重复渲染为狙击卡
+      const snipers = (state.snipers || []).filter(s => s && !heldSet.has(s.code));
       const st = getPortfolioStats();
       const intelList = getActiveIntelBundle().intelList;
 
@@ -6602,6 +7881,24 @@
         const defaultSell = Math.max(100, Math.floor(tstH.sellableToday * 0.25 / 100) * 100);
         const c = getHoldingCalcState(h.code, defaultSell);
         const lastTrade = getLatestTradeRecordForCode(h.code);
+        const buyDiffPct = tstH.recentBuyAvg > 0 ? ((curP - tstH.recentBuyAvg) / tstH.recentBuyAvg) * 100 : null;
+        const sellDiffPct = tstH.lastSellRec && tstH.lastSellRec.price > 0 ? ((curP - tstH.lastSellRec.price) / tstH.lastSellRec.price) * 100 : null;
+        const recentTradeStripHtml = (tstH.recentBuyAvg > 0 || tstH.lastSellRec) ? `
+            <div class="recent-trade-strip num">
+              <div class="recent-trade-cell">
+                <span class="rt-label">近期买均（${escapeHtml(tstH.recentBuyScopeLabel)}）</span>
+                <span class="rt-val">${tstH.recentBuyAvg > 0
+                  ? `${tstH.recentBuyAvg.toFixed(digits)} <span style="font-weight:500;color:var(--text-secondary);">(${tstH.recentBuyShares.toLocaleString("zh-CN")}份 · <span class="${buyDiffPct >= 0 ? "up" : "down"}">${buyDiffPct >= 0 ? "+" : ""}${buyDiffPct.toFixed(1)}%</span>)</span>`
+                  : "暂无买入流水"}</span>
+              </div>
+              <div class="recent-trade-cell">
+                <span class="rt-label">最近一笔卖出</span>
+                <span class="rt-val">${tstH.lastSellRec
+                  ? `${tstH.lastSellRec.price.toFixed(digits)} <span style="font-weight:500;color:var(--text-secondary);">(${escapeHtml(tstH.lastSellRec.date.slice(5))} · <span class="${sellDiffPct <= 0 ? "down" : "up"}">${sellDiffPct >= 0 ? "+" : ""}${sellDiffPct.toFixed(1)}%</span>)</span>`
+                  : "暂无卖出记录"}</span>
+              </div>
+            </div>
+          ` : "";
         const lastTradeHtml = lastTrade ? `
             <div class="last-trade-line num">
               最近实操：<strong>${escapeHtml(lastTrade.date)}</strong> ${lastTrade.side === "SELL" ? "卖" : "买"} <strong>${lastTrade.shares.toLocaleString("zh-CN")}</strong> @${lastTrade.price.toFixed(digits)}${lastTrade.note ? ` · ${escapeHtml(lastTrade.note)}` : ""}
@@ -6636,6 +7933,8 @@
               <span class="t1-price ${cls}">${priceStr || "—"}</span>
               <span class="t1-delta ${cls}">${formatSigned(q.change, digits)} (${formatSigned(q.pct, 2)}%)</span>
             </div>
+            ${renderTenetInlineAlertsHtml(h.code)}
+            ${renderTickerEventPillHtml(h)}
 
             <div class="pos-grid num">
               <div class="pos-kv"><span class="pos-k">持仓数量</span><span class="pos-v">${formatShares(h.shares)}</span></div>
@@ -6647,6 +7946,7 @@
                 <span class="pos-v ${colorClass(pnl)}">${formatMoney(pnl, true)} 元 (${formatSigned(pnlPct, 2)}%)</span>
               </div>
             </div>
+            ${recentTradeStripHtml}
 
             ${buildQuantCardSectionsHtml(h, qRep, openDetails, currentSecPct)}
 
@@ -6735,6 +8035,8 @@
               <span class="t1-price ${cls}">${priceStr || "待直连"}</span>
               <span class="t1-delta ${cls}">${formatSigned(q.change, digits)} (${formatSigned(q.pct, 2)}%)</span>
             </div>
+            ${renderTenetInlineAlertsHtml(s.code)}
+            ${renderTickerEventPillHtml(s)}
 
             <div class="pos-grid num">
               <div class="pos-kv"><span class="pos-k">成交量</span><span class="pos-v">${escapeHtml(q.vol || "—")}</span></div>
@@ -6796,12 +8098,73 @@
         `);
       });
 
+      if (snipers.length === 0 && !state.dismissedSniperSuggest) {
+        const candidates = getSuggestedSniperCandidates(3);
+        if (candidates.length > 0) {
+          const promoPrefix = state.lastPromotedSniper
+            ? `🎉 <strong>【${escapeHtml(state.lastPromotedSniper.name)}】</strong>已转入实盘持仓并自动移出狙击池。`
+            : `🎯 当前狙击池为空。`;
+          cardsHtml.push(`
+            <div class="sniper-suggest-bar">
+              <div class="sniper-suggest-head">
+                <span>${promoPrefix} 按「避开重仓赛道 + 情报关联 + 未高开追涨」筛出以下候选观察（按需一键补位，也可保持空池）：</span>
+                <button type="button" class="btn-xs" id="btn-dismiss-sniper-suggest">✕ 保持空池</button>
+              </div>
+              <div class="sniper-suggest-list">
+                ${candidates.map(({ ticker: t, q, reason }) => {
+                  const pStr = formatPrice(q.price, !!t.isEtf, t.market);
+                  const pctStr = Number.isFinite(q.pct) ? `${q.pct >= 0 ? "+" : ""}${q.pct.toFixed(2)}%` : "待刷新";
+                  return `
+                    <div class="sniper-suggest-chip">
+                      <div class="sniper-suggest-meta">
+                        <div><strong>${escapeHtml(t.name)}</strong> <span class="obs-code num">(${escapeHtml(t.code)})</span> <span class="num">${pStr || "—"} (${pctStr})</span></div>
+                        <div class="sniper-suggest-reason">${escapeHtml(reason)}</div>
+                      </div>
+                      <button type="button" class="btn-xs btn-accent-soft btn-add-suggest-sniper" data-code="${escapeHtml(t.code)}">➕ 加入狙击池</button>
+                    </div>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+          `);
+        }
+      }
+
       if (cardsHtml.length === 0) {
         grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">当前尚未录入本机持仓或狙击标的，点击右上角 <strong>「✏️ 管理持仓与狙击池」</strong> 即可添加任意 A 股或 ETF。</div>`;
         return;
       }
 
       grid.innerHTML = cardsHtml.join("");
+
+      const dismissSuggestBtn = document.getElementById("btn-dismiss-sniper-suggest");
+      if (dismissSuggestBtn) {
+        dismissSuggestBtn.addEventListener("click", () => {
+          state.dismissedSniperSuggest = true;
+          renderTier1(false);
+        });
+      }
+      grid.querySelectorAll(".btn-add-suggest-sniper").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          toggleQuickSniper(btn.getAttribute("data-code"));
+        });
+      });
+
+      grid.querySelectorAll(".t1-event-pill").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const evId = btn.getAttribute("data-event-id");
+          state.eventsCollapsed = false;
+          state.eventsFilter = "ALL";
+          state.highlightEventId = evId;
+          saveJSON(EVENTS_COLLAPSED_KEY, false);
+          document.querySelectorAll("[data-evfilter]").forEach(b => b.classList.toggle("active", b.getAttribute("data-evfilter") === "ALL"));
+          renderEventsRadar();
+          const sec = document.getElementById("events-section");
+          if (sec) sec.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      });
 
       // 卡片点击联动筛选
       grid.querySelectorAll(".t1-card").forEach(card => {
@@ -7382,8 +8745,38 @@
       }
     }
 
+    // 弹窗/提醒点击「定位该股 / 定位标的」：直接滚动定位到第1层持仓/狙击个股卡片并高亮闪烁（绝不误滑去情报流）
+    function scrollToTickerCard(code) {
+      if (!code) return;
+      state.selectedCode = code;
+      renderTier1(false);
+      renderObsGrid(false);
+      renderTier3(false);
+      renderIntelAndAppendix();
+
+      const findByCode = (containerId, selector) => {
+        const root = document.getElementById(containerId);
+        if (!root) return null;
+        return [...root.querySelectorAll(selector)].find(el => el.getAttribute("data-code") === code) || null;
+      };
+      const card = findByCode("tier1-grid", ".t1-card")
+        || findByCode("obs-grid", ".obs-card")
+        || findByCode("wind-grid", ".wind-card");
+      if (card) {
+        card.scrollIntoView({ behavior: "smooth", block: "center" });
+        card.classList.remove("locate-flash");
+        void card.offsetWidth;
+        card.classList.add("locate-flash");
+        setTimeout(() => card.classList.remove("locate-flash"), 1600);
+      }
+      showToast(`🎯 已定位至【${getTickerDisplayName(code)}】个股卡片`);
+    }
+
     function renderAllQuoteViews(withFlash = false) {
       recomputeAllQuantReports();
+      evaluateTenetSignalsForAll({ showPopup: false });
+      renderTenets();
+      renderEventsRadar();
       renderQuantPeriodBar();
       renderCockpitSummary();
       renderTier1(withFlash);
@@ -7396,6 +8789,10 @@
     // 9. 动态持仓与狙击池增删改逻辑（含池外任意代码、观察股快捷狙击、狙击转持仓）
     // =========================================================================
     function toggleQuickSniper(code) {
+      if ((state.holdings || []).some(h => h.code === code)) {
+        showToast(`💼【${getTickerDisplayName(code)}】已在实盘持仓中，无需重复加入狙击池`);
+        return;
+      }
       const idx = (state.snipers || []).findIndex(s => s.code === code);
       if (idx !== -1) {
         const removed = state.snipers.splice(idx, 1)[0];
@@ -7417,8 +8814,11 @@
         note: `${base.tag || "核心龙头"} · 等待回踩低吸买点，严禁高开追买`,
         isCustomPool: false
       });
+      state.dismissedSniperSuggest = false;
       saveJSON(STORAGE_KEYS.snipers, state.snipers);
       recomputeAllQuantReports();
+      evaluateTenetSignalsForAll({ showPopup: false });
+      renderTenets();
       renderQuantPeriodBar();
       renderTier1(false);
       renderObsGrid(false);
@@ -7431,6 +8831,7 @@
       if (!s) return;
       const q = QUOTE_CACHE[s.qt] || {};
       const digits = s.isEtf ? 3 : 2;
+      const refPrice = Number.isFinite(q.price) && q.price > 0 ? q.price.toFixed(digits) : "";
       openManageModal("HOLDINGS");
       state.convertFromSniperCode = code;
       document.getElementById("h-form-title").textContent = `🚀 将狙击股【${s.name}】买入转入实盘持仓（保存后自动移出狙击池）`;
@@ -7438,7 +8839,24 @@
       document.getElementById("h-name-input").value = s.name;
       document.getElementById("h-sector-select").value = s.sector || "OPTICS";
       document.getElementById("h-shares-input").value = "100";
-      document.getElementById("h-cost-input").value = Number.isFinite(q.price) && q.price > 0 ? q.price.toFixed(digits) : "";
+      document.getElementById("h-cost-input").value = refPrice;
+
+      // 同步预填「实盘成交流水」表单，切过去直接选日期即可入账，无需手敲代码
+      const tlPreset = document.getElementById("tl-code-preset");
+      const tlDate = document.getElementById("tl-date-input");
+      const tlCode = document.getElementById("tl-code-input");
+      const tlSide = document.getElementById("tl-side-select");
+      const tlPrice = document.getElementById("tl-price-input");
+      const tlShares = document.getElementById("tl-shares-input");
+      const tlNote = document.getElementById("tl-note-input");
+      if (tlDate && !tlDate.value) tlDate.value = getBeijingTodayStr();
+      if (tlPreset) tlPreset.value = s.code;
+      if (tlCode) tlCode.value = s.code;
+      if (tlSide) tlSide.value = "BUY";
+      if (tlPrice) tlPrice.value = refPrice;
+      if (tlShares) tlShares.value = "100";
+      if (tlNote) tlNote.value = `狙击转持仓（${s.name}）`;
+
       document.getElementById("h-shares-input").focus();
     }
 
@@ -7624,7 +9042,8 @@
           sourceLabel: item.sourceLabel || "权威信源",
           url: item.url || ""
         })),
-        appendixLinks: Array.isArray(parsed.appendixLinks) ? parsed.appendixLinks : []
+        appendixLinks: Array.isArray(parsed.appendixLinks) ? parsed.appendixLinks : [],
+        upcomingEvents: Array.isArray(parsed.upcomingEvents) ? parsed.upcomingEvents : []
       };
     }
 
@@ -7981,6 +9400,31 @@
 
     document.getElementById("btn-add-trade-log").addEventListener("click", handleAddManualTrade);
 
+    // 成交流水显式快捷选择器：选中狙击池/持仓/核心池标的时自动填入代码与参考价
+    const tlCodePresetEl = document.getElementById("tl-code-preset");
+    if (tlCodePresetEl) {
+      tlCodePresetEl.addEventListener("change", (e) => {
+        const code = (e.target.value || "").trim().toUpperCase();
+        if (!code) return;
+        const codeInput = document.getElementById("tl-code-input");
+        const priceInput = document.getElementById("tl-price-input");
+        const sideSelect = document.getElementById("tl-side-select");
+        if (codeInput) codeInput.value = code;
+        const sniperHit = (state.snipers || []).find(x => x.code === code);
+        const holdHit = (state.holdings || []).find(x => x.code === code);
+        const baseHit = BASE_BY_CODE[code];
+        const target = sniperHit || holdHit || baseHit;
+        if (sniperHit && sideSelect) sideSelect.value = "BUY";
+        if (target && priceInput) {
+          const q = QUOTE_CACHE[target.qt] || {};
+          const digits = target.isEtf ? 3 : 2;
+          if (Number.isFinite(q.price) && q.price > 0) {
+            priceInput.value = q.price.toFixed(digits);
+          }
+        }
+      });
+    }
+
     document.getElementById("h-preset-select").addEventListener("change", (e) => {
       const tk = BASE_BY_CODE[e.target.value];
       if (!tk) return;
@@ -8030,12 +9474,13 @@
         if (existingIdx !== -1) state.holdings[existingIdx] = record;
         else state.holdings.push(record);
 
-        // 若由狙击池转持仓，自动将其从狙击池移除
-        if (state.convertFromSniperCode && state.convertFromSniperCode === info.code) {
-          state.snipers = (state.snipers || []).filter(x => x.code !== info.code);
-          saveJSON(STORAGE_KEYS.snipers, state.snipers);
-          state.convertFromSniperCode = null;
+        // 持仓与狙击池彻底互斥：无论从按钮转仓还是手动录入持仓，只要狙击池存在同代码即无条件移除
+        const removedSnipers = pruneHeldFromSnipers();
+        if (removedSnipers.includes(info.code) || state.convertFromSniperCode === info.code) {
+          state.lastPromotedSniper = { code: info.code, name: record.name, at: Date.now() };
+          state.dismissedSniperSuggest = false;
         }
+        state.convertFromSniperCode = null;
 
         saveJSON(STORAGE_KEYS.holdings, state.holdings);
         document.getElementById("h-form-title").textContent = "➕ 新增 / 更新实盘持仓";
@@ -8045,10 +9490,11 @@
         document.getElementById("h-cost-input").value = "";
 
         renderManageLists();
+        renderTradeLogPanel();
         renderAllQuoteViews(false);
         fetchLiveQuotes(false);
         refreshAllQuantKlines(false);
-        showToast(`✅ 已保存实盘持仓：${record.name} (${record.code})`);
+        showToast(`✅ 已保存实盘持仓：${record.name} (${record.code})${removedSnipers.length > 0 ? "（已同步移出狙击池）" : ""}`);
       } catch (err) {
         showToast(`❌ ${err.message}`);
       }
@@ -8062,10 +9508,14 @@
         const note = document.getElementById("s-note-input").value.trim();
 
         const info = normalizeCnSymbol(rawCode, customName, sector);
+        if ((state.holdings || []).some(h => h.code === info.code)) {
+          throw new Error(`【${info.name} (${info.code})】已在实盘持仓中，无需重复加入狙击池`);
+        }
         const existingIdx = (state.snipers || []).findIndex(x => x.code === info.code);
         const record = { ...info, note: note || "等待回踩低吸买点，严禁高开追买" };
         if (existingIdx !== -1) state.snipers[existingIdx] = record;
         else state.snipers.push(record);
+        state.dismissedSniperSuggest = false;
 
         saveJSON(STORAGE_KEYS.snipers, state.snipers);
         document.getElementById("s-code-input").value = "";
@@ -8073,6 +9523,7 @@
         document.getElementById("s-note-input").value = "";
 
         renderManageLists();
+        renderTradeLogPanel();
         renderAllQuoteViews(false);
         fetchLiveQuotes(false);
         refreshAllQuantKlines(false);
@@ -8128,6 +9579,7 @@
 
         state.holdings = nextHoldings;
         state.snipers = nextSnipers;
+        pruneHeldFromSnipers();
         if (parsed.availableCash !== undefined) state.availableCash = parsed.availableCash;
         // 向下兼容：旧备份不含 tradeLog 时保持本机现有流水不变
         let droppedT = 0;
@@ -8210,6 +9662,7 @@
       state.customIntel = null;
       saveJSON(STORAGE_KEYS.customIntel, null);
       renderPulseAndBadges();
+      renderEventsRadar();
       renderTier1(false);
       renderIntelAndAppendix();
       setImportStatus("ok", "✅ 已恢复内置默认 2026-11-27 实测数据。");
@@ -8222,6 +9675,7 @@
         state.customIntel = normalized;
         saveJSON(STORAGE_KEYS.customIntel, normalized);
         renderPulseAndBadges();
+        renderEventsRadar();
         renderTier1(false);
         renderIntelAndAppendix();
         closeImportModal();
@@ -8320,9 +9774,16 @@
     document.getElementById("btn-export-json").addEventListener("click", exportWatchlistV4);
     document.getElementById("btn-refresh-quotes").addEventListener("click", async () => {
       await fetchLiveQuotes(true);
-      // 手动刷新后做一次异动检测（不同类型的异动冷却锁天然独立，新级别异动会自动触发）
+      // 手动刷新实时行情后：1) 评估三大祖训并在有命中时按需弹窗；2) 触发异动检测
+      evaluateTenetSignalsForAll({ showPopup: true, triggerSource: "manual_refresh" });
+      renderTenets();
       if (window.__runAnomalyCheck) window.__runAnomalyCheck();
     });
+
+    const btnCloseTenetAlert = document.getElementById("btn-close-tenet-alert");
+    const btnDismissTenetAlert = document.getElementById("btn-dismiss-tenet-alert");
+    if (btnCloseTenetAlert) btnCloseTenetAlert.addEventListener("click", () => document.getElementById("tenet-alert-panel").classList.remove("show"));
+    if (btnDismissTenetAlert) btnDismissTenetAlert.addEventListener("click", () => document.getElementById("tenet-alert-panel").classList.remove("show"));
 
     // 前台自动盯盘：60s 轮询；页面挂起/切后台立即暂停定时器，回前台自动恢复
     // 用"代际令牌"防止 in-flight tick 与重启定时器并发时产生双轮询链（旧 timer 泄漏）
@@ -8368,12 +9829,105 @@
 
     document.querySelectorAll("#discipline-tabs .d-tab").forEach(btn => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("#discipline-tabs .d-tab").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.disciplineMode = btn.getAttribute("data-mode");
+        const nextMode = btn.getAttribute("data-mode");
+        // 复用「全部展开」按钮：展开状态下再次点击即收起；收起状态下点击则重新全部展开
+        if (nextMode === "ALL") {
+          if (!state.tenetsCollapsed && state.disciplineMode === "ALL") {
+            state.tenetsCollapsed = true;
+          } else {
+            state.tenetsCollapsed = false;
+            state.disciplineMode = "ALL";
+          }
+        } else {
+          state.tenetsCollapsed = false;
+          state.disciplineMode = nextMode;
+        }
+        saveJSON(TENETS_COLLAPSED_KEY, state.tenetsCollapsed);
+        document.querySelectorAll("#discipline-tabs .d-tab").forEach(b => {
+          b.classList.toggle("active", !state.tenetsCollapsed && b.getAttribute("data-mode") === state.disciplineMode);
+        });
         renderTenets();
       });
     });
+
+    // 未来事件雷达交互绑定（筛选 / 登记表单 / 折叠）
+    document.querySelectorAll("[data-evfilter]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.eventsFilter = btn.getAttribute("data-evfilter") || "ALL";
+        state.eventsCollapsed = false;
+        saveJSON(EVENTS_COLLAPSED_KEY, false);
+        document.querySelectorAll("[data-evfilter]").forEach(b => b.classList.toggle("active", b === btn));
+        renderEventsRadar();
+      });
+    });
+    const btnToggleEvCollapse = document.getElementById("btn-toggle-events-collapse");
+    if (btnToggleEvCollapse) {
+      btnToggleEvCollapse.addEventListener("click", () => {
+        state.eventsCollapsed = !state.eventsCollapsed;
+        saveJSON(EVENTS_COLLAPSED_KEY, state.eventsCollapsed);
+        renderEventsRadar();
+      });
+    }
+    const btnToggleEvForm = document.getElementById("btn-toggle-event-form");
+    const evFormBox = document.getElementById("event-form-box");
+    const btnCancelEvForm = document.getElementById("btn-cancel-event-form");
+    if (btnToggleEvForm && evFormBox) {
+      btnToggleEvForm.addEventListener("click", () => {
+        state.eventsCollapsed = false;
+        saveJSON(EVENTS_COLLAPSED_KEY, false);
+        renderEventsRadar();
+        const isOpen = evFormBox.classList.toggle("open");
+        const dEl = document.getElementById("ev-date-input");
+        if (isOpen && dEl && !dEl.value) dEl.value = getBeijingTodayStr();
+      });
+    }
+    if (btnCancelEvForm && evFormBox) {
+      btnCancelEvForm.addEventListener("click", () => evFormBox.classList.remove("open"));
+    }
+    const btnSaveEv = document.getElementById("btn-save-custom-event");
+    if (btnSaveEv) {
+      btnSaveEv.addEventListener("click", () => {
+        const date = (document.getElementById("ev-date-input").value || "").trim();
+        const title = (document.getElementById("ev-title-input").value || "").trim();
+        const category = document.getElementById("ev-cat-select").value || "个股节点";
+        const sector = document.getElementById("ev-sector-select").value || "OPTICS";
+        const rawCodes = (document.getElementById("ev-codes-input").value || "").trim();
+        const impact = (document.getElementById("ev-impact-input").value || "").trim();
+        const tactic = (document.getElementById("ev-tactic-input").value || "").trim();
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) { showToast("❌ 请选择有效的事件日期"); return; }
+        if (!title) { showToast("❌ 请输入事件名称"); return; }
+
+        const mappedCodes = rawCodes.split(/[,，\s]+/).map(s => {
+          const clean = s.trim().toUpperCase();
+          if (!clean) return "";
+          if (/^\d{6}$/.test(clean)) return (clean.startsWith("5") || clean.startsWith("6") || clean.startsWith("9") ? "SH" : "SZ") + clean;
+          return clean;
+        }).filter(Boolean);
+
+        const rec = {
+          id: `EV_USR_${Date.now()}`,
+          date,
+          title,
+          category,
+          confidence: "CUSTOM",
+          sectors: [sector],
+          mappedCodes,
+          impact,
+          tactic,
+          source: "本机手工登记"
+        };
+        state.customEvents = [rec, ...(state.customEvents || [])];
+        saveJSON(EVENTS_CUSTOM_KEY, state.customEvents);
+        ["ev-title-input", "ev-codes-input", "ev-impact-input", "ev-tactic-input"].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.value = "";
+        });
+        if (evFormBox) evFormBox.classList.remove("open");
+        renderEventsRadar();
+        renderTier1(false);
+        showToast(`📅 已登记未来事件：${title}`);
+      });
+    }
 
     document.getElementById("filter-priority").addEventListener("change", (e) => { state.filterPriority = e.target.value; renderIntelAndAppendix(); });
     document.getElementById("filter-grade").addEventListener("change", (e) => { state.filterGrade = e.target.value; renderIntelAndAppendix(); });
@@ -8388,28 +9942,129 @@
     });
 
     // =========================================================================
-    // 弹窗集中管理：Esc 关闭、背景滚动锁定、焦点归还（不迁移 <dialog>，保持现有手写体系）
+    // 弹窗集中管理：Esc 关闭、可拖拽标题栏 + 位置记忆 + 悬浮非遮挡模式、焦点归还
     // =========================================================================
     const modalRegistry = [manageModal, importModal, aiModal].filter(Boolean);
+    const modalPosCache = new Map();
     let lastModalTrigger = null;
 
     function lockBodyScroll() { document.body.style.overflow = "hidden"; }
     function unlockBodyScroll() { document.body.style.overflow = ""; }
 
+    function clampPanelPosition(panel, left, top) {
+      const rect = panel.getBoundingClientRect();
+      const w = rect.width || 620;
+      const minLeft = -(w - 140);
+      const maxLeft = Math.max(8, window.innerWidth - 140);
+      const maxTop = Math.max(8, window.innerHeight - 56);
+      return {
+        left: Math.min(maxLeft, Math.max(minLeft, left)),
+        top: Math.min(maxTop, Math.max(8, top))
+      };
+    }
+
+    function applyPanelPosition(modal, pos) {
+      const panel = modal && modal.querySelector(".modal-panel");
+      if (!panel) return;
+      if (!pos) {
+        panel.classList.remove("is-positioned");
+        panel.style.left = "";
+        panel.style.top = "";
+        return;
+      }
+      panel.classList.add("is-positioned");
+      const clamped = clampPanelPosition(panel, pos.left, pos.top);
+      panel.style.left = `${Math.round(clamped.left)}px`;
+      panel.style.top = `${Math.round(clamped.top)}px`;
+    }
+
+    function initDraggableModal(modal) {
+      if (!modal) return;
+      const panel = modal.querySelector(".modal-panel");
+      const head = modal.querySelector(".modal-head.draggable-head");
+      if (!panel || !head) return;
+
+      let dragState = null;
+      head.addEventListener("pointerdown", (e) => {
+        if (e.button !== undefined && e.button !== 0 && e.pointerType === "mouse") return;
+        if (e.target.closest("button, a, input, select, textarea")) return;
+        const rect = panel.getBoundingClientRect();
+        panel.classList.add("is-positioned");
+        panel.style.left = `${Math.round(rect.left)}px`;
+        panel.style.top = `${Math.round(rect.top)}px`;
+        dragState = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          origLeft: rect.left,
+          origTop: rect.top
+        };
+        head.classList.add("is-dragging");
+        try { head.setPointerCapture(e.pointerId); } catch (err) {}
+        e.preventDefault();
+      });
+
+      head.addEventListener("pointermove", (e) => {
+        if (!dragState || e.pointerId !== dragState.pointerId) return;
+        const nextLeft = dragState.origLeft + (e.clientX - dragState.startX);
+        const nextTop = dragState.origTop + (e.clientY - dragState.startY);
+        const clamped = clampPanelPosition(panel, nextLeft, nextTop);
+        panel.style.left = `${Math.round(clamped.left)}px`;
+        panel.style.top = `${Math.round(clamped.top)}px`;
+        modalPosCache.set(modal.id, clamped);
+      });
+
+      const endDrag = (e) => {
+        if (!dragState || (e.pointerId !== undefined && e.pointerId !== dragState.pointerId)) return;
+        head.classList.remove("is-dragging");
+        try { head.releasePointerCapture(dragState.pointerId); } catch (err) {}
+        dragState = null;
+      };
+      head.addEventListener("pointerup", endDrag);
+      head.addEventListener("pointercancel", endDrag);
+
+      const resetBtn = modal.querySelector(`.modal-reset-pos[data-reset-modal="${modal.id}"]`);
+      if (resetBtn) {
+        resetBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          modalPosCache.delete(modal.id);
+          applyPanelPosition(modal, null);
+        });
+      }
+    }
+
+    modalRegistry.forEach(initDraggableModal);
+    window.addEventListener("resize", () => {
+      modalRegistry.forEach(m => {
+        if (m.classList.contains("open") && modalPosCache.has(m.id)) {
+          applyPanelPosition(m, modalPosCache.get(m.id));
+        }
+      });
+    });
+
     function openModal(modal, triggerEl) {
       if (!modal) return;
       lastModalTrigger = triggerEl || document.activeElement;
       modal.classList.add("open");
-      lockBodyScroll();
+      // 非遮挡悬浮弹窗（如管理持仓与狙击池）不锁定页面滚动，方便一边看盘一边录入
+      if (!modal.classList.contains("floating-modal")) {
+        lockBodyScroll();
+      } else {
+        unlockBodyScroll();
+      }
+      if (modalPosCache.has(modal.id)) {
+        requestAnimationFrame(() => applyPanelPosition(modal, modalPosCache.get(modal.id)));
+      }
       // 打开后将焦点移入弹窗内第一个可聚焦控件（若有）
-      const firstFocusable = modal.querySelector("button, [href], input, select, textarea, [tabindex]:not([tabindex='-1'])");
+      const firstFocusable = modal.querySelector(".modal-body button, .modal-body input, .modal-body select, .modal-body textarea, button, [href]");
       if (firstFocusable) firstFocusable.focus();
     }
 
     function closeModal(modal) {
       if (!modal || !modal.classList.contains("open")) return;
       modal.classList.remove("open");
-      unlockBodyScroll();
+      const hasBlockingOpen = modalRegistry.some(m => m.classList.contains("open") && !m.classList.contains("floating-modal"));
+      if (!hasBlockingOpen) unlockBodyScroll();
       // 焦点归还到触发按钮（或 body），避免焦点滞留
       if (lastModalTrigger && document.contains(lastModalTrigger) && typeof lastModalTrigger.focus === "function") {
         lastModalTrigger.focus();
@@ -8436,6 +10091,7 @@
     syncPrivacyBtn();
     renderPulseAndBadges();
     renderTenets();
+    renderEventsRadar();
     renderAllQuoteViews(false);
     renderIntelAndAppendix();
     bindCashInput();
@@ -8708,6 +10364,13 @@
         if (levels && levels.goldenPit && Number.isFinite(levels.goldenPit.highPrice) && low <= levels.goldenPit.highPrice) {
           chips.push("💎 已触及黄金/钻石坑区");
         }
+        // 联动附加命中的三大祖训标签
+        try {
+          const tAlerts = evaluateTickerTenets(item, role, q, getCNMarketPhase(now));
+          tAlerts.forEach(a => {
+            if (a && a.chipLabel && !chips.includes(a.chipLabel)) chips.push(a.chipLabel);
+          });
+        } catch (e) {}
 
         const level = hits.reduce((m, h) => Math.max(m, h.level), 1);
         const sev = hits.reduce((m, h) => Math.max(m, h.sev), 1);
@@ -8986,8 +10649,7 @@
                 showToast(ok ? "📋 已复制异动问询指令（含同赛道联动上下文），可直接粘贴给大模型" : "⚠️ 复制失败，请手动复制");
               });
             } else if (action === "locate") {
-              try { toggleSelectedTicker(rec.code, true); } catch (e) {}
-              showToast(`已定位并联动筛选【${rec.name}】相关情报`);
+              try { scrollToTickerCard(rec.code); } catch (e) {}
             } else if (action === "dismiss") {
               removeAnomaly(id);
             }
@@ -9192,6 +10854,8 @@
 
       // 暴露给自动盯盘 tick 与手动刷新调用
       window.__runAnomalyCheck = runAnomalyCheck;
+      window.__evaluateTenetSignals = evaluateTenetSignalsForAll;
+      window.__evaluateTickerTenets = evaluateTickerTenets;
       window.__anomalyDebug = {
         priceWindow,
         cooldownMap,
