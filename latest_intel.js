@@ -1,173 +1,192 @@
 /* =========================================================================
- * AI 硬科技财经情报工作台 · 最新情报包
- * 由阶段二闭环流程生成（采集 raw_digest.txt → 多空辩论审计 → 写入本文件）
- * 班次名：08:50 盘前定调；采集 2026-12-21 09:25:07（周一，集合竞价撮合刚完成快照口径）。
- * 口径：09:25 落在竞价撮合完成后、09:30 连续竞价前；大盘深成+0.16%/创业板+0.24%/科创50-0.25%，
- *       成交额刷新不完整（上证/创业板0万、深成60亿、科创50 3.67亿），个股涨跌为竞价参考价非全天成交。
- *       隔夜美股沿用 12/18 周五收盘定稿（周末休市，与 12/19 班次完全一致）：CRWV+7.56%/ANET+2.97%
- *       vs MU-6.22%天量杀跌。国内电报时间窗 08:48-09:25；巨潮公告近7日。全部行情/涨跌/链接取自
- *       本次 raw_digest.txt，无编造。
- * 数据来源：腾讯行情(48) / 财联社(20) / 新浪7x24(50) / 东财(0) / 海外RSS(20) / 巨潮公告(16)
- * 纪律顺序：先扫国内硬变量（ETF两融减5.76亿得分3当日最高、机构上调2027 DRAM预期、马斯克Grok机器人）
- *           → 最后看隔夜外围（美股12/18分化：存储MU暴跌 vs 算力网络链普涨）。
- * 核心判断：机构上调存储预期（分子端）撞 MU -6.22% 天量杀跌（分母端）＝当日最大多空对撞；
- *           狙击池锐捷301165竞价高开+3.52%，按祖训一严禁竞价追高；被动资金两融续减5.76亿压制分母端。
- * 合规：688 标的仅作产业风向标，交易敞口一律映射 ETF 或观察池非 688 龙头。
- * 免责声明：本文件为研究记录，不构成任何个股买入建议。
+ * AI 硬科技财经情报工作台 · 多空辩论审计情报包
+ * 采集时间(北京): 2026-12-21 12:06:57 | 班次: 12:05 午休复盘
+ * 保真说明: 全部行情/快讯/公告/RSS 直采自 raw_digest.txt，未出现的数据一律不编造。
+ * 审计顺序: 国内硬变量(资金切换→产业催化→政策→被动资金) → 隔夜外围细分。
  * ========================================================================= */
 
 window.__LATEST_INTEL__ = {
   "dateStr": "2026-12-21",
-  "dateLabel": "2026-12-21 08:50 盘前定调 (DeepSeek-V4.1-Flash)",
-  "generatedAt": "2026-12-21T09:26:13+08:00",
+  "dateLabel": "2026-12-21 12:05 午休复盘 (DeepSeek-V4.1-Flash)",
+  "generatedAt": "2026-12-21T12:06:57+08:00",
   "isLiveAi": true,
   "pulse": [
     {
       "style": "macro",
-      "eyebrow": "🟣 全场总纲·周一竞价快照：三大指数微幅分化开盘，狙击池锐捷竞价高开+3.52%，祖训一禁追高",
-      "title": "09:25竞价撮合快照：上证 3619.72(-0.00%)、深成 10740.12(+0.16%)、创业板 2343.98(+0.24%)、科创50 1340.52(-0.25%)；狙击池【锐捷网络 301165】报77.94 竞价+3.52%，光模块三剑客分化（旭创456.00/+0.88%、新易盛198.38/+0.45%、天孚150.00/-0.66%）",
-      "desc": "本班次采集于09:25，落在集合竞价撮合完成后、09:30连续竞价前，个股涨跌为竞价参考价、成交额刷新不完整（上证/创业板0万、深成60亿、科创50 3.67亿），不可当全天量能。三大指数微幅分化开盘，无一致性大幅高开，但狙击池锐捷网络竞价+3.52%明显高开——上周五(12/18)锐捷收75.29(-2.46%)，本周一竞价直接高开3.52%，叠加12/16可转债获福建省国资委批复的供给变量，是典型的祖训一高开兑现窗口，严禁竞价追高。隔夜美股（12/18收盘定稿，周末休市与12/19班次一致）内部剧烈分化：CRWV+7.56%、ANET+2.97%、MSFT+2.95%、ASML+2.74%、NVDA+2.50%涨，但MU-6.22%天量杀跌（成交557亿美元）、LITE-1.18%、TSM-0.56%跌——不可笼统称「外围大涨」。"
+      "eyebrow": "🔵 一手行情直测 · 腾讯财经实时接口 (2026-12-21 12:06:57 午间定格)",
+      "title": "大盘：上证指数 3632.42(0.35%) | 深证成指 10862.37(1.30%) | 创业板指 2376.97(1.65%) | 科创50 1346.39(0.19%)",
+      "desc": "A股广度：涨4384/跌788，涨停79/跌停9，两市成交8998.7亿，温度过热。领涨横向通用软件(+10.91%)/软件开发(+7.39%)/视频媒体(+7.07%)，领跌综合电商(-4.60%)/火电设备(-3.52%)/涂料(-3.38%)。核心提示：普涨但主线是AI应用/软件，光模块三剑客集体滞涨（旭创449.44/-0.57%、新易盛197.70/+0.11%、天孚150.42/-0.38%），通信ETF 515880 报0.425(+1.43%)未收复0.426/0.437；科创半导体ETF 588170 报0.807(+0.62%)未站回0.835。隔夜外围细分：NVDA+2.50%/MSFT+2.95%/ANET+2.97%/CRWV+7.56%偏强，但MU-6.22%/LITE-1.18%/TSM-0.56%走弱，杀的是存储与光通信、不是算力网络。"
     },
     {
       "style": "policy",
-      "eyebrow": "🔵 国内硬变量·按纪律先扫：ETF两融减5.76亿(得分3当日最高) + 机构上调2027 DRAM预期 + 马斯克Grok机器人 + 盘中宝AI产业300亿",
-      "title": "财联社09:11:32 得分3：ETF两市融资融券余额1250.91亿元、减5.76亿元（股票型728.90亿减4.07亿、债券型48.13亿减3.11亿）；新浪08:48:44 机构称存储峰值远未到来、2027年DRAM价格预期上调；新浪09:08:34 马斯克称Grok机器人对机器人任务交接已可用；财联社09:17:11 盘中宝称全球AI产业规模或超300亿",
-      "desc": "纪律演示——先扫国内硬变量：①被动资金/杠杆（当日最高分硬变量）ETF两融余额1250.91亿减5.76亿，股票型减4.07亿，延续近期融资盘降杠杆趋势，分母端持续承压；②存储链叙事（分子端）机构上调2027 DRAM价格预期、否认「存储峰值已到」，与隔夜MU-6.22%暴跌形成正面对撞；③产业风向标 马斯克Grok机器人任务交接可用，映射机器人ETF 562500 与非688观察池，宇树科技(688)仅作风向标；④软变量荐股类 盘中宝称AI产业规模或超300亿（不点名、谨慎对待）；⑤最后才看外围——美股12/18内部撕裂：存储MU天量杀跌 vs 算力网络链普涨。关键矛盾：国内存储乐观叙事撞海外存储龙头暴跌，A股竞价存储链却温和（香农+0.54%/江波龙+0.07%/大普微+0.03%），方向能否延续要看连续竞价资金承接。"
+      "eyebrow": "📄 国内硬变量优先 · 产业数据+政策+一手快讯",
+      "title": "AI应用主线三重共振：DeepSeek霸榜 + 赛迪2.1万亿 + 北京2030协同创新联合体",
+      "desc": "DeepSeek包揽全球大模型周调用榜前三，新版本首周狂揽110万亿Token、吞下全球超三分之一调用量（全球总量308万亿Token、环比+23.20%，中国192.63万亿）；赛迪顾问预计中国AI核心产业规模将达2.1万亿元；北京印发京津冀协同创新联合体建设指引，聚焦AI/集成电路/机器人/智能网联汽车，2030年布局一批联合体。云计算ETF华泰柏瑞+3.83%、易方达+4.69%；港股共振恒生科技+2.86%、智谱+9.41%、MiniMax+12.89%。"
     },
     {
       "style": "risk",
-      "eyebrow": "🔴 风险提示·三祖训齐亮灯 + 存储MU天量杀跌：不可笼统称「美股齐涨」，谨防超跌反弹诱多",
-      "title": "祖训一：一致利好高开就跑/预期一致杀，锐捷301165竞价+3.52%严禁追；祖训二：三日/三波冲高不破前高必回落，光模块放量滞涨果断减；祖训三：早盘急跌不慌割、尾盘急拉非奸即盗，上周五重挫的欧陆通89.00(+1.34%)、长盈精密26.57(+1.30%)竞价反弹须防诱多",
-      "desc": "隔夜不是「美股齐涨」而是硬件链内部剧烈分化：存储MU 806.37(-6.22%) 由前日+7.24%暴力反转、成交557亿美元天量，是压制A股存储链的最大变量；光器件LITE-1.18%跌而COHR+2.08%涨说明光通信内部未全面走弱；云与网络链CRWV+7.56%、ANET+2.97%、MSFT+2.95%强势对应算力/交换机方向。国内消息：机构上调DRAM预期是叙事利好，非当季订单；ETF两融减5.76亿是杠杆撤离的硬数据；盘中宝荐股类不点名不参与。题材轮动（Grok机器人、AI制药晶泰科技、AI产业300亿）属中期背景，非当日催化；敞口只用ETF与非688观察池，688标的（中芯/寒武纪/海光/华丰/长鑫/宇树）仅作风向标，绝不输出买入建议。"
+      "eyebrow": "🛡️ 三大祖训审计 · 多空辩论闭环",
+      "title": "祖训一二三齐亮灯：题材高潮 + 三剑客滞涨 + 存储内外共振杀",
+      "desc": "祖训一【高开就跑】：软件涨停潮、封板率79%、温度过热、国光电器10天6板，一致高开即活跃仓高抛做T窗口，狙击池SZ301165锐捷今日+3.05%严禁竞价追高；祖训二【冲高不破前高必回落】：515880/588170均未收复关键位，三剑客普涨日滞涨属放量滞涨应减仓；祖训三【尾盘急拉非奸即盗】：严防午后无消息偷袭诱多，区分资金切换（情绪）与逻辑破坏（长鑫净卖出超10亿+隔夜MU-6.22%共振杀）。688标的仅作产业风向标，一律映射588170/562500或非688龙头，不作为买入建议。"
     }
   ],
+  "marketBreadth": {
+    "upCount": 4384,
+    "downCount": 788,
+    "flatCount": 120,
+    "upRatioPct": 82.8,
+    "limitUp": 79,
+    "limitDown": 9,
+    "turnoverYi": 8998.7,
+    "sentimentLabel": "过热",
+    "sentimentLevel": "hot",
+    "topSectors": [
+      { "name": "横向通用软件", "pct": 10.91 },
+      { "name": "软件开发", "pct": 7.39 },
+      { "name": "视频媒体", "pct": 7.07 }
+    ],
+    "bottomSectors": [
+      { "name": "综合电商", "pct": -4.60 },
+      { "name": "火电设备", "pct": -3.52 },
+      { "name": "涂料", "pct": -3.38 }
+    ],
+    "source": "东方财富公开接口/腾讯两市成交额",
+    "ts": "2026-12-21 12:06:57"
+  },
   "intelList": [
     {
       "id": "N1",
       "priority": "P0",
       "grade": "A",
-      "discType": "MACRO",
-      "discTag": "🇨🇳 全场总纲·祖训一：竞价高开就跑/预期一致杀，狙击池锐捷竞价+3.52%严禁追高",
-      "title": "周一09:25竞价快照：三大指数微幅分化（深成+0.16%/创业板+0.24%/科创50-0.25%），狙击池【锐捷网络 301165】报77.94竞价高开+3.52%——上周五刚收75.29(-2.46%)，高开即兑现窗口，严禁竞价追高",
-      "fact": "raw_digest.txt 采集时间 2026-12-21 09:25:07（周一，集合竞价撮合刚完成、连续竞价前）。大盘：上证 sh000001 3619.72(-0.00%，成交0万)、深成 sz399001 10740.12(+0.16%，600011万≈60亿)、创业板 sz399006 2343.98(+0.24%，成交0万)、科创50 sh000688 1340.52(-0.25%，36730万≈3.67亿)；成交额刷新不完整，个股涨跌为竞价参考价。核心标的竞价：sz301165 锐捷网络 77.94(+3.52%，609万)、sz300308 中际旭创 456.00(+0.88%，9015万)、sz300502 新易盛 198.38(+0.45%，9641万)、sz300394 天孚通信 150.00(-0.66%，2973万)、sh515880 通信ETF国泰 0.419(0.00%，1326万)。锐捷上周五(12/18)收75.29(-2.46%)，本周一竞价高开3.52%。",
-      "mapping": "指数与主题敞口统一映射【通信ETF国泰 515880 报0.419/0.00%】【科创半导体ETF华夏 588170 报0.805/+0.37%】【半导体设备ETF国泰 159516 报0.576/+0.17%】【机器人ETF华夏 562500 报0.880/+0.34%】；狙击池【锐捷网络 301165 报77.94/+3.52%】只观察不追高、有可转债获批供给变量；光模块非688龙头【中际旭创 300308】【新易盛 300502】【天孚通信 300394】只观察。寒武纪/海光/中芯/长鑫/宇树等688标的仅作产业风向标、不输出买入建议。",
-      "action": "①祖训一：锐捷301165竞价+3.52%高开，是上周五杀跌后的高开兑现窗口，严禁竞价追高、不因「狙击池」标签降标准，持仓活跃仓可借高开做T降本；②三大指数无一致性大幅高开，不必机械全线高抛，重点看9:30后连续竞价能否放量承接；③成交额数据不完整，开盘半小时前以观察为主，不据竞价量能下结论；④通信ETF 515880 报0.419仍处12/18跌破0.426后的低位，未站稳0.426前不加仓；⑤688权重仅作风向标，敞口走ETF。",
-      "counterView": "反方挑刺：三大指数并未一致性大幅高开（深成+0.16%、创业板+0.24%、科创50还-0.25%），不满足祖训一「一致利好大幅高开」的触发前提，把锐捷单只+3.52%外推为全场高抛信号可能过度反应；锐捷高开也可能是对上周五超跌的技术性修复而非诱多。证伪点：①锐捷9:30后能否放量站稳77上方、不冲高回落；②创业板能否放量收复2364、深成能否守10740；③通信ETF 515880 能否收复0.426——若满足则高开兑现被证伪为趋势修复，机械高抛会踏空。",
-      "mappedCodes": ["SZ301165", "SH515880", "SH588170", "SZ159516", "SH562500", "SZ300308"],
-      "sourceLabel": "raw_digest.txt 12/21 09:25竞价快照大盘指数与核心标的行情",
-      "url": ""
+      "discType": "EVAL",
+      "discTag": "💰 主力资金 · 🔍 双向评估",
+      "title": "主力资金大切换：AI应用净流入超90亿、半导体存储净流出，长鑫科技遭净卖出超10亿",
+      "fact": "【2026-12-21 10:52:31 · 东方财富7x24 · 得分6】主力资金监控：今日主力资金净流入人工智能、AI应用、计算机等板块，净流出半导体、大基金系、存储器等板块，其中人工智能板块净流入超90亿元。个股方面，宇信科技资金净买入超4亿元居首，三六零、浙大网新、蓝思科技主力净流入居前；长鑫科技遭净卖出超10亿元居首，新易盛、中芯国际亦在净卖出之列。盘面印证：横向通用软件+10.91%、软件开发+7.39%、视频媒体+7.07%领涨；长鑫科技40.50(-2.13%,58.99亿)、中芯国际118.29(-1.55%)。",
+      "mapping": "资金主线由算力硬件/存储切向AI应用/软件；用户核心持仓（通信ETF、半导体设备ETF、光模块三剑客）今日非主线，映射观察ETF敞口SH515880/SH588170，不指向具体个股买入。",
+      "action": "祖训一：普涨+题材高潮下，活跃仓若午后再度一致高开优先高抛做T降本；狙击池SZ301165严禁竞价追高。不追软件题材涨停潮。",
+      "counterView": "反方挑刺：①单日资金流日内切换不等于趋势级主线迁移，若午后软件冲高回落、硬件回补则只是轮动；②AI应用无当期业绩支撑，净流入90亿可能是短线游资，易一日游；③长鑫净卖出10亿属单日行为，若缩量企稳则是情绪错杀而非逻辑破坏；④错杀反逻辑——大盘普涨说明系统性风险解除，硬件龙头未必需要持续杀跌。",
+      "mappedCodes": ["SH515880", "SH588170"],
+      "sourceLabel": "东方财富7x24 · 2026-12-21 10:52:31",
+      "url": "https://kuaixun.eastmoney.com/"
     },
     {
       "id": "N2",
       "priority": "P0",
       "grade": "A",
-      "discType": "MACRO",
-      "discTag": "🇨🇳 头号多空对撞·存储链：机构上调2027 DRAM预期（分子端）撞 MU -6.22%天量杀跌（分母端）",
-      "title": "新浪08:48:44「机构：存储峰值仍远未到来，2027年DRAM价格预期上调」撞隔夜美光 MU 806.37(-6.22%)天量暴跌（成交557亿美元）——最强叙事利好对上最强分母端杀跌，A股存储链竞价却温和（香农+0.54%/江波龙+0.07%/大普微+0.03%）",
-      "fact": "国内硬变量（新浪财经7x24 08:48:44，https://finance.sina.cn/7x24/2026-12-21/detail-inkevxvh1283892.d.html）：一项预测显示三星/SK海力士引领的存储超级周期仍将持续较长时间，近期DRAM现货价回落引发「存储峰值」讨论，但一家全球市场研究机构反而上调明年DRAM价格预测、即便2028年跌价需求仍增长。外围（12/18收盘定稿）：usMU 美光 806.37(-6.22%，成交额55713959351美元≈557亿美元天量)，由前日+7.24%暴力反转。A股存储链竞价：sz300475 香农芯创 96.63(+0.54%，2614万)、sz301308 江波龙 194.72(+0.07%，652万)、sz301666 大普微-UW 282.50(+0.03%，209万)、sh688825 长鑫科技 40.98(-0.97%，688仅风向标)。",
-      "mapping": "存储链敞口走主题ETF【科创半导体ETF华夏 588170 报0.805/+0.37%】【半导体设备ETF国泰 159516 报0.576/+0.17%】；观察池非688标的【香农芯创 300475】【江波龙 301308】【大普微 301666】只观察；长鑫科技(688825)、粤芯半导体-U(301660)仅作风向标不输出买入建议。",
-      "action": "①祖训一：若存储链受「上调DRAM预期」刺激一致性大幅高开，是活跃仓高抛降本窗口，不追第二根；②MU天量杀跌属分母端逻辑边际转弱信号，存储链冲高不破前高按祖训二果断减；③若存储链低开且逻辑未破（超级周期叙事仍在），按祖训三早盘情绪错杀不慌割，区分错杀与逻辑破坏；④只走ETF敞口，不因叙事利好重仓单一存储模组票；⑤看9:30后香农能否放量站上100、江波龙能否守住194作为承接验证。",
-      "counterView": "反方挑刺：MU-6.22%可能是天量获利了结/技术性调整而非超级周期见顶，机构上调2027 DRAM预期才是对产业趋势的判断，用海外单日杀跌否定国内分子端利好是典型映射错位；A股存储链竞价不跌反微涨（香农+0.54%、江波龙+0.07%）恰恰说明市场未跟随MU恐慌，若低开就是祖训三的错杀机会。证伪点：①MU下一交易日能否止跌、DRAM现货价是否继续回落；②香农能否放量收复100、江波龙能否放量突破前高；③存储链ETF 588170/159516 能否持续放量——若兑现则看多逻辑成立，若存储链跟随MU破位则逻辑破坏、果断减。",
-      "mappedCodes": ["SH588170", "SZ159516", "SZ300475", "SZ301308", "SZ301666"],
-      "sourceLabel": "新浪财经7x24 08:48:44 + raw_digest.txt 存储链竞价行情",
-      "url": "https://finance.sina.cn/7x24/2026-12-21/detail-inkevxvh1283892.d.html"
+      "discType": "WARN",
+      "discTag": "⚠️ 逻辑破坏预警 · 放量滞涨",
+      "title": "普涨日光模块三剑客集体滞涨翻绿，515880 报0.425仍未收复0.426/0.437关键位",
+      "fact": "【2026-12-21 12:06 午间定格 · 腾讯行情 + 新浪A股午评】午盘创业板指2376.97(+1.65%)、深证成指10862.37(+1.30%)、上证3632.42(+0.35%)、科创50 1346.39(+0.19%)，超4600家上涨、三市成交9056亿放量655亿。但光模块三剑客集体滞涨/翻绿：中际旭创449.44(-0.57%,63.69亿)、新易盛197.70(+0.11%,61.44亿)、天孚通信150.42(-0.38%,31.53亿)；通信ETF 515880报0.425(+1.43%,9.86亿)，仍未收复0.426/0.437。",
+      "mapping": "光模块/通信为前期主线，普涨日滞涨提示资金撤离；映射SH515880及三剑客SZ300308/SZ300502/SZ300394作观察，非买入建议。",
+      "action": "祖训二：普涨日放量滞涨优先减仓，515880未收复0.426/0.437不追、不做补仓摊薄；若尾盘无消息急拉按祖训三当诱多处理。",
+      "counterView": "反方挑刺：①普涨日资金短暂分流至软件属正常轮动，三剑客或是洗盘换手而非派发；②旭创449.44贴近450、成交63.69亿并非天量出逃；③若午后放量收复旭创455/天孚155，则滞涨只是中间休整；④错杀反逻辑——大盘普涨意味着系统性风险解除，光模块未必需要跟跌，滞涨可能是蓄势。",
+      "mappedCodes": ["SH515880", "SZ300308", "SZ300502", "SZ300394"],
+      "sourceLabel": "新浪财经7x24 A股午评 · 2026-12-21 11:32:46",
+      "url": "https://finance.sina.cn/7x24/2026-12-21/detail-inkeweay8706415.d.html"
     },
     {
       "id": "N3",
       "priority": "P0",
-      "grade": "A",
-      "discType": "POLICY",
-      "discTag": "🇨🇳 被动资金硬变量·分母端：ETF两融余额减5.76亿（得分3当日最高），融资盘持续降杠杆",
-      "title": "财联社09:11:32（得分3，当日最高）：ETF两市融资融券余额1250.91亿元、较上个交易日减少5.76亿元，股票型ETF两融728.90亿减4.07亿、债券型48.13亿减3.11亿——杠杆资金延续撤离，分母端持续承压",
-      "fact": "财联社电报（2026-12-21 09:11:32，得分3当日最高，https://www.cls.cn/detail/2567240）：据财联社盯盘数据，截至12月18日，ETF两市融资融券余额1250.91亿元，较上个交易日减少5.76亿元。分类型：股票型ETF两融余额728.90亿元减4.07亿元；债券型ETF两融余额48.13亿元减3.11亿元。对比历史班次：12/17班次ETF两融减4.08亿、12/16班次减1.56亿，融资盘降杠杆呈延续态势。叠加本班次科创50竞价-0.25%、科创权重多数绿盘（中芯-0.12%/海光-0.66%/长鑫-0.97%）。",
-      "mapping": "两融撤离主要压制指数与主题敞口【科创半导体ETF华夏 588170 报0.805/+0.37%】【半导体设备ETF国泰 159516 报0.576/+0.17%】【通信ETF国泰 515880 报0.419/0.00%】；两融数据为滞后一日（截至12/18）的存量口径，非当日实时流量。观察池非688龙头仅观察，688标的不输出买入建议。",
-      "action": "①两融连续下降说明杠杆资金在降风险偏好，分母端承压，高开追涨的安全垫变薄，按祖训一高开不追；②ETF敞口以做T降本为主、不新增杠杆仓位；③该数据为截至12/18的滞后口径，不可当今日实时抛压，需结合今日连续竞价两融流量再确认；④科创50竞价-0.25%与权重绿盘说明资金端暂未跟上外围算力链强势，等右侧放量再决定是否加仓。",
-      "counterView": "反方挑刺：1250.91亿余额中单日减5.76亿仅占0.46%，降幅有限，不足以定性为系统性撤离；且该数据截至12/18、是滞后口径，可能只是周末前的例行降杠杆或结构化调整（债券型减3.11亿拖累占比不小），不能据此看空今日开盘。证伪点：①后续ETF两融余额能否止跌回升、股票型两融能否转为净增；②今日科创50能否翻红、588170/159516 能否放量走强；③若两融企稳且指数放量收复失地，则「杠杆撤离压制」被证伪，继续机械减仓会踏空。",
-      "mappedCodes": ["SH588170", "SZ159516", "SH515880"],
-      "sourceLabel": "财联社电报 09:11:32 得分3 ETF两融余额数据",
-      "url": "https://www.cls.cn/detail/2567240"
+      "grade": "B",
+      "discType": "TRACK",
+      "discTag": "🔥 产业催化 · 题材高热防一致杀",
+      "title": "AI应用主线三重共振：DeepSeek包揽全球调用榜前三、赛迪2.1万亿、北京2030协同创新联合体",
+      "fact": "【2026-12-21 10:57:27 · 东方财富7x24】DeepSeek包揽全球AI大模型周调用榜前三，新版本上线首周狂揽110万亿Token、吞下全球超三分之一调用量；OpenRouter测算上周（12/14-12/20）全球AI大模型总调用量308万亿Token、环比+23.20%，中国AI大模型周调用量达192.63万亿。【11:30:39 东财】赛迪顾问预计中国AI核心产业规模将达2.1万亿元。【11:35:18 财联社】北京印发京津冀协同创新联合体建设指引，聚焦AI、集成电路、机器人、智能网联汽车，2030年布局一批联合体。云计算ETF华泰柏瑞159738涨超3.83%、易方达516510涨4.69%。",
+      "mapping": "AI应用/软件/云计算主线获产业+政策双支撑，港股共振（恒生科技+2.86%、智谱+9.41%、MiniMax+12.89%）；核心池映射科大讯飞SZ002230(+7.05%)、拓维信息SZ002261(+3.08%)作观察，不构成买入建议。",
+      "action": "祖训一：题材已高热（软件涨停潮、封板率79%），不追高不竞价；持仓者借高开高抛做T，空仓者等回踩不追一致性。",
+      "counterView": "反方挑刺：①调用量不等于收入，DeepSeek调用榜多为免费/低价API，与A股软件公司利润传导链条极长；②赛迪2.1万亿是预测值非已实现；③港股大模型股大涨分析师已提示含季节性利好与资金轮动，非纯基本面；④国光电器10天6板高标若断板将带崩题材跟风盘。",
+      "mappedCodes": ["SZ002230", "SZ002261"],
+      "sourceLabel": "东方财富7x24 · 2026-12-21 10:57:27",
+      "url": "https://kuaixun.eastmoney.com/"
     },
     {
       "id": "N4",
       "priority": "P1",
-      "grade": "B",
-      "discType": "INDUSTRY",
-      "discTag": "🇨🇳 祖训二·光模块三剑客分化：冲高不破前高必回落，天孚唯一绿盘是外强内弱信号",
-      "title": "光模块三剑客竞价分化——旭创456.00(+0.88%)、新易盛198.38(+0.45%)、天孚150.00(-0.66%唯一绿盘)；隔夜光器件 LITE-1.18%跌、COHR+2.08%涨亦分化；上周五三剑客齐跌后本周一未形成合力",
-      "fact": "竞价快照：sz300308 中际旭创 456.00(+0.88%，9015万)、sz300502 新易盛 198.38(+0.45%，9641万)、sz300394 天孚通信 150.00(-0.66%，2973万)。上周五(12/18)三剑客齐跌（旭创452.00/-1.31%、新易盛197.49/-2.26%、天孚151.00/-2.08%）。外围12/18收盘：usLITE 691.19(-1.18%)、usCOHR 293.34(+2.08%)——光器件内部并未同向。通信ETF sh515880 0.419(0.00%)仍处低位。巨潮公告：中际旭创12/19 H股翌日披露报表（https://static.cninfo.com.cn/finalpage/2026-12-19/1225735099.PDF）；长飞光纤12/19配售新H股所得款用途（https://static.cninfo.com.cn/finalpage/2026-12-19/1225735170.PDF）。",
-      "mapping": "光模块敞口走【通信ETF国泰 515880 报0.419/0.00%】；观察池非688龙头【中际旭创 300308】【新易盛 300502】【天孚通信 300394】【长飞光纤 601869 报249.95/+0.38%】只观察不追高；688标的不输出买入建议。",
-      "action": "①祖训二：光模块若连续竞价冲高不破上周五高点（旭创456附近、新易盛197.5上方），放量滞涨果断减，不追第二根；②天孚-0.66%唯一绿盘＋LITE-1.18%，是外强内弱/内部分化信号，不把光模块当整体一致做多；③通信ETF 0.419未站稳0.426前不加仓，反弹到0.426附近按祖训一高抛降本；④H股配售/披露报表为供给与信息类公告、非基本面突变，不据此加仓。",
-      "counterView": "反方挑刺：COHR+2.08%说明海外光器件景气未全面转弱，天孚-0.66%可能只是竞价阶段的错杀而非逻辑破坏；旭创+0.88%、新易盛+0.45%虽涨幅温和但毕竟红盘，把分化解读为见顶过度悲观。证伪点：①天孚能否9:30后翻红、能否收复151；②旭创能否放量突破456/460、新易盛能否站上200；③通信ETF 515880 能否收复0.426——若满足则分化被证伪为洗盘，机械减仓会踏空光模块修复。",
-      "mappedCodes": ["SH515880", "SZ300308", "SZ300502", "SZ300394", "SH601869"],
-      "sourceLabel": "raw_digest.txt 光模块竞价行情 + 巨潮资讯H股公告 + 隔夜美股LITE/COHR",
-      "url": "https://static.cninfo.com.cn/finalpage/2026-12-19/1225735099.PDF"
+      "grade": "A",
+      "discType": "WARN",
+      "discTag": "⚠️ 内外共振风险 · 存储链",
+      "title": "存储链内外共振杀：长鑫科技净卖出超10亿、隔夜MU-6.22%，三星HBM份额有望反超SK海力士",
+      "fact": "【2026-12-21 10:52:31 东财】长鑫科技遭主力净卖出超10亿元居首，今日40.50(-2.13%,58.99亿)。【隔夜美股】美光科技MU 806.37(-6.22%)。【10:55:51 东财/Counterpoint】机构预计三星电子明年HBM出货份额达40%，反超SK海力士37%（今年SK 46%、三星31%）。A股存储链未跟涨：香农芯创96.66(+0.57%)未站回100，江波龙196.07(+0.77%)，中芯国际118.29(-1.55%)。",
+      "mapping": "存储链内外共振走弱（长鑫净卖出10亿+MU-6.22%）；HBM份额变化利空SK链。688标的长鑫科技仅作风向标，映射观察非688标的SZ300475香农、SZ301308江波龙，不构成买入建议。",
+      "action": "存储链不抄底（内外共振杀，非单一错杀）；香农芯创96.66未放量站回100前保持观望。",
+      "counterView": "反方挑刺：①MU-6.22%是隔夜单日大跌，或为获利回吐非趋势反转；②三星HBM反超是明年预测，A股存储链今日不跟可能是预期已price in；③长鑫净卖出10亿属单日资金行为，不能定性趋势；④错杀反逻辑——若午后存储链缩量企稳，则今日杀跌属情绪错杀，盲目看空反而踏空。",
+      "mappedCodes": ["SZ300475", "SZ301308"],
+      "sourceLabel": "东方财富7x24 · 2026-12-21 10:55:51",
+      "url": "https://kuaixun.eastmoney.com/"
     },
     {
       "id": "N5",
       "priority": "P1",
       "grade": "B",
-      "discType": "INDUSTRY",
-      "discTag": "🇨🇳 算力链内外背离·688护栏：外围算力网络链普涨 vs A股688权重竞价多数绿，敞口只走ETF",
-      "title": "隔夜算力网络链强势（CRWV+7.56%、ANET+2.97%、MSFT+2.95%、ASML+2.74%、NVDA+2.50%）撞A股688权重竞价分化（中芯120.00/-0.12%、寒武纪940.00/0.00%、海光195.70/-0.66%、长鑫688 40.98/-0.97%），科创50-0.25%——688仅风向标，敞口映射ETF",
-      "fact": "隔夜美股（12/18收盘定稿）：usCRWV 55.51(+7.56%，52亿美元)、usANET 226.20(+2.97%)、usMSFT 452.15(+2.95%)、usASML 1434.43(+2.74%)、usNVDA 141.22(+2.50%，529亿美元)、usCOHR+2.08%，但 usTSM 355.06(-0.56%)、usMU 806.37(-6.22%)。A股688权重竞价（仅风向标）：sh688981 中芯国际 120.00(-0.12%)、sh688256 寒武纪 940.00(0.00%)、sh688041 海光信息 195.70(-0.66%)、sh688825 长鑫科技 40.98(-0.97%)、sh688629 华丰科技 126.11(+1.25%)——多数绿盘；科创50 sh000688 1340.52(-0.25%)。相关非688观察池：sz300442 润泽科技 46.98(+0.43%)、sz002837 英维克 34.34(+0.38%)。",
-      "mapping": "算力链敞口统一映射【科创半导体ETF华夏 588170 报0.805/+0.37%】【半导体设备ETF国泰 159516 报0.576/+0.17%】；观察池非688标的【润泽科技 300442】【英维克 002837】只观察。中芯国际(688981)、寒武纪(688256)、海光信息(688041)、长鑫科技(688825)、华丰科技(688629)等688标的仅作产业风向标、绝不输出买入建议。",
-      "action": "①祖训一：外围算力链强势若引发A股相关标的一致性高开，按高开就跑处理，不追高；②688权重竞价多数绿＋科创50-0.25%，说明资金端暂未跟随外围，不据外围单日强势机械加仓；③敞口通过588170/159516 参与并做T降本，不直接买688权重；④看连续竞价科创50能否翻红、588170 能否放量站上0.806作为右侧确认。",
-      "counterView": "反方挑刺：竞价阶段的688权重绿盘不代表全天，外围CRWV+7.56%、ANET+2.97%、NVDA+2.50%是真实的算力需求信号，A股算力链午后可能补涨；科创50-0.25%跌幅很小，不该被解读为资金撤离。且588170竞价已+0.37%逆势翻红，说明有资金提前布局。证伪点：①科创50能否9:30后翻红、收复1344；②588170/159516 能否放量走强并扩散至润泽/英维克；③NVDA等隔夜强势能否延续下一交易日——若兑现则「内外背离」被证伪为补涨前夜，过早减仓会踏空。",
-      "mappedCodes": ["SH588170", "SZ159516", "SZ300442", "SZ002837"],
-      "sourceLabel": "raw_digest.txt 688权重竞价行情 + 隔夜美股算力链 + 纪律护栏",
-      "url": ""
+      "discType": "TRACK",
+      "discTag": "🤖 题材跟踪 · 机器人温和放量",
+      "title": "机器人题材温和放量：562500报0.917(+4.56%)、紫东太初开源具身基座模型ZDTaichu5.1-4B",
+      "fact": "【2026-12-21 11:56:55 · 新浪财经7x24】紫东太初发布并开源面向物理世界理解与长程具身行动的多模态具身基座模型ZDTaichu5.1-4B，参数规模缩小一半以上仍增强具身行动能力；紫东太初由中科院自动化所与武汉人工智能研究院等共建。【行情】机器人ETF华夏562500报0.917(+4.56%,7.13亿)，较前几日5-6亿温和放量；粤宏远A 3连板；宇树科技688836报728.01(+1.99%,13.44亿)。",
+      "mapping": "机器人题材温和放量；688标的宇树科技仅作产业风向标，映射SH562500机器人ETF及SZ002230科大讯飞(+7.05%)观察，不构成个股买入建议。",
+      "action": "562500温和放量尚未确认主升，观察不追高；若午后一致高开按祖训一不竞价接力。",
+      "counterView": "反方挑刺：①紫东太初开源模型是产业事件非订单，与A股业绩传导弱；②粤宏远A 3连板属高标情绪，断板风险大；③562500放量仅7.13亿、幅度有限，可能是日内情绪而非趋势启动；④宇树688风向标若冲高回落，题材易熄火。",
+      "mappedCodes": ["SH562500", "SZ002230"],
+      "sourceLabel": "新浪财经7x24 · 2026-12-21 11:56:55",
+      "url": "https://finance.sina.cn/7x24/2026-12-21/detail-inkewkkw8596332.d.html"
     },
     {
       "id": "N6",
       "priority": "P1",
-      "grade": "C",
-      "discType": "THEME",
-      "discTag": "🇨🇳 题材风向标·机器人/AI应用：马斯克Grok机器人任务交接 + 盘中宝AI产业300亿，资金端尚未放量",
-      "title": "新浪09:08:34「马斯克：Grok机器人对机器人转移（任务交接）已可用」＋财联社09:17:11盘中宝「全球AI产业规模或超300亿」——题材有热度但资金端温和：机器人ETF 562500报0.880仅+0.34%、宇树科技-W(688)710.91/-0.40%仅风向标",
-      "fact": "新浪财经7x24 09:08:34（https://finance.sina.cn/7x24/2026-12-21/detail-inkevxve3147938.d.html）：马斯克称Grok机器人对机器人转移（任务交接）已可用。财联社09:17:11盘中宝（https://www.cls.cn/detail/2567222）：全球AI产业高速发展，市场规模或超300亿，这家企业具备全链路能力（不点名、荐股类）。竞价：sh562500 机器人ETF华夏 0.880(+0.34%，496万)、sh688836 宇树科技-W 710.91(-0.40%，688仅风向标)、sz300115 长盈精密 26.57(+1.30%)、sz002230 科大讯飞 35.17(+1.18%)。另：新浪08:52:30晶泰科技AI+RNA小分子新药完成I期临床（AI制药题材，https://finance.sina.cn/7x24/2026-12-21/detail-inkevxva8662515.d.html）。",
-      "mapping": "机器人/AI应用敞口走【机器人ETF华夏 562500 报0.880/+0.34%】；观察池非688标的【长盈精密 300115】【科大讯飞 002230】只观察。宇树科技-W(688836)仅作产业风向标、绝不输出买入建议；盘中宝不点名标的不参与。",
-      "action": "①题材消息（Grok机器人、AI产业300亿、AI制药）属中期叙事、非当日订单催化，不据消息追高；②562500竞价仅+0.34%、成交496万未放量，题材未成资金合力，等放量确认再介入；③若相关标的一致性大幅高开按祖训一高开就跑，不追第二根；④688标的宇树仅作风向标，敞口只走562500与观察池非688票。",
-      "counterView": "反方挑刺：马斯克机器人任务交接是实质性技术进展、非纯概念，人形机器人产业化加速对板块是长期利好；562500虽仅+0.34%但已红盘，长盈精密+1.30%、科大讯飞+1.18%说明资金有提前反应，把温和竞价解读为「题材无热度」可能踏空。证伪点：①562500能否放量（成交显著放大）并站上0.885；②长盈精密/科大讯飞能否持续放量走强；③后续是否有国内机器人订单/政策落地——若兑现则题材由弱转强，过早观望会错过轮动。",
-      "mappedCodes": ["SH562500", "SZ300115", "SZ002230"],
-      "sourceLabel": "新浪财经7x24 09:08:34/08:52:30 + 财联社09:17:11盘中宝 + 竞价行情",
-      "url": "https://finance.sina.cn/7x24/2026-12-21/detail-inkevxve3147938.d.html"
+      "grade": "B",
+      "discType": "EVAL",
+      "discTag": "🔍 被动资金 · 双向评估",
+      "title": "ETF两市成交2414.71亿增60.89亿，股票型ETF增86.64亿、债券型减125.84亿",
+      "fact": "【2026-12-21 11:44:20 · 财联社】截至午间收盘，ETF两市成交额2414.71亿元，较昨日此时增加60.89亿元。分类型看：股票型ETF成交额869.21亿元，增加86.64亿元；债券型ETF成交额800.49亿元，减少125.84亿元。新浪口径：ETF两市2414.88亿、放量60.82亿，股票型907.64亿。",
+      "mapping": "被动资金温和流入股票型ETF、债基流出形成跷跷板；映射核心持仓ETF敞口SH588170/SH515880/SH562500。",
+      "action": "ETF温和放量不足以支撑被动资金托指数结论，普涨主要由题材/个股驱动；观察午后是否延续放量。",
+      "counterView": "反方挑刺：①单日上午ETF数据不能外推全天；②股票型ETF增86.64亿相对两市近9000亿成交占比很小；③债券型ETF减少或与跨季资金面相关，未必是风险偏好切换；④若午后ETF转为缩量，则上午流入可能是日内对冲而非增量资金。",
+      "mappedCodes": ["SH588170", "SH515880", "SH562500"],
+      "sourceLabel": "财联社电报 · 2026-12-21 11:44:20",
+      "url": "https://www.cls.cn/detail/2567478"
     },
     {
       "id": "N7",
       "priority": "P1",
-      "grade": "C",
-      "discType": "RISK",
-      "discTag": "🇨🇳 祖训三·超跌反弹诱多：上周五重挫票竞价反弹，早盘急跌不慌割、尾盘急拉非奸即盗",
-      "title": "上周五(12/18)重挫的高位退潮票本周一竞价反弹——欧陆通89.00(+1.34%，上周五-4.42%)、长盈精密26.57(+1.30%，上周五-5.20%)、香农芯创96.63(+0.54%，上周五-3.81%)——祖训三：警惕超跌反弹诱多，区分情绪错杀与逻辑破坏",
-      "fact": "上周五(12/18)收盘：欧陆通87.82(-4.42%)、长盈精密26.23(-5.20%)、香农芯创96.11(-3.81%)、长飞光纤249.00(-4.29%)。本周一09:25竞价反弹：sz300870 欧陆通 89.00(+1.34%，187万)、sz300115 长盈精密 26.57(+1.30%，1364万)、sz300475 香农芯创 96.63(+0.54%，2614万)、sh601869 长飞光纤 249.95(+0.38%，1131万)。巨潮公告：欧陆通12/18「关于不提前赎回欧通转债的公告」（https://static.cninfo.com.cn/finalpage/2026-12-18/1225733833.PDF）、「对参股公司减资暨关联交易」（https://static.cninfo.com.cn/finalpage/2026-12-18/1225733827.PDF）；香农芯创12/18控股孙公司接受关联方担保（https://static.cninfo.com.cn/finalpage/2026-12-18/1225733534.PDF）。",
-      "mapping": "观察池非688标的【欧陆通 300870】【长盈精密 300115】【香农芯创 300475】【长飞光纤 601869】只观察不追高；相关主题敞口走【通信ETF国泰 515880】【半导体设备ETF国泰 159516】；688标的不输出买入建议。",
-      "action": "①祖训三：早盘急跌且逻辑未破不慌割，但上周五重挫票竞价反弹不等于反转，尾盘无消息急拉按诱多减；②超跌反弹票不追第一根，等连续竞价放量站稳再判断；③圈定证伪线：欧陆通需站稳89、长盈需站稳26.5、香农需收复100，否则反弹视为下跌中继、逢高减；④关联交易/担保/不赎回转债等公告为中性偏事件类，不构成加仓理由。",
-      "counterView": "反方挑刺：上周五-4%~-5%属快速杀跌，本周一竞价反弹符合超跌修复规律，欧陆通+1.34%、长盈+1.30%可能是情绪错杀后的价值回归而非诱多；按祖训三早盘急跌不慌割，此时割肉反而卖在地板。证伪点：①这些票能否全天放量收复上周五失地（欧陆通站上89.5、长盈站上26.8、香农站上100）；②尾盘是否出现无消息急拉（若是则确认诱多）；③大盘能否同步走强——若修复兑现，则「诱多」判断被证伪，过早减仓会卖飞反弹。",
-      "mappedCodes": ["SZ300870", "SZ300115", "SZ300475", "SH601869", "SH515880"],
-      "sourceLabel": "raw_digest.txt 上周五收盘与12/21竞价对比 + 巨潮资讯公告",
-      "url": "https://static.cninfo.com.cn/finalpage/2026-12-18/1225733833.PDF"
+      "grade": "B",
+      "discType": "WARN",
+      "discTag": "⚠️ 情绪过热 · 高标断板风险",
+      "title": "午间79股涨停、封板率79%、连板仅8只，国光电器10天6板，情绪过热警惕高位断板",
+      "fact": "【2026-12-21 11:49:52 · 财联社】午间涨停分析：全市场79股涨停，连板股8只，21股封板未遂，封板率79%（不含ST、退市股）。焦点股：端侧AI国光电器10天6板、机器人粤宏远A 3连板、网络安全太极股份3连板/海能达3连板、军工海洋王3连板。市场温度过热。",
+      "mapping": "情绪过热+高标林立，网络安全/军工/机器人多线开花但缺单一主线；高位断板带崩跟风风险映射至宽基ETF敞口SH588170/SH515880。",
+      "action": "祖训一：高标一致高开是兑现窗口，不参与接力；祖训二：高标冲高不破前高必回落，已持仓者逢高减。",
+      "counterView": "反方挑刺：①79股涨停+封板率79%说明情绪健康非出货；②多线开花可能是普涨初期特征而非见顶；③国光电器若继续封板则题材延续，断板才需警惕；④错杀反逻辑——情绪过热不等于见顶，需连续放量滞涨才确认顶部，过早离场或踏空。",
+      "mappedCodes": ["SH588170", "SH515880"],
+      "sourceLabel": "财联社电报 · 2026-12-21 11:49:52",
+      "url": "https://www.cls.cn/detail/2567490"
     }
   ],
   "appendixLinks": [
-    { "title": "Into the Omniverse: How Developers Turn Ideas Into Simulations With Frontier AI Agents", "source": "NVIDIA Blog", "url": "https://blogs.nvidia.com/blog/developers-simulation-frontier-ai-agents/" },
-    { "title": "What Should Companies Invest in When AI Models Keep Getting Better?", "source": "NVIDIA Blog", "url": "https://blogs.nvidia.com/blog/investing-when-models-keep-getting-better/" },
-    { "title": "Perplexity Computer Runs on NVIDIA Accelerated Computing, Speeding Productivity at NVIDIA", "source": "NVIDIA Blog", "url": "https://blogs.nvidia.com/blog/perplexity-computer-accelerated-computing-productivity/" },
-    { "title": "American Manufacturing Needs You, NVIDIA's Suppliers Say", "source": "NVIDIA Blog", "url": "https://blogs.nvidia.com/blog/reindustrializing-america-advanced-semiconductors-supply-chains/" },
-    { "title": "Google's 2026 year in review: Research breakthroughs for the agentic era", "source": "Google AI Blog", "url": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/" },
-    { "title": "Introducing EmbeddingGemma for Biomedicine", "source": "Google AI Blog", "url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/" },
-    { "title": "Try the new Google Finance app on iOS for real-time market data and instant insights.", "source": "Google AI Blog", "url": "https://blog.google/products-and-platforms/products/search/google-finance-ios-app/" },
-    { "title": "What artists taught us about creative tools in 2026", "source": "Google AI Blog", "url": "https://blog.google/innovation-and-ai/technology/ai/ai-creativity-artists-lessons-2026/" },
-    { "title": "Staying in the loop: Measuring human oversight of agent-mediated AI research", "source": "OpenAI News", "url": "https://openai.com/index/human-oversight-of-ai-research" },
-    { "title": "How we built Intelligent UI in ChatGPT", "source": "OpenAI News", "url": "https://openai.com/index/how-we-built-intelligent-ui" },
-    { "title": "Introducing GPT-Live-1.2 with full-duplex video", "source": "OpenAI News", "url": "https://openai.com/index/introducing-gpt-live-1-2" },
-    { "title": "How a small wealth firm puts ChatGPT, Codex, and dots to work", "source": "OpenAI News", "url": "https://openai.com/business/customer-stories/abundance-wealth-counselors" },
-    { "title": "Dynatron A49 4U Heatpipe Cooler for AMD AM5 Quick Look", "source": "ServeTheHome", "url": "https://www.servethehome.com/dynatron-a49-4u-heatpipe-cooler-for-amd-am5-quick-look/" },
-    { "title": "ASUS UGen Intel Arc Pro B70 Review: B70 Cranked Up To 11", "source": "ServeTheHome", "url": "https://www.servethehome.com/asus-ugen-intel-arc-pro-b70-review-b70-cranked-up-to-11/" },
-    { "title": "Ubiquiti UniFi Remote KVM Launched", "source": "ServeTheHome", "url": "https://www.servethehome.com/ubiquiti-unifi-remote-kvm-launched/" },
-    { "title": "Kioxia Brings PCIe 5.0 and QLC to Value Client SSDs with EG8 Series", "source": "ServeTheHome", "url": "https://www.servethehome.com/kioxia-brings-pcie-5-0-and-qlc-to-value-client-ssds-with-eg8-series/" },
-    { "title": "BEOL-Compatible 3D Integration Of Perovskite Optoelectronics (ETH Zurich, Empa, Emory)", "source": "SemiEngineering", "url": "https://semiengineering.com/beol-compatible-3d-integration-of-perovskite-optoelectronics-eth-zurich-empa-emory/" },
-    { "title": "Agentic AI For Root Cause Analysis In Semiconductor Manufacturing (Google, Micron)", "source": "SemiEngineering", "url": "https://semiengineering.com/agentic-ai-for-root-cause-analysis-in-semiconductor-manufacturing-google-micron/" },
-    { "title": "Automating Formal Verification On Out-Of-Order Processor Cores Using LLMs (MIT)", "source": "SemiEngineering", "url": "https://semiengineering.com/automating-formal-verification-of-out-of-order-processor-cores-using-llms-mit/" },
-    { "title": "Low-Crosstalk Wavelength Division Multiplexers Using Co-Optimized Inverse Design (Stanford)", "source": "SemiEngineering", "url": "https://semiengineering.com/low-crosstalk-wavelength-division-multiplexers-using-co-optimized-inverse-design-stanford/" }
-  ]
+    { "title": "[海外RSS] NVIDIA Blog：Into the Omniverse: How Developers Turn Ideas Into Simulations With Frontier AI Agents", "source": "NVIDIA Blog", "url": "https://blogs.nvidia.com/blog/developers-simulation-frontier-ai-agents/" },
+    { "title": "[海外RSS] NVIDIA Blog：What Should Companies Invest in When AI Models Keep Getting Better?", "source": "NVIDIA Blog", "url": "https://blogs.nvidia.com/blog/investing-when-models-keep-getting-better/" },
+    { "title": "[海外RSS] NVIDIA Blog：Perplexity Computer Runs on NVIDIA Accelerated Computing, Speeding Productivity at NVIDIA", "source": "NVIDIA Blog", "url": "https://blogs.nvidia.com/blog/perplexity-computer-accelerated-computing-productivity/" },
+    { "title": "[海外RSS] NVIDIA Blog：American Manufacturing Needs You, NVIDIA’s Suppliers Say", "source": "NVIDIA Blog", "url": "https://blogs.nvidia.com/blog/reindustrializing-america-advanced-semiconductors-supply-chains/" },
+    { "title": "[海外RSS] Google AI Blog：Google’s 2026 year in review: Research breakthroughs for the agentic era", "source": "Google AI Blog", "url": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/" },
+    { "title": "[海外RSS] Google AI Blog：Introducing EmbeddingGemma for Biomedicine", "source": "Google AI Blog", "url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/" },
+    { "title": "[海外RSS] Google AI Blog：Try the new Google Finance app on iOS for real-time market data and instant insights.", "source": "Google AI Blog", "url": "https://blog.google/products-and-platforms/products/search/google-finance-ios-app/" },
+    { "title": "[海外RSS] Google AI Blog：What artists taught us about creative tools in 2026", "source": "Google AI Blog", "url": "https://blog.google/innovation-and-ai/technology/ai/ai-creativity-artists-lessons-2026/" },
+    { "title": "[海外RSS] OpenAI News：Staying in the loop: Measuring human oversight of agent-mediated AI research", "source": "OpenAI News", "url": "https://openai.com/index/human-oversight-of-ai-research" },
+    { "title": "[海外RSS] OpenAI News：How we built Intelligent UI in ChatGPT", "source": "OpenAI News", "url": "https://openai.com/index/how-we-built-intelligent-ui" },
+    { "title": "[海外RSS] OpenAI News：Introducing GPT-Live-1.2 with full-duplex video", "source": "OpenAI News", "url": "https://openai.com/index/introducing-gpt-live-1-2" },
+    { "title": "[海外RSS] OpenAI News：How a small wealth firm puts ChatGPT, Codex, and dots to work", "source": "OpenAI News", "url": "https://openai.com/business/customer-stories/abundance-wealth-counselors" },
+    { "title": "[海外RSS] ServeTheHome：TP-Link Systems Inc. is Now Arqorem", "source": "ServeTheHome", "url": "https://www.servethehome.com/tp-link-systems-inc-is-now-arqorem/" },
+    { "title": "[海外RSS] ServeTheHome：Dynatron A49 4U Heatpipe Cooler for AMD AM5 Quick Look", "source": "ServeTheHome", "url": "https://www.servethehome.com/dynatron-a49-4u-heatpipe-cooler-for-amd-am5-quick-look/" },
+    { "title": "[海外RSS] ServeTheHome：ASUS UGen Intel Arc Pro B70 Review: B70 Cranked Up To 11", "source": "ServeTheHome", "url": "https://www.servethehome.com/asus-ugen-intel-arc-pro-b70-review-b70-cranked-up-to-11/" },
+    { "title": "[海外RSS] ServeTheHome：Ubiquiti UniFi Remote KVM Launched", "source": "ServeTheHome", "url": "https://www.servethehome.com/ubiquiti-unifi-remote-kvm-launched/" },
+    { "title": "[海外RSS] SemiEngineering：BEOL-Compatible 3D Integration Of Perovskite Optoelectronics (ETH Zurich, Empa, Emory)", "source": "SemiEngineering", "url": "https://semiengineering.com/beol-compatible-3d-integration-of-perovskite-optoelectronics-eth-zurich-empa-emory/" },
+    { "title": "[海外RSS] SemiEngineering：Agentic AI For Root Cause Analysis In Semiconductor Manufacturing (Google, Micron)", "source": "SemiEngineering", "url": "https://semiengineering.com/agentic-ai-for-root-cause-analysis-in-semiconductor-manufacturing-google-micron/" },
+    { "title": "[海外RSS] SemiEngineering：Automating Formal Verification On Out-Of-Order Processor Cores Using LLMs (MIT)", "source": "SemiEngineering", "url": "https://semiengineering.com/automating-formal-verification-of-out-of-order-processor-cores-using-llms-mit/" },
+    { "title": "[海外RSS] SemiEngineering：Low-Crosstalk Wavelength Division Multiplexers Using Co-Optimized Inverse Design (Stanford)", "source": "SemiEngineering", "url": "https://semiengineering.com/low-crosstalk-wavelength-division-multiplexers-using-co-optimized-inverse-design-stanford/" },
+    { "title": "[A级公告] 锐捷网络：向不特定对象发行可转债取得福建省国资委批复", "source": "巨潮资讯(官方PDF公告)", "url": "https://static.cninfo.com.cn/finalpage/2026-12-16/1225730131.PDF" },
+    { "title": "[A级公告] 中际旭创：H股公告（翌日披露报表）", "source": "巨潮资讯(官方PDF公告)", "url": "https://static.cninfo.com.cn/finalpage/2026-12-19/1225735099.PDF" },
+    { "title": "[A级公告] 长飞光纤：2026年第三季度业绩说明会预告公告", "source": "巨潮资讯(官方PDF公告)", "url": "https://static.cninfo.com.cn/finalpage/2026-12-19/1225733080.PDF" },
+    { "title": "[A级公告] 长飞光纤：有关根据一般性授权配售新H股所得款项用途", "source": "巨潮资讯(官方PDF公告)", "url": "https://static.cninfo.com.cn/finalpage/2026-12-19/1225735170.PDF" },
+    { "title": "[A级公告] 香农芯创：关于控股孙公司接受关联方提供担保暨关联交易的进展公告", "source": "巨潮资讯(官方PDF公告)", "url": "https://static.cninfo.com.cn/finalpage/2026-12-18/1225733534.PDF" },
+    { "title": "[A级公告] 深南电路：投资者活动关系记录表", "source": "巨潮资讯(官方PDF公告)", "url": "https://static.cninfo.com.cn/finalpage/2026-12-18/1225732167.PDF" }
+  ],
+  "upcomingEvents": []
 };
