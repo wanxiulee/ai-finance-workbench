@@ -49,26 +49,76 @@
       </div>
     </header>
 
-    <!-- 2. 首屏：1分钟极速脉搏（3列） -->
+    <!-- 2. 首屏：1分钟极速脉搏（实时广度与四大指数 + 3列核心脉搏） -->
     <section class="pulse-grid" id="pulse-grid" aria-label="1分钟极速脉搏"></section>
 
-    <!-- 3. A股三大祖训买卖纪律交互自查条 -->
-    <section class="discipline-box" id="discipline-box" aria-label="A股三大祖训买卖纪律引擎">
-      <div class="discipline-header">
-        <div class="discipline-title-wrap">
-          <span class="discipline-title">🧭 A股三大祖训 · 盘前/盘中买卖纪律自查条</span>
-          <span class="check-progress" id="check-progress">自查进度：0 / 3</span>
+    <!-- 2.5 前沿思想灯塔 · 第一性原理（马斯克/李飞飞等大佬现象级一手观点与滚动条） -->
+    <section class="frontier-beacon-box is-collapsed" id="frontier-beacon-section" aria-label="前沿思想灯塔与第一性原理">
+      <div class="frontier-bar">
+        <div class="frontier-brand">
+          <span class="frontier-pill">🔭 范式灯塔</span>
+          <span class="frontier-sub">第一性原理</span>
         </div>
-        <div class="discipline-tabs" id="discipline-tabs">
-          <button type="button" class="d-tab active" data-mode="ALL" id="btn-tenets-all" title="点击可展开全部；再次点击全部收起">全部展开 ▾</button>
-          <button type="button" class="d-tab" data-mode="SELL">卖出纪律</button>
-          <button type="button" class="d-tab" data-mode="BUY">买入纪律</button>
+        <div class="frontier-ticker-viewport" id="frontier-ticker-viewport">
+          <div class="frontier-ticker-item" id="frontier-ticker-item">正在加载一手思想信号...</div>
+        </div>
+        <div class="frontier-controls">
+          <button type="button" class="btn-xs" id="btn-frontier-prev" title="上一条">‹</button>
+          <button type="button" class="btn-xs" id="btn-frontier-next" title="下一条">›</button>
+          <button type="button" class="btn-xs btn-accent-soft" id="btn-frontier-toggle">▾ 展开精读</button>
+          <button type="button" class="btn-xs" id="btn-frontier-add">➕ 收录</button>
         </div>
       </div>
-      <div class="tenet-grid" id="tenet-grid"></div>
+      <div class="frontier-drawer" id="frontier-drawer">
+        <div class="frontier-form-box" id="frontier-form-box">
+          <div class="frontier-form-head">
+            <strong>➕ 收录一手思想素材（原帖 / 官博 / 访谈链接）</strong>
+            <button type="button" class="btn-xs btn-accent-soft" id="btn-frontier-ai-extract" title="调用已配置的 AI 模型自动提炼第一性原理本质与现实检验点">✨ AI 第一性原理拆解</button>
+          </div>
+          <div class="calc-row">
+            <div class="field-group">
+              <label class="field-label" for="fr-author-input">人物 / 机构 *</label>
+              <input type="text" class="input-sm" id="fr-author-input" placeholder="如：Elad Gil（马斯克/李飞飞回应）">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="fr-badge-input">破圈热度 / 锚点</label>
+              <input type="text" class="input-sm" id="fr-badge-input" placeholder="如：🔥 40M+ 浏览 / HN Top1">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="fr-sector-input">映射赛道（逗号分隔）</label>
+              <input type="text" class="input-sm" id="fr-sector-input" placeholder="如：AI_APP,OPTICS,ROBOT">
+            </div>
+          </div>
+          <div class="calc-row">
+            <div class="field-group">
+              <label class="field-label" for="fr-title-input">观点标题 *</label>
+              <input type="text" class="input-sm" id="fr-title-input" placeholder="如：AI 10X acceleration in 2027">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="fr-url-input">一手原文链接（https://）*</label>
+              <input type="url" class="input-sm" id="fr-url-input" placeholder="https://x.com/... 或博客/论文原文">
+            </div>
+          </div>
+          <div class="calc-row">
+            <div class="field-group">
+              <label class="field-label" for="fr-essence-input">第一性原理本质（剥离噪音后的真相）*</label>
+              <input type="text" class="input-sm" id="fr-essence-input" placeholder="1~2 句概括底层规律与非线性变化">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="fr-falsify-input">现实验证 / 打脸纠偏指标（Active Recall）</label>
+              <input type="text" class="input-sm" id="fr-falsify-input" placeholder="如：观察未来2个季度云厂CapEx与Agent真实留存率">
+            </div>
+          </div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button type="button" class="btn-xs" id="btn-frontier-cancel">取消</button>
+            <button type="button" class="btn-xs btn-primary" id="btn-frontier-save">💾 保存到灯塔池</button>
+          </div>
+        </div>
+        <div class="frontier-cards-grid" id="frontier-cards-grid"></div>
+      </div>
     </section>
 
-    <!-- 3.5 近期催化与未来事件雷达（本周/本月/上下游重磅节点，联动正反T与持仓决策） -->
+    <!-- 3. 近期催化与未来事件雷达（本周/本月/上下游重磅节点，联动正反T与持仓决策） -->
     <section class="events-box" id="events-section" aria-label="近期催化与未来事件雷达">
       <div class="events-head">
         <div class="events-title-wrap">
@@ -110,8 +160,10 @@
                 <option value="MEMORY">存储与HBM</option>
                 <option value="POWER">液冷/电源/AIDC</option>
                 <option value="PCB">服务器与PCB(昇腾)</option>
-                <option value="ROBOT">机器人与国产模型</option>
-                <option value="ALL">全硬科技主线通用</option>
+                <option value="ROBOT">机器人与人形链 (含机器人ETF/三花)</option>
+                <option value="AI_APP">AI应用/软件/云计算 (含云计算/软件ETF)</option>
+                <option value="CYBER">网络安全与AI安全 (含绿盟/启明星辰)</option>
+                <option value="ALL">全AI软硬科技主线通用</option>
               </select>
             </div>
           </div>
@@ -162,7 +214,28 @@
       </div>
       <div class="conc-alert" id="conc-alert" hidden></div>
     </div>
+
+    <!-- 4.2 A股三大祖训买卖纪律紧凑自查条（紧贴持仓个股上方，默认单行折叠，按需触发展开） -->
+    <section class="discipline-box is-collapsed" id="discipline-box" aria-label="A股三大祖训买卖纪律引擎">
+      <div class="discipline-header">
+        <div class="discipline-title-wrap">
+          <span class="discipline-title">🧭 三大祖训</span>
+          <span class="check-progress" id="check-progress">自查 0 / 3</span>
+          <div class="tenet-compact-hits" id="tenet-compact-hits"></div>
+        </div>
+        <div class="discipline-tabs" id="discipline-tabs">
+          <button type="button" class="d-tab" data-mode="ALL" id="btn-tenets-all" title="点击展开或收起全部祖训细则">展开自查 ▸</button>
+          <button type="button" class="d-tab" data-mode="SELL">卖出</button>
+          <button type="button" class="d-tab" data-mode="BUY">买入</button>
+        </div>
+      </div>
+      <div class="tenet-grid" id="tenet-grid"></div>
+    </section>
+
     <section class="tier1-grid" id="tier1-grid"></section>
+
+    <!-- 4.5 常驻可折叠智能狙击推荐雷达（融合AI软硬件+机器人+网安+云端资金主线） -->
+    <section class="sniper-radar-box" id="sniper-radar-section" aria-label="动态智能狙击推荐雷达"></section>
 
     <!-- 5. 5分钟分级情报流 -->
     <div class="section-head" id="intel-section">
@@ -201,15 +274,25 @@
 
     <section class="intel-list" id="intel-list"></section>
 
-    <!-- 6. 第2层：AI硬件赛道观察池（21只可交易标的） -->
+    <!-- 6. 第2层：AI软硬件/机器人/网安赛道观察池 -->
     <div class="section-head">
       <div class="section-title">
-        🔭 第2层 · AI硬件赛道观察池（21只可交易标的）
-        <span class="section-desc">按6大细分赛道实时计算板块均涨跌 · 点卡片联动情报，点「+狙击」快速加入第1层狙击池</span>
+        🔭 第2层 · AI软硬件 / 机器人 / 网安观察池（<span id="obs-pool-count">38</span>只可交易标的）
+        <span class="section-desc">按8大细分赛道实时计算板块均涨跌 · 点卡片联动情报，点「+狙击」快速加入第1层狙击池</span>
       </div>
     </div>
 
-    <div class="sector-tabs" id="sector-tabs"></div>
+    <div class="obs-toolbar">
+      <div class="sector-tabs" id="sector-tabs"></div>
+      <div class="obs-sort-bar" id="obs-sort-bar" role="group" aria-label="观察池排序">
+        <span class="obs-sort-label">排序：</span>
+        <button type="button" class="t-win-btn active" data-obssort="DEFAULT">默认</button>
+        <button type="button" class="t-win-btn" data-obssort="PCT_DESC">涨幅↓</button>
+        <button type="button" class="t-win-btn" data-obssort="VOL_RATIO_DESC">量比↓</button>
+        <button type="button" class="t-win-btn" data-obssort="TURNOVER_DESC">换手↓</button>
+        <button type="button" class="t-win-btn" data-obssort="GOLDEN_DIST">距黄金坑</button>
+      </div>
+    </div>
     <section class="obs-grid" id="obs-grid"></section>
 
     <!-- 7. 第3层：产业风向标与海外锚点（7只A股大标 + 13只美股4链） -->
@@ -312,7 +395,7 @@
             <div style="font-size:12.5px;font-weight:700;color:var(--accent);" id="h-form-title">➕ 新增 / 更新实盘持仓</div>
             <div class="calc-row">
               <div class="field-group">
-                <label class="field-label">快捷从44只核心池选择（可选）</label>
+                <label class="field-label">快捷从核心观察池选择（可选）</label>
                 <select class="filter-select" id="h-preset-select" style="width:100%;min-height:32px;"></select>
               </div>
               <div class="field-group">
@@ -333,7 +416,9 @@
                   <option value="OSAT">先进封测与晶圆</option>
                   <option value="POWER">液冷/电源/AIDC</option>
                   <option value="PCB">服务器与PCB(昇腾)</option>
-                  <option value="ROBOT">机器人与国产模型</option>
+                  <option value="ROBOT">机器人与人形链</option>
+                  <option value="AI_APP">AI应用/软件/云计算</option>
+                  <option value="CYBER">网络安全与AI安全</option>
                   <option value="OTHER">其他硬科技赛道</option>
                 </select>
               </div>
@@ -364,7 +449,7 @@
             <div style="font-size:12.5px;font-weight:700;color:#b45309;">🎯 新增 / 更新潜在观察狙击标的</div>
             <div class="calc-row">
               <div class="field-group">
-                <label class="field-label">快捷从44只核心池选择（可选）</label>
+                <label class="field-label">快捷从核心观察池选择（可选）</label>
                 <select class="filter-select" id="s-preset-select" style="width:100%;min-height:32px;"></select>
               </div>
               <div class="field-group">
@@ -385,7 +470,9 @@
                   <option value="OSAT">先进封测与晶圆</option>
                   <option value="POWER">液冷/电源/AIDC</option>
                   <option value="PCB">服务器与PCB(昇腾)</option>
-                  <option value="ROBOT">机器人与国产模型</option>
+                  <option value="ROBOT">机器人与人形链</option>
+                  <option value="AI_APP">AI应用/软件/云计算</option>
+                  <option value="CYBER">网络安全与AI安全</option>
                   <option value="OTHER">其他硬科技赛道</option>
                 </select>
               </div>
@@ -598,6 +685,8 @@
             <div class="ai-preset-strip">
               <button type="button" class="btn-xs ai-preset-btn" data-preset="deepseek">DeepSeek</button>
               <button type="button" class="btn-xs ai-preset-btn" data-preset="siliconflow">硅基流动</button>
+              <button type="button" class="btn-xs ai-preset-btn" data-preset="aliyun">阿里云百炼</button>
+              <button type="button" class="btn-xs ai-preset-btn" data-preset="ctyun">天翼云</button>
               <button type="button" class="btn-xs ai-preset-btn" data-preset="ollama">本地 Ollama</button>
               <button type="button" class="btn-xs ai-preset-btn" data-preset="custom">自定义</button>
             </div>
@@ -623,6 +712,17 @@
               <button type="button" class="btn" id="btn-clear-oai-key">清空</button>
             </div>
           </div>
+
+          <label class="toggle-wrap" for="ai-openai-enable-search" style="justify-content:space-between;background:var(--bg-subtle);border:1px solid var(--border-light);padding:8px 11px;border-radius:8px;margin-top:6px;">
+            <div>
+              <div style="font-weight:700;color:var(--text-primary);font-size:12px;">尝试开启平台联网搜索（<code>enable_search</code>）</div>
+              <div style="font-size:11px;color:var(--text-secondary);">阿里云百炼兼容模式原生支持；硅基流动/天翼云等不兼容时自动回退为基于本地实采事实重审。</div>
+            </div>
+            <span class="switch">
+              <input type="checkbox" id="ai-openai-enable-search">
+              <span class="slider"></span>
+            </span>
+          </label>
         </div>
 
         <div class="field-group">
@@ -632,7 +732,7 @@
 
         <div class="status-box" id="ai-status-box"></div>
         <div style="font-size:11.5px;color:var(--text-secondary);line-height:1.5;">
-          💡 <strong>双通道协同建议：</strong>「盘中临时联网搜」推荐用 <strong>Gemini 2.5 Flash</strong>（免费自带 Google Search）；「单股 🤖 AI问诊」可自由切换至 <strong>DeepSeek / 硅基流动 / 本地 Ollama</strong>，国内直连稳定且零配额焦虑。
+          💡 <strong>双通道协同：</strong><strong>Gemini 2.5 Flash</strong> 自带 Google Search 实时联网；<strong>阿里云百炼 / 硅基流动 / 天翼云 / DeepSeek / Ollama</strong> 等 OpenAI 兼容通道现既可驱动「单股 🤖 AI问诊」与「范式灯塔 ✨ AI拆解」，也可一键对本地已采集的一手快讯/公告执行<strong>多空辩论深度重审</strong>。
         </div>
       </div>
       <div class="modal-foot">
