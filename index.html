@@ -202,7 +202,10 @@
         🎯 第1层 · 实战交易与持仓驾驶舱
         <span class="section-desc">支持任意A股/ETF增删改（池内/池外均可，仅存本机浏览器）· 狙击股一键转持仓</span>
       </div>
-      <button type="button" class="btn btn-primary" id="btn-open-manage-modal">✏️ 管理持仓与狙击池</button>
+      <div class="section-head-actions">
+        <button type="button" class="btn btn-accent-soft" id="btn-open-cash-goal-modal">💰 现金回流目标</button>
+        <button type="button" class="btn btn-primary" id="btn-open-manage-modal">✏️ 管理持仓与狙击池</button>
+      </div>
     </div>
 
     <div class="quant-period-bar" id="quant-period-bar"></div>
@@ -214,6 +217,7 @@
       </div>
       <div class="conc-alert" id="conc-alert" hidden></div>
     </div>
+    <div class="cash-goal-bar" id="cash-goal-bar" hidden aria-label="短期现金回流目标与卖出推荐"></div>
 
     <!-- 4.2 A股三大祖训买卖纪律紧凑自查条（紧贴持仓个股上方，默认单行折叠，按需触发展开） -->
     <section class="discipline-box is-collapsed" id="discipline-box" aria-label="A股三大祖训买卖纪律引擎">
@@ -806,10 +810,56 @@
     </div>
   </aside>
 
+  <!-- 弹窗 5：短期现金回流目标配置（独立 localStorage 存储，联动买卖计算器与成交确认） -->
+  <div class="modal-backdrop" id="cash-goal-modal" role="dialog" aria-modal="true" aria-labelledby="cash-goal-title">
+    <div class="modal-panel" style="max-width:560px;">
+      <div class="modal-head draggable-head">
+        <h2 id="cash-goal-title">💰 短期现金回流目标设定</h2>
+        <div class="modal-head-tools">
+          <span class="modal-drag-hint">✥ 可拖动</span>
+          <button type="button" class="modal-reset-pos" data-reset-modal="cash-goal-modal" title="恢复弹窗居中">⌖ 居中</button>
+          <button type="button" class="modal-close" id="btn-close-cash-goal" aria-label="关闭">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="info-banner" style="margin-bottom:10px;">
+          按 A 股 <strong>T+1 银证可取规则</strong> 自动倒推最晚必须卖出的交易日（已内置 2026~2027 年周末与法定节假日），并生成精确到天、扣除预估佣金/印花税、100 整数手的组合卖出方案。
+        </div>
+        <div class="calc-row">
+          <div class="field-group">
+            <label class="field-label" for="cg-amount-input">目标回流金额（元）*</label>
+            <input type="number" min="100" step="100" class="input-sm num" id="cg-amount-input" placeholder="如 12000">
+          </div>
+          <div class="field-group">
+            <label class="field-label" for="cg-bankdate-input">最晚到账银行卡日期 *</label>
+            <input type="date" class="input-sm num" id="cg-bankdate-input">
+          </div>
+        </div>
+        <label class="cg-check-row" for="cg-include-cash-check">
+          <input type="checkbox" id="cg-include-cash-check" checked>
+          <span><strong>计入顶部当前可用现金</strong>（推荐：净需卖出金额 = 目标金额 − 可用现金；取消勾选则纯靠后续卖出股票筹满目标）</span>
+        </label>
+        <div class="field-group" style="margin-top:8px;">
+          <label class="field-label" for="cg-note-input">备注（可选）</label>
+          <input type="text" class="input-sm" id="cg-note-input" placeholder="如：年底用款 / 还款预留 / 银行卡转出">
+        </div>
+        <div class="cg-preview-box num" id="cg-schedule-preview">填写金额与到账日期后，自动测算最晚卖出交易日与剩余可操作天数。</div>
+      </div>
+      <div class="modal-foot" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <button type="button" class="btn" id="btn-clear-cash-goal" style="color:var(--up-red-dark);">🗑️ 清空/停用目标</button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn" id="btn-cancel-cash-goal">取消</button>
+          <button type="button" class="btn btn-primary" id="btn-save-cash-goal">💾 保存并生成卖出方案</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- 免构建静态模块化脚本：使用普通 defer 脚本，确保本地双击 file:// 可直接运行 -->
   <script defer src="./quant_engine.js"></script>
   <script defer src="./chart_widget.js"></script>
   <script defer src="./peer_engine.js"></script>
+  <script defer src="./cash_goal_engine.js"></script>
   <script defer src="./ai_copilot.js"></script>
   <script defer src="./app.js"></script>
 </body>
