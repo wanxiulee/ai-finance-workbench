@@ -429,8 +429,8 @@
             </div>
             <div class="calc-row">
               <div class="field-group">
-                <label class="field-label">持仓数量（份 / 股）*</label>
-                <input type="number" step="100" min="1" class="input-sm num" id="h-shares-input" placeholder="如 36500">
+                <label class="field-label">持仓数量（份 / 股，填 0 表示清仓保留跟踪）*</label>
+                <input type="number" step="100" min="0" class="input-sm num" id="h-shares-input" placeholder="如 36500，清仓保留填 0">
               </div>
               <div class="field-group">
                 <label class="field-label">持仓成本价（元）*</label>
@@ -797,11 +797,11 @@
     <div class="anomaly-list" id="anomaly-list"></div>
   </aside>
 
-  <!-- 三大祖训按需触发悬浮提醒窗（手动刷新实时股价有触发时弹出，60s 自动轮询不弹窗） -->
-  <aside class="tenet-alert-panel" id="tenet-alert-panel" role="region" aria-live="polite" aria-label="三大祖训实时触发提醒">
+  <!-- 三大祖训 & 异动实时买卖价汇总悬浮提醒窗（仅手动刷新实时股价有命中时弹出，60s 自动轮询不弹窗） -->
+  <aside class="tenet-alert-panel" id="tenet-alert-panel" role="region" aria-live="polite" aria-label="手动刷新异动买卖价与三大祖训提醒">
     <div class="tenet-alert-head">
-      <span class="tenet-alert-title" id="tenet-alert-title">🧭 三大祖训触发提醒</span>
-      <button type="button" class="anomaly-close" id="btn-close-tenet-alert" aria-label="关闭三大祖训提醒">×</button>
+      <span class="tenet-alert-title" id="tenet-alert-title">⚡ 手动刷新 · 异动买卖价 & 纪律提醒</span>
+      <button type="button" class="anomaly-close" id="btn-close-tenet-alert" aria-label="关闭提醒">×</button>
     </div>
     <div class="tenet-alert-body" id="tenet-alert-body"></div>
     <div class="tenet-alert-foot">
@@ -860,6 +860,7 @@
   <script defer src="./chart_widget.js"></script>
   <script defer src="./peer_engine.js"></script>
   <script defer src="./cash_goal_engine.js"></script>
+  <script defer src="./trade_coach_engine.js"></script>
   <script defer src="./ai_copilot.js"></script>
   <script defer src="./app.js"></script>
 </body>
