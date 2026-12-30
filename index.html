@@ -203,6 +203,7 @@
         <span class="section-desc">支持任意A股/ETF增删改（池内/池外均可，仅存本机浏览器）· 狙击股一键转持仓</span>
       </div>
       <div class="section-head-actions">
+        <button type="button" class="btn btn-rescue-soft" id="btn-open-cost-rescue-modal">🛠️ 降本做T / 卖出计划</button>
         <button type="button" class="btn btn-accent-soft" id="btn-open-cash-goal-modal">💰 现金回流目标</button>
         <button type="button" class="btn btn-primary" id="btn-open-manage-modal">✏️ 管理持仓与狙击池</button>
       </div>
@@ -806,7 +807,10 @@
     <div class="tenet-alert-body" id="tenet-alert-body"></div>
     <div class="tenet-alert-foot">
       <span id="tenet-alert-phase">仅手动刷新实时行情时按需弹窗</span>
-      <button type="button" class="btn-xs" id="btn-dismiss-tenet-alert">知道了</button>
+      <div style="display:flex;align-items:center;gap:6px;">
+        <button type="button" class="btn-xs btn-rescue-soft" id="btn-tenet-open-rescue">🛠️ 做T作战室</button>
+        <button type="button" class="btn-xs" id="btn-dismiss-tenet-alert">知道了</button>
+      </div>
     </div>
   </aside>
 
@@ -850,6 +854,38 @@
         <div style="display:flex;gap:8px;">
           <button type="button" class="btn" id="btn-cancel-cash-goal">取消</button>
           <button type="button" class="btn btn-primary" id="btn-save-cash-goal">💾 保存并生成卖出方案</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 6：主力持仓降本做T & 个股卖出防卖飞作战室 -->
+  <div class="modal-backdrop" id="cost-rescue-modal" role="dialog" aria-modal="true" aria-labelledby="cost-rescue-title">
+    <div class="modal-panel" style="max-width:780px;">
+      <div class="modal-head draggable-head">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;">
+          <h2 id="cost-rescue-title">🛠️ 上班族渣男做T & 卖出作战室（同花顺免费版）</h2>
+          <span class="rescue-trigger-badge" id="cost-rescue-trigger-badge">实时评估</span>
+        </div>
+        <div class="modal-head-tools">
+          <span class="modal-drag-hint">✥ 可拖动</span>
+          <button type="button" class="modal-reset-pos" data-reset-modal="cost-rescue-modal" title="恢复弹窗居中">⌖ 居中</button>
+          <button type="button" class="modal-close" id="btn-close-cost-rescue" aria-label="关闭">&times;</button>
+        </div>
+      </div>
+      <div class="modal-body">
+        <div class="rescue-risk-bar" id="cost-rescue-risk-bar"></div>
+        <div class="rescue-tabs" id="cost-rescue-tabs" role="tablist"></div>
+        <div id="cost-rescue-body"></div>
+      </div>
+      <div class="modal-foot" style="justify-content:space-between;flex-wrap:wrap;gap:8px;">
+        <label class="rescue-mute-row" for="cost-rescue-mute-today">
+          <input type="checkbox" id="cost-rescue-mute-today">
+          <span>今日刷新不再自动弹出（触发风控预警或刚买入成交仍会强提醒）</span>
+        </label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn" id="btn-refresh-cost-rescue">⚡ 刷新并重算</button>
+          <button type="button" class="btn btn-primary" id="btn-dismiss-cost-rescue">知道了</button>
         </div>
       </div>
     </div>
